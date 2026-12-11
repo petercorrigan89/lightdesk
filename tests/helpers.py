@@ -196,8 +196,9 @@ def real_desk(add_cleanup, folder, lights: dict | None = None):
     for p in (mock.patch.object(desk_mod.listener, "start"), mock.patch.object(desk_mod.listener, "stop")):
         p.start()
         add_cleanup(p.stop)
+    sun.set_place(None)         # nothing an earlier test left behind: the desk's own saved place, or else...
     desk = desk_mod.Desk(folder / "lights.json")
-    if sun._place is None:      # a known place, not the computer's time-zone guess or one an earlier test left behind
+    if sun._place is None:      # ...a known one, never the computer's time-zone guess
         sun.set_place(PLACE)
     add_cleanup(sun.set_place, None)
     add_cleanup(close_sockets, desk)

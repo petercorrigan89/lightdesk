@@ -46,7 +46,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lightdesk import audio, desk as desk_mod
+from lightdesk import audio, desk as desk_mod, sun
 from lightdesk.colour import rgb_many
 from lightdesk.outputs import Outputs, _percentile
 from tests.fakelights import FakeLights
@@ -62,6 +62,7 @@ DAY_RUNS = 6        # Claude's pick (the day's): a light of many LEDs as 6 runs 
 SHOW_RUNS = 12      # Claude's pick: the show moves along the bar (chases, sweeps), so 12 runs, 9 of its 108 LEDs each:
 #                     enough to see a pattern move, at about twice the day's size per send
 SHOW_ZONE, SHOW_DAY, SHOW_HOUR = -8, date(2026, 11, 8), 20.5   # Claude's pick: a Saturday evening, music's usual time
+SHOW_PLACE = {"lat": 40.0, "lon": -120.0}   # where it was recorded: the Pacific zone's guess (sun.guess_place)
 SHOW_SECONDS = 2 * CYCLE    # the song's whole round (the groove, the breakdown with no kick, the kick back in), twice:
 #                             once as the house plays it, once turned up (TURN_UP)
 TURN_UP = {"master": 100, "vibe": "hype"}   # Claude's pick: the second act, the hardest built-in vibe at full level
@@ -263,6 +264,7 @@ def play_show(seconds: float = SHOW_SECONDS, record: bool = True) -> tuple[dict 
         listener = audio.Listener()                        # in this process, fed below (as LIGHTDESK_LISTENER=thread)
         stack.enter_context(_patched(desk_mod, "listener", listener))
         desk = real_desk(add, folder.name)
+        sun.set_place(SHOW_PLACE)                          # the same sun on any computer (real_desk clears it after)
         pin_time_zone(add, SHOW_ZONE)
         wall = pin_wall_clock(add, SHOW_HOUR, SHOW_DAY)
         mono = pin_monotonic(add, 1000.0)
