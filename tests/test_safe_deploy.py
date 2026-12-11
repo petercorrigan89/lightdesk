@@ -15,6 +15,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from lightdesk import housefiles
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "pi" / "pi-release.sh"
@@ -803,7 +804,8 @@ class RealDeskPaths(unittest.TestCase):
                  "import lightdesk.__main__ as m, lightdesk.server as s;"
                  "print(s.ROOT); print(s.desk.state_path); print(m.LOG_DIR); print(m.PORT, m.HOST)"],
                 cwd=home, capture_output=True, text=True, timeout=120,
-                env=dict(os.environ, LIGHTDESK_PORT="18999", LIGHTDESK_HOST="127.0.0.1"))
+                env={**{k: v for k, v in os.environ.items() if k != housefiles.ENV},   # the real desk: its own folder, not the test house
+                     "LIGHTDESK_PORT": "18999", "LIGHTDESK_HOST": "127.0.0.1"})
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertEqual(out.stdout.split("\n")[:4], [str(home), str(home / "state.json"), str(home / "logs"),
                                                           "18999 127.0.0.1"])

@@ -160,7 +160,9 @@ class NothingLeavesThisComputer(unittest.TestCase):
         the fake, and every packet is read."""
         tmp = Path(tempfile.mkdtemp(prefix="vr-test-"))
         self.addCleanup(shutil.rmtree, tmp, True)
-        lights = worker.prepare(ROOT, tmp)
+        state = tmp / "state"                # the test house's files (housefiles), as server.fetch_state gathers them
+        state.mkdir()
+        lights = worker.prepare(housefiles.copy_to(state), tmp)
         hub = Hub({ip: lid for lid, (_, ip, _) in lights.items() if ip}, {lid: k for lid, (k, _, _) in lights.items()},
                   {lid: px for lid, (_, _, px) in lights.items()})
         seen = collections.Counter()
@@ -277,8 +279,11 @@ class WorkerPlaysASong(unittest.TestCase):
         beat = (t % 0.5) / 0.5
         x = (0.4 * np.sin(2 * np.pi * 55 * t) * np.exp(-9 * beat) + 0.05 * np.sin(2 * np.pi * 330 * t))
         np.save(tmp / "song.npy", (np.stack([x, x], 1) * 32767).astype("<i2"))
+        state = tmp / "state"                # the test house's files (housefiles), as server.fetch_state gathers them
+        state.mkdir()
+        housefiles.copy_to(state)
         proc = subprocess.Popen([sys.executable, "-X", "utf8", str(ROOT / "tools/virtual_room/worker.py"), "--src", str(ROOT),
-                                 "--state", str(ROOT), "--work", str(tmp / "work")],
+                                 "--state", str(state), "--work", str(tmp / "work")],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
 
         def end():
