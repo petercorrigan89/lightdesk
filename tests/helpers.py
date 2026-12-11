@@ -197,6 +197,9 @@ def real_desk(add_cleanup, folder, lights: dict | None = None):
         p.start()
         add_cleanup(p.stop)
     desk = desk_mod.Desk(folder / "lights.json")
+    if sun._place is None:      # a known place, not the computer's time-zone guess or one an earlier test left behind
+        sun.set_place(PLACE)
+    add_cleanup(sun.set_place, None)
     add_cleanup(close_sockets, desk)
     add_cleanup(wait_saved, 10.0)       # (its saves land before its folder is cleared)
     add_cleanup(_clear_live, desk)      # (its record in memory, in the temp folder off the Pi, goes with it)
