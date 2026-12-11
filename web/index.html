@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="color-scheme" content="dark">
+  <title>Lighting Desk</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <h1>Lighting Desk</h1>
+      <span id="conn" class="conn">Connecting…</span>
+    </div>
+  </header>
+  <main class="pane" id="tab-now">
+  <section class="panel">
+    <div class="row-label"><span id="masterName">Master</span><span id="masterVal">100%</span></div>
+    <input id="master" class="slider slider-master" type="range" min="0" max="100" value="100" aria-label="Master brightness">
+    <p id="masterNote" class="hint" hidden></p>
+    <details id="eachLight" class="eachlight" hidden>
+      <summary>Each light</summary>
+      <ul id="eachLightList"></ul>
+    </details>
+    <div class="row2 nowbtns">
+      <button id="allOn" class="btn">All on</button>
+      <button id="allOff" class="btn btn-off">All off</button>
+    </div>
+    <button id="showStop" class="btn wide" hidden>Stop the show (lights keep their own settings)</button>
+  </section>
+  <section class="panel">
+    <div class="seg modes" id="modeSeg" role="group" aria-label="Mode">
+      <button data-v="living">Living</button><button data-v="theatre">Theatre</button><button data-v="music">Music</button>
+    </div>
+    <div id="modeLiving" class="modeinfo" hidden>
+      <p id="livingText"></p>
+      <p class="hint">Bright by day, lower through the evening, a low glow late at night. It reacts gently when music plays, never to talking.</p>
+    </div>
+    <div id="modeTheatre" class="modeinfo" hidden>
+      <div class="seg" id="sceneSeg"></div>
+      <p id="sceneText" class="hint"></p>
+    </div>
+    <div id="modeMusic" class="modeinfo" hidden>
+      <div class="row-label"><span>Vibe</span><span id="vibeNow" class="muted"></span></div>
+      <div class="seg wrap" id="vibeSeg"></div>
+      <p id="vibeHint" class="hint"></p>
+      <div id="autoControls" class="modeinfo">
+        <div class="row-label"><span>Lean towards</span></div>
+        <div class="seg wrap" id="leanSeg"></div>
+        <div class="row-label"><span>Range</span><span id="rangeVal" class="muted"></span></div>
+        <input id="range" class="slider" type="range" min="0" max="100" aria-label="How far the music may move it">
+        <div class="scale"><span>Stays close</span><span>Music decides</span></div>
+      </div>
+    </div>
+    <p id="nowIdle" class="hint">Choose Living, Theatre or Music.</p>
+    <div id="running" class="running" hidden>
+      <div><span class="pulse"></span><strong id="runName"></strong></div>
+      <div id="runMusic" class="musicmeter" hidden>
+        <div class="meterbar"><i id="runMusicBar"></i></div>
+        <span id="runMusicText" class="muted"></span>
+      </div>
+      <div id="nowPatterns" class="patterns"></div>
+    </div>
+    <p id="modeHeld" class="hint" hidden></p>
+  </section>
+  <section class="panel" id="colourPanel" hidden>
+    <div class="looks-head"><h2>Colour</h2><button id="palettesGo" class="mini">All palettes</button></div>
+    <div class="row-label"><span>Palette</span><span id="tunePaletteName" class="muted"></span></div>
+    <div id="tunePalettes" class="hrow"></div>
+    <div id="flowRow" class="modeinfo">
+      <div class="row-label"><span>Palette flow</span><span class="muted">new colours when the music turns</span></div>
+      <div class="seg" id="flowSeg"><button data-v="on">On</button><button data-v="off">Off</button></div>
+    </div>
+  </section>
+  <section class="panel" id="feelPanel" hidden>
+    <h2>Feel</h2>
+    <div class="row-label"><span>Excitement</span><span id="tuneExcVal" class="muted"></span></div>
+    <input id="tuneExc" class="slider" type="range" min="0" max="100" aria-label="Excitement">
+    <div class="scale"><span>Calm and smooth</span><span>Lively</span></div>
+    <div class="row-label"><span>Background</span><span id="tuneBgVal" class="muted"></span></div>
+    <input id="tuneBg" class="slider" type="range" min="0" max="100" aria-label="Background">
+    <div class="scale"><span>Can dip low</span><span>Stays lit</span></div>
+  </section>
+  <section class="panel">
+    <div class="looks-head"><h2>Looks</h2><button id="nowLooksGo" class="mini">All looks</button></div>
+    <div id="nowLooks" class="hrow"></div>
+    <p id="nowLooksEmpty" class="hint">Save a look in the Looks tab and it appears here.</p>
+  </section>
+  <section class="panel">
+    <div class="looks-head"><h2>Your room</h2><button id="roomEdit" class="mini">Edit room</button></div>
+    <svg id="nowPlan" class="plan" role="img" aria-label="Plan of the room showing each light and the light it casts"></svg>
+    <table class="plankey" id="nowKey"></table>
+    <p class="hint">Tap a light on the plan or in the list to control it.</p>
+  </section>
+  </main>
+  <main class="pane" id="tab-lights" hidden>
+  <section class="panel">
+    <div id="groups" class="chips" role="tablist" aria-label="Groups"></div>
+    <div class="target">Controlling: <strong id="targetName">Everything</strong></div>
+
+    <div class="tabs" role="tablist">
+      <button id="tabColour" class="tab active" role="tab">Colour</button>
+      <button id="tabWhite" class="tab" role="tab">White</button>
+    </div>
+
+    <div id="colourPane">
+      <div class="readout">
+        <span id="colourSwatch" class="swatch big"></span>
+        <span id="colourName" class="readout-name">—</span>
+      </div>
+      <div class="wheel-wrap"><canvas id="wheel" aria-label="Colour wheel"></canvas></div>
+      <div id="colourPresets" class="presets"></div>
+    </div>
+
+    <div id="whitePane" hidden>
+      <div class="readout">
+        <span id="whiteSwatch" class="swatch big"></span>
+        <span id="whiteName" class="readout-name">—</span>
+      </div>
+      <input id="kelvin" class="slider slider-kelvin" type="range" aria-label="White temperature">
+      <div class="scale"><span>Candle</span><span>Warm</span><span>Neutral</span><span>Daylight</span></div>
+      <div id="whitePresets" class="presets"></div>
+    </div>
+
+    <div class="row-label"><span>Brightness</span><span id="brightVal">100%</span></div>
+    <input id="bright" class="slider" type="range" min="1" max="100" value="100" aria-label="Brightness">
+  </section>
+
+  <section class="panel" id="hallPanel">
+    <h2>Hall lights</h2>
+    <label class="hall-switch"><input type="checkbox" id="hallOn"> <span id="hallOnText">Keep the hall dimmer than the room</span></label>
+    <div class="row-label"><span>Cut at full brightness</span><span id="hallFullVal">20%</span></div>
+    <input id="hallFull" class="slider" type="range" min="0" max="50" step="1" value="20" aria-label="Hall cut at full brightness, percent">
+    <div class="row-label"><span>Cut at low brightness</span><span id="hallLowVal">10%</span></div>
+    <input id="hallLow" class="slider" type="range" min="0" max="50" step="1" value="10" aria-label="Hall cut at low brightness, percent">
+    <p class="hint" id="hallHint">The hall bulbs run below the room by this much, sliding smoothly between the two. Keep the low one small: the bulbs take coarser steps when very dim.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Lights</h2>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  </main>
+  <main class="pane" id="tab-palettes" hidden>
+  <section class="panel">
+    <div class="looks-head"><h2>Palettes</h2><button id="palNew" class="mini">+ Make your own</button></div>
+    <p class="hint" id="palFor"></p>
+    <div id="palList" class="pallist"></div>
+  </section>
+  </main>
+  <main class="pane" id="tab-looks" hidden>
+  <section class="panel">
+    <div class="looks-head">
+      <h2>Looks</h2>
+      <button id="fadeOverride" class="mini">Fade: as saved</button>
+    </div>
+    <div id="looks" class="looks"></div>
+    <p id="looksEmpty" class="hint">Set the lights how you like them, then save them as a look.</p>
+    <button id="saveLook" class="btn wide">Save current lights as a look</button>
+    <p class="hint">Press and hold a look to rename, re-save, reorder or delete it.</p>
+  </section>
+
+  </main>
+  <section class="panel sheet" id="palMaker" hidden>
+    <div class="looks-head"><h2 id="palMakerTitle">Make a palette</h2><button id="palClose" class="mini">Cancel</button></div>
+    <label class="field">Name
+      <input id="palName" maxlength="30" placeholder="Late summer" autocomplete="off">
+    </label>
+    <div class="row-label"><span>Your colours</span><span class="muted" id="palCount"></span></div>
+    <div id="palPreview" class="palpreview" hidden></div>
+    <ol id="palChosen" class="palchosen"></ol>
+    <div class="row2">
+      <button id="palSuggest" class="mini">Suggest orders</button>
+    </div>
+    <p class="hint" id="palWhy" hidden></p>
+    <div id="palOrders" class="palorders" hidden></div>
+    <p class="hint" id="palFull" hidden>That's the most one palette holds (64).</p>
+    <p class="hint">Tap a colour below to add it, tap it again to take it out. Above, drag a colour, or use Earlier and Later, to move it; Take out removes it. Tips from the
+      research: colours of the same lightness shimmer together; warm against cool gives the room coloured shadows.</p>
+    <div id="palColours" class="swatchgrid"></div>
+    <div class="row2">
+      <button id="palDelete" class="btn btn-off" hidden>Delete palette</button>
+      <button id="palSave" class="btn btn-go">Save palette</button>
+    </div>
+  </section>
+
+  <section class="panel sheet" id="roomEditor" hidden>
+    <div class="looks-head"><h2>Room plan</h2><button id="roomDone" class="mini">Done</button></div>
+    <p class="hint" style="margin-top:0">Draw it with the wall you face from the sofa (the TV wall) at the top, so left and right
+      match the room. Drag each light and piece of furniture to where it really is. Tap one to change it.</p>
+    <svg id="editPlan" class="plan edit" role="img" aria-label="Room plan editor"></svg>
+    <div id="roomSel" class="roomsel"></div>
+    <div class="row-label"><span>Room size</span><span class="muted" id="roomArea"></span></div>
+    <div class="steps">
+      <div><span>Across</span><button data-k="width" data-d="-0.5">−</button><b id="roomW"></b><button data-k="width" data-d="0.5">+</button></div>
+      <div><span>Front to back</span><button data-k="depth" data-d="-0.5">−</button><b id="roomD"></b><button data-k="depth" data-d="0.5">+</button></div>
+    </div>
+    <p class="hint" style="margin-top:4px">Steps of half a foot. Everything on the plan stretches with the room.</p>
+    <div class="row-label"><span>Add to the plan</span></div>
+    <div class="addrow" id="roomAdd"></div>
+    <div class="row2" id="roomSaveRow" hidden>
+      <button id="roomDiscard" class="btn">Discard changes</button>
+      <button id="roomSave" class="btn btn-go">Save room</button>
+    </div>
+    <p class="hint">Saving updates the plan on every phone, and the shows start using the new positions straight away:
+      sweeps travel across the real room, and mirrors are judged by real distance from the middle.</p>
+  </section>
+  <dialog id="lookDialog">
+    <form method="dialog" id="lookForm">
+      <h3 id="lookDialogTitle">Save look</h3>
+      <label class="field">Name
+        <input id="lookName" maxlength="40" placeholder="Movie night" autocomplete="off">
+      </label>
+      <div class="field">Fade in over <strong id="lookFadeVal">3 s</strong></div>
+      <div id="lookFadeChips" class="fadechips"></div>
+      <input id="lookFade" class="slider" type="range" min="0" max="60" step="0.5" value="3" aria-label="Fade time in seconds">
+      <p id="lookWhich" class="hint"></p>
+      <div id="lookEditBtns" class="editbtns">
+        <button type="button" id="lookUpdate" class="btn">Re-save with current lights</button>
+        <div class="row2">
+          <button type="button" id="lookUp" class="btn">Move earlier</button>
+          <button type="button" id="lookDown" class="btn">Move later</button>
+        </div>
+        <button type="button" id="lookDelete" class="btn btn-off">Delete look</button>
+      </div>
+      <div class="row2">
+        <button type="button" id="lookCancel" class="btn">Cancel</button>
+        <button type="submit" id="lookOk" class="btn btn-go">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="now"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Now</span></button>
+    <button data-tab="lights"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lights</span></button>
+    <button data-tab="palettes"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><span>Palettes</span></button>
+    <button data-tab="looks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Looks</span></button>
+  </nav>
+  <script src="room.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

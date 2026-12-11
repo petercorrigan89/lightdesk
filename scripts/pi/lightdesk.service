@@ -1,0 +1,50 @@
+# The lighting desk on the Raspberry Pi (installed as /etc/systemd/system/lightdesk.service by pi-setup.sh).
+# Starts at boot once enabled, starts again 2 s after it stops for any reason (RestartSec), is restarted if it
+# stops sending to the lights (WatchdogSec), and runs ahead of anything else on the Pi (Nice=-5). Its log goes to
+# the journal (journalctl -u lightdesk) and to logs/lightdesk.log. docs/reference/pi-watchdog.md has the story.
+[Unit]
+Description=Lighting desk
+# The network (lights on the LAN) and Peter's own session manager, which runs PipeWire: the sound
+# library hears the line input through it. Lingering (pi-setup.sh) starts that session at boot.
+Wants=network-online.target user@1000.service
+After=network-online.target user@1000.service sound.target
+# Keep trying however often it stops (no "start limit"): the desk is the Pi's only job.
+StartLimitIntervalSec=0
+
+[Service]
+# The desk tells systemd it's up (READY=1) once its output tick has gone round once, and then pings it
+# (WATCHDOG=1) while that tick keeps going round (lightdesk/systemd.py). Only the desk's own process may.
+# Starting has systemd's default 90 s (TimeoutStartSec) to get there.
+Type=notify
+NotifyAccess=main
+# No ping for 30 s: the desk is stuck (its loop hung, or its tick failing every time), and systemd kills it
+# (SIGABRT, so the log gets every thread's stack) and starts it again. 30 s is about twice the longest stall a
+# healthy desk has shown (the SD card's 16 s, 25 Nov), so a slow moment never costs a restart; it pings every
+# 7.5 s (a quarter of this). The lights hold their last frame through a kill, then ease to their warm fallback.
+WatchdogSec=30
+User=peter
+Group=peter
+SupplementaryGroups=audio dialout
+WorkingDirectory=/home/peter/lightdesk
+Environment=PYTHONUNBUFFERED=1
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PULSE_SERVER=unix:/run/user/1000/pulse/native
+ExecStart=/home/peter/lightdesk/.venv/bin/python -m lightdesk --service
+Restart=always
+# Back soon after a crash or a kill (the lights are on their own fallback meanwhile), but not straight away, so
+# a desk that fails at once doesn't spin the Pi.
+RestartSec=2
+Nice=-5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=2
+# How long a stop may take before systemd kills the desk: its shutdown's one deadline, and a margin. That is
+# uvicorn's stop (lightdesk/__main__.py SERVER_STOP_SECONDS, 2) + the desk's stop (lightdesk/desk.py STOP_SECONDS,
+# 20: the saves and each light's last post, then the listener) + the wait for saves at exit (lightdesk/files.py
+# EXIT_SAVE_SECONDS, 10) + the log's last lines (lightdesk/__main__.py
+# LOG_STOP_SECONDS, 2) = 34, + 10 for Python to close (its exit joins the desk's worker threads; the Pi 3 is slow)
+# = 44, so 45. Change them together (tests/test_graceful_stop.py checks it).
+# Deploys don't install this file: after changing it, run scripts/pi/pi-setup.sh (or install it by hand) once.
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target

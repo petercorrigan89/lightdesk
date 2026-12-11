@@ -1,0 +1,247 @@
+<title>Room Listening Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column like a lighting designer's show notes; a signal-flow strip, then numbered steps
+   (they really are a sequence), reference tables, and a status chip on every step. Dark only (Peter's rule). */
+:root {
+  --ground: #121110;      /* warm charcoal, the room at night */
+  --sheet: #1a1917;       /* raised surfaces: tables, the flow strip */
+  --rule: #33302b;
+  --ink: #ece6da;         /* bone */
+  --ink-2: #aaa294;
+  --ink-3: #7a7367;
+  --amber: #f5b041;       /* the app's own accent: a warm lamp */
+  --done: #8fd19e;        /* status: built */
+  --next: #f5b041;        /* status: next */
+  --later: #9aa7c7;       /* status: later */
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 44px); letter-spacing: -0.01em; }
+h2 { font-size: 24px; }
+h3 { font-size: 18px; }
+p { margin: 0; max-width: 66ch; }
+.lede { color: var(--ink-2); font-size: 19px; }
+.eyebrow { font: 600 12px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+section { display: flex; flex-direction: column; gap: 16px; }
+a { color: var(--amber); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 66ch; }
+b { font-weight: 700; }
+.mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Head */
+header { display: flex; flex-direction: column; gap: 14px; border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font: 13px/1.4 var(--mono); color: var(--ink-3); }
+
+/* Summary: the two numbers that explain everything */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.fact { border-top: 2px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.fact b { font: 600 26px/1.1 var(--mono); }
+.fact span { color: var(--ink-2); font-size: 15px; }
+
+/* Signal flow */
+.flow { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; overflow-x: auto; }
+.flow svg { display: block; min-width: 640px; width: 100%; height: auto; }
+.flow text { font-family: var(--mono); }
+.caption { color: var(--ink-3); font-size: 14px; }
+
+/* Steps */
+.steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; max-width: none; }
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.step .n { font: 600 22px/1.2 var(--mono); color: var(--ink-3); }
+.step .body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.step .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.chip { font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 8px; border-radius: 5px; border: 1px solid currentColor; }
+.chip.done { color: var(--done); } .chip.next { color: var(--next); } .chip.later { color: var(--later); }
+.chip.done::before { content: "✓ "; } .chip.next::before { content: "→ "; } .chip.later::before { content: "… "; }
+.who { color: var(--ink-3); font-size: 14px; }
+
+/* Tables */
+.table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+th { font: 600 12px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+td .chip { white-space: nowrap; }
+
+/* Questions */
+.ask { border-left: 3px solid var(--amber); padding: 4px 0 4px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; max-width: 66ch; }
+
+.sources { font-size: 14px; color: var(--ink-2); }
+.sources li { overflow-wrap: anywhere; }
+footer { color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+<p style="max-width:60em;margin:16px auto;padding:10px 14px;border:1px solid currentColor;border-radius:8px;font-size:15px"><strong>Note:</strong> Design record from 15 Oct 2026. Most of it has been built (<code>lightdesk/audio.py</code>, <code>beats.py</code>, <code>sensing.py</code>, <code>song.py</code>). The light list is as it was then: the Bluetooth light bar it mentions was replaced by a WLED bar, and the desk moved from the laptop to a Raspberry Pi. The Govee and WiZ bulbs were replaced by WLED bulbs in November 2026.</p>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Lighting Desk · show notes</div>
+  <h1>Room Listening Plan</h1>
+  <p class="lede">How your lights will hear the music properly, read what's happening in it, and turn that into light that feels like a lighting designer is running the room.</p>
+  <div class="meta"><span>Peter's living room and kitchen</span><span>6 lights</span><span>15 Oct 2026</span></div>
+</header>
+
+<section>
+  <h2>Where things stand</h2>
+  <p>The show engine is already doing a lot: it finds the beat, tells quiet parts from builds and drops, follows the chords, softens colours when the music is gentle and keeps every light under 3 flashes a second. The weak link is the ear. The system hears your music through the laptop's own microphone, from across the room.</p>
+  <div class="facts">
+    <div class="fact"><b class="num">−53 dB</b><span>How faint the music is at the laptop's mic during normal listening. Measured today.</span></div>
+    <div class="fact"><b class="num">below ~100 Hz</b><span>Roughly where laptop mics stop hearing. Your Polk sub plays most of its kick and bass down there.</span></div>
+    <div class="fact"><b class="num">1 box</b><span>Your receiver carries every source: TV apps, SoundCloud and vinyl. Tapping it hears everything.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Step one: give it a clean ear</h2>
+  <p>Take a line-level copy of the music straight from the receiver into the laptop. The listener then gets the exact song, not the room's echo of it, with no voices, fridge hum or footsteps mixed in, and the full bass.</p>
+  <div class="flow" role="img" aria-label="Signal flow: turntable and TV into the receiver; receiver tape out into a USB adapter; adapter into the laptop; laptop listener drives six lights. Optional: subwoofer output split to the adapter's second channel.">
+    <svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#7a7367" stroke-width="1.4">
+        <path d="M120 50 H170 M120 110 H170"/>
+        <path d="M300 80 H352"/>
+        <path d="M476 80 H530"/>
+        <path d="M300 128 C330 128 330 150 352 150" stroke-dasharray="4 4"/>
+      </g>
+      <g fill="#7a7367"><path d="M170 46 l8 4 -8 4z M170 106 l8 4 -8 4z M352 76 l8 4 -8 4z M530 76 l8 4 -8 4z M352 146 l8 4 -8 4z"/></g>
+      <g fill="#1a1917" stroke="#ece6da" stroke-width="1.2">
+        <rect x="10" y="30" width="110" height="40" rx="4"/>
+        <rect x="10" y="90" width="110" height="40" rx="4"/>
+        <rect x="180" y="40" width="120" height="100" rx="4"/>
+        <rect x="362" y="56" width="114" height="104" rx="4" stroke="#f5b041"/>
+        <rect x="540" y="56" width="150" height="48" rx="4"/>
+      </g>
+      <g fill="#ece6da" font-size="13">
+        <text x="65" y="55" text-anchor="middle">Turntable</text>
+        <text x="65" y="115" text-anchor="middle">TV · Spotify</text>
+        <text x="240" y="66" text-anchor="middle">RCA RT2370</text>
+        <text x="240" y="84" text-anchor="middle" fill="#aaa294" font-size="11">receiver</text>
+        <text x="419" y="80" text-anchor="middle" fill="#f5b041">USB line-in</text>
+        <text x="419" y="98" text-anchor="middle" fill="#aaa294" font-size="11">the one purchase</text>
+        <text x="615" y="78" text-anchor="middle">ThinkPad</text>
+        <text x="615" y="94" text-anchor="middle" fill="#aaa294" font-size="11">listener → 6 lights</text>
+      </g>
+      <g fill="#aaa294" font-size="11">
+        <text x="306" y="72">TAPE OUT</text>
+        <text x="482" y="72">USB</text>
+        <text x="186" y="128">SUB OUT</text>
+        <text x="362" y="180">optional 2nd channel: bass of every source</text>
+      </g>
+    </svg>
+  </div>
+  <p class="caption">Records go in through an ordinary analog input (the receiver has no phono input), so they reach TAPE OUT. TV sound may not if it arrives by optical cable. The subwoofer tap covers that.</p>
+  <h3>Shopping list</h3>
+  <ul>
+    <li><b>Behringer UCA202 or UCA222</b>, a USB audio adapter with RCA line inputs, about $30–40. It works on Windows with no drivers. Reviews knock its output quality; we only use its input, for analysis, so that doesn't matter here.</li>
+    <li><b>Stereo RCA-to-RCA cable</b>, male to male, about 6 ft (2 m), or whatever reaches from the receiver to where the adapter sits.</li>
+    <li><b>Only if TV sound turns out to be missing:</b> an RCA Y-splitter (about $5) so the subwoofer output feeds both the sub and the adapter's second channel.</li>
+  </ul>
+  <p>Your current RCA-to-3.5 mm cable can't do this job: the laptop's jack is a headset jack that only acts as a headphone output with that plug. That was tested today, and Windows saw no new input.</p>
+</section>
+
+<section>
+  <h2>What the system will read from the music</h2>
+  <p>Each row is something a person feels in a song, how the listener detects it, and what it changes in the room. Most are already built and get sharper with a clean signal; a few are new.</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>In the music</th><th>How it's detected</th><th>What the lights do</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>How big this part is</td><td>Loudness compared with the last 4 minutes, plus how much of the sound is kick and bass</td><td>Overall brightness: quiet parts sit low, drops land 3–5× brighter</td><td><span class="chip done">Built</span></td></tr>
+        <tr><td>Song sections</td><td>Energy trends bar by bar: quiet, groove, build, drop, breakdown</td><td>Restraint, then release: builds lift bar by bar, drops hit everything at once</td><td><span class="chip done">Built</span></td></tr>
+        <tr><td>Beat and bar</td><td>Predictive beat tracker that locks to the tempo and finds beat 1</td><td>Pulses land on the beat, slightly early to beat the bulbs' delay</td><td><span class="chip done">Built</span></td></tr>
+        <tr><td>Chords and harmony</td><td>The 12 musical notes sounding over the last second or two</td><td>Which of the effect's colours leads; colour changes happen on chord changes</td><td><span class="chip done">Built</span></td></tr>
+        <tr><td>Bright or dark sound</td><td>Where the sound's energy sits, from bassy to airy</td><td>Airy, bright-sounding passages tint a little paler</td><td><span class="chip done">Built</span></td></tr>
+        <tr><td>Drums versus everything else</td><td>Harmonic/percussive separation: hits are short across many frequencies; notes are steady in one</td><td>Drums drive movement and pulses; vocals, piano and pads drive colour and glow</td><td><span class="chip next">Next</span></td></tr>
+        <tr><td>Happy or sad (major or minor key)</td><td>Compare the notes sounding with major and minor key profiles</td><td>Major leans lighter and warmer; minor leans deeper and cooler, within the effect's own colours</td><td><span class="chip next">Next</span></td></tr>
+        <tr><td>A voice singing</td><td>A steady, pitched sound in the voice range that the drums don't explain</td><td>Vocal lines get a gentle focus on the sconces, the room's "front of house"</td><td><span class="chip next">Next</span></td></tr>
+        <tr><td>A new song starting</td><td>A gap, a jump in tempo or key, or a big change in overall sound</td><td>The song memory resets so each song is judged fairly from its start</td><td><span class="chip next">Next</span></td></tr>
+        <tr><td>Songs it has heard before</td><td>A short audio fingerprint of each song, saved with its energy shape</td><td>On a replay it knows where the drop is and builds towards it, like a rehearsed show</td><td><span class="chip later">Later</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>How sound turns into light</h2>
+  <p>These are the rules the engine follows, taken from how touring lighting designers run a rig and from research on how people match colours to music.</p>
+  <ul>
+    <li><b>Every light has a job.</b> The sconces carry the bass wobble, the light bar hits the snare, the ceilings hold the colour, and the kitchen joins in. Jobs change with the vibe.</li>
+    <li><b>Hold back so the big moments mean something.</b> Quiet parts stay low and simple, so the drop has somewhere to go.</li>
+    <li><b>Use space.</b> Patterns now follow where your lights really are: sweeps go left to right across the room, mirrors are judged by distance from the middle, and centre-out starts at the ceilings.</li>
+    <li><b>Colour follows feeling.</b> In Palmer and colleagues' study, people matched fast, major-key music with lighter, more saturated, yellower colours, and slow minor-key music with darker, paler, bluer ones. Quiet parts here go soft and pale, peaks go vivid, calm parts pair neighbouring colours and big moments pair contrasting ones.</li>
+    <li><b>Never strobe.</b> No light flashes more than 3 times in any second, whatever the music does (the WCAG 2.3.1 safety limit). A hard guard on every light enforces it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What your lights can do</h2>
+  <p>Measured and tested during setup. These limits shape the show more than anything in the software.</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Light</th><th>Speed</th><th>Range</th><th>Character</th></tr></thead>
+      <tbody>
+        <tr><td>4 × Govee H6006</td><td class="num">10–20 updates/s, ~0.1 s behind</td><td>1–100%; whites 2700–6500K</td><td>A built-in soft fade on every change, even in Govee's own real-time mode (tested today). Glows and swells beautifully; can't snap. 1% is still fairly bright.</td></tr>
+        <tr><td>WiZ kitchen bulb</td><td class="num">Up to 50 updates/s</td><td>10–100%; whites 2200–6500K</td><td>The quickest light in the room and the warmest white. Bottoms out at 10%.</td></tr>
+        <tr><td>MELK light bar</td><td class="num">20 updates/s</td><td>Full colour</td><td>Bluetooth from the laptop, so it needs to stay within about a room's reach. Sits under the TV, so it reads as the stage.</td></tr>
+        <tr><td>6 × Govee H5083 plugs</td><td>On/off</td><td>—</td><td>Not used yet. They could bring ordinary lamps into looks and scenes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The takeaway: this rig is at its best with swells, glows and colour movement rather than sharp hits, which suits the immersive, organic feel you asked for. If you ever want real punch, the parked idea of an addressable light strip (WLED) is the hardware that adds it.</p>
+</section>
+
+<section>
+  <h2>The plan, in order</h2>
+  <ol class="steps">
+    <li class="step"><span class="n">1</span><div class="body"><div class="head"><h3>Get the adapter and cable</h3><span class="chip next">Next</span><span class="who">You</span></div><p>Receiver TAPE OUT → RCA cable → adapter → any USB port on the laptop. That's the whole install.</p></div></li>
+    <li class="step"><span class="n">2</span><div class="body"><div class="head"><h3>Switch the listener and calibrate</h3><span class="chip next">Next</span><span class="who">Me, with you playing music</span></div><p>Move the TV's cable from the receiver's TAPE input to a free analog input (CD, VCR or AUX), so TAPE OUT carries it. Then point the listener at the new input, set the level so loud parts never distort, and check each source: a record, Spotify on the TV, SoundCloud. The microphone stays as a backup when the line is silent.</p></div></li>
+    <li class="step"><span class="n">3</span><div class="body"><div class="head"><h3>Re-tune on the clean signal</h3><span class="chip later">After 2</span><span class="who">Together</span></div><p>Everything was tuned around a faint, bass-less microphone. With the real signal, the beat tracker, the sections and the bass wobble need retuning. We'll use a short list of reference songs you know well across your genres, the way designers tune a rig.</p></div></li>
+    <li class="step"><span class="n">4</span><div class="body"><div class="head"><h3>Separate drums from melody</h3><span class="chip later">After 3</span><span class="who">Me</span></div><p>Drums drive movement; vocals, piano and pads drive colour. This is the biggest step towards reading a song the way a person does, especially for folk and Pink Floyd, where there's little or no kick to lock onto.</p></div></li>
+    <li class="step"><span class="n">5</span><div class="body"><div class="head"><h3>Mood, voice and new songs</h3><span class="chip later">After 4</span><span class="who">Me</span></div><p>Major or minor key colours the mood, a singing voice gets the sconces, and a new song resets the memory.</p></div></li>
+    <li class="step"><span class="n">6</span><div class="body"><div class="head"><h3>Learn your songs</h3><span class="chip later">Later</span><span class="who">Me</span></div><p>Remember songs by fingerprint so replays are pre-planned shows. Works for vinyl too, since it listens to the sound itself.</p></div></li>
+    <li class="step"><span class="n">7</span><div class="body"><div class="head"><h3>Beyond music</h3><span class="chip later">Later</span><span class="who">Together</span></div><p>Two things you said matter. <b>Movies and TV:</b> the same clean feed lets the room react to a film, calm under dialogue and lifting with the score and big moments. Presets by genre: <i>Horror</i> (low and cold, true darkness, a sudden blackout on a jump scare), <i>Action</i> (steady low base, the room lifts with explosions and the score), <i>Sci-fi</i> (cool ambience that breathes with the soundtrack), <i>Drama and romance</i> (warm, low, slow swells), <i>Comedy and family</i> (warm and a little brighter), <i>Casual viewing</i> for YouTube and everyday TV (a comfortable, steady room with bias light behind the screen; it barely moves under talking and only drifts gently when music plays, so it never distracts), <i>Thriller</i> (light slowly tightens as tension music builds). In every preset the light bar behind the TV can act as a <b>bias light</b>, the home-theatre practice of a soft neutral glow behind the screen that makes the picture look deeper and eases eye strain. <b>Everyday living:</b> lighting that follows the day, bright and fresh in the morning, warm and low in the evening, with no music needed.</p></div></li>
+  </ol>
+</section>
+
+<section class="ask">
+  <h2>Questions for you</h2>
+  <ol>
+    <li><b>TV connection: answered.</b> The TV comes into the receiver's TAPE input (analog). A receiver usually won't send the TAPE input back out of TAPE OUT, so in step 2 the TV moves to another analog input (CD, VCR or AUX); then TAPE OUT carries it. Free, about two minutes.</li>
+    <li><b>Inputs: settled.</b> The TV is on the TV input (set to analog) and the record player (with its phono preamp) on CD. Both play in stereo, and neither is on TAPE, so TAPE OUT should carry both. The earlier one-speaker problem was a loose right speaker wire, not the receiver.</li>
+    <li><b>Reference songs:</b> pick 5 to 8 songs you know inside out, across what you play: a couple of bass-music tracks, a hip hop track, something folk, a Pink Floyd song, and the vocals-and-piano song with the big drop. We'll tune against these in step 3.</li>
+    <li><b>How dark is too dark: answered.</b> Darkness is fine and purposeful blackouts are welcome. Quiet passages can go nearly dark, and blackouts become a designed tool: in breakdowns, on pauses, and (once the system knows a song) a beat of darkness right before the drop.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://www.manualslib.com/manual/507640/Rca-Rt2370.html">RCA RT2370 user manual</a>: TAPE OUT / REC OUT, digital inputs, no phono input</li>
+    <li><a href="https://laptopmedia.com/de/laptop-specs/lenovo-thinkpad-t470s-307/specs/">ThinkPad T470s specs</a>: combo headset jack only, no line-in</li>
+    <li><a href="https://www.thomann.de/be/behringer_ucontrol_uca_202.htm">Behringer UCA202</a>: USB audio adapter with RCA inputs</li>
+    <li><a href="https://www.simplysoundandlighting.co.uk/products/maestro-dmx-lighting-designer-in-a-box">MaestroDMX</a>: a pro autonomous lighting controller that also listens via line input</li>
+    <li><a href="https://scottlawsonbc.com/post/audio-led">Scott Lawson, "Audio Reactive LED Strips Are Diabolically Hard"</a>: perceptual bands, gain control, smoothing</li>
+    <li><a href="https://www.audiolabs-erlangen.com/resources/aps-w23/papers/2010_FitzGerald_HarmonicPercussiveSep_DAFx.pdf">FitzGerald 2010, harmonic/percussive separation</a> and <a href="https://github.com/sevagh/Zen">Zen</a>, a real-time version</li>
+    <li><a href="https://doaj.org/article/393c7ce2039d4e8dad5843c4c498a6d7">BeatNet+ (TISMIR 2024)</a>: live beat tracking, including music without percussion</li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3670360">Palmer et al. 2013, "Music–color associations are mediated by emotion"</a></li>
+    <li><a href="https://gitlab.com/CalcProgrammer1/OpenRGB/-/merge_requests/2172/commits">OpenRGB Govee notes</a> and <a href="https://www.nuget.org/packages/DMXCore.Plugin.Govee">DMXCore Govee plugin</a>: Govee's real-time mode</li>
+  </ul>
+</section>
+
+<footer>Kept with the project as docs/design/listening-plan.html. Status chips are updated as steps land.</footer>
+</div>

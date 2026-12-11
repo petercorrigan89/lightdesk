@@ -1,0 +1,15 @@
+# Scripts that run on the Raspberry Pi need Linux line endings
+scripts/pi/*.sh text eol=lf
+scripts/pi/*.service text eol=lf
+tests/*.sh text eol=lf
+.github/*.sh text eol=lf
+scripts/pi/*.conf text eol=lf
+.githooks/* text eol=lf
+room.json text eol=lf
+lights.json text eol=lf
+planned-lights.json text eol=lf
+pi-mirror.json text eol=lf
+tests/data/*.json text eol=lf
+
+# The code knows its own commit: git archive (the deploy) writes the sha into it (lightdesk/server.py, /api/version)
+lightdesk/commit.txt export-subst

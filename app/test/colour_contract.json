@@ -1,0 +1,211 @@
+{
+ "hueNames": [
+  [
+   0,
+   "Red"
+  ],
+  [
+   15,
+   "Vermilion"
+  ],
+  [
+   25,
+   "Orange"
+  ],
+  [
+   40,
+   "Amber"
+  ],
+  [
+   52,
+   "Yellow"
+  ],
+  [
+   70,
+   "Lime"
+  ],
+  [
+   95,
+   "Green"
+  ],
+  [
+   140,
+   "Mint"
+  ],
+  [
+   165,
+   "Cyan"
+  ],
+  [
+   190,
+   "Sky blue"
+  ],
+  [
+   215,
+   "Blue"
+  ],
+  [
+   245,
+   "Indigo"
+  ],
+  [
+   265,
+   "Violet"
+  ],
+  [
+   285,
+   "Purple"
+  ],
+  [
+   305,
+   "Magenta"
+  ],
+  [
+   325,
+   "Pink"
+  ],
+  [
+   345,
+   "Red"
+  ]
+ ],
+ "saturationNames": {
+  "white": 8,
+  "pale": 35,
+  "soft": 65
+ },
+ "whiteNames": [
+  [
+   0,
+   "Candle"
+  ],
+  [
+   2500,
+   "Warm white"
+  ],
+  [
+   3200,
+   "Neutral white"
+  ],
+  [
+   4500,
+   "Cool white"
+  ],
+  [
+   5800,
+   "Daylight"
+  ]
+ ],
+ "white": {
+  "min": 2200,
+  "max": 6500,
+  "step": 50,
+  "default": 2700
+ },
+ "colourPresets": [
+  [
+   "Red",
+   0,
+   100,
+   "#ff0000"
+  ],
+  [
+   "Orange",
+   28,
+   100,
+   "#ff7700"
+  ],
+  [
+   "Amber",
+   40,
+   100,
+   "#ffaa00"
+  ],
+  [
+   "Yellow",
+   55,
+   100,
+   "#ffea00"
+  ],
+  [
+   "Green",
+   120,
+   100,
+   "#00ff00"
+  ],
+  [
+   "Cyan",
+   180,
+   100,
+   "#00ffff"
+  ],
+  [
+   "Blue",
+   225,
+   100,
+   "#0040ff"
+  ],
+  [
+   "Purple",
+   285,
+   100,
+   "#bf00ff"
+  ],
+  [
+   "Magenta",
+   310,
+   100,
+   "#ff00d4"
+  ],
+  [
+   "Pink",
+   335,
+   60,
+   "#ff66a6"
+  ],
+  [
+   "Pale blue",
+   210,
+   30,
+   "#b2d9ff"
+  ],
+  [
+   "Peach",
+   25,
+   40,
+   "#ffc499"
+  ]
+ ],
+ "whitePresets": [
+  [
+   "Candle",
+   2200,
+   "#ff9227"
+  ],
+  [
+   "Soft white",
+   2500,
+   "#ff9f46"
+  ],
+  [
+   "Warm white",
+   2700,
+   "#ffa757"
+  ],
+  [
+   "Neutral white",
+   4000,
+   "#ffcea6"
+  ],
+  [
+   "Cool white",
+   5000,
+   "#ffe4ce"
+  ],
+  [
+   "Daylight",
+   6500,
+   "#fffefa"
+  ]
+ ]
+}

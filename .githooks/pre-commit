@@ -1,0 +1,24 @@
+#!/bin/sh
+# Before every commit: ruff on the staged Python files, then the quick structure tests (.githooks/quick-tests).
+# Turned on once per checkout with: git config core.hooksPath .githooks   (scripts/setup-hooks.ps1 does it)
+# Quiet when all is well.
+top=$(git rev-parse --show-toplevel) || exit 1
+cd "$top" || exit 1
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+for ruff in "$main/.venv/Scripts/ruff.exe" "$main/.venv/bin/ruff" "$top/.venv/Scripts/ruff.exe" "$top/.venv/bin/ruff"; do
+    [ -x "$ruff" ] && break
+done
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
+if [ -n "$staged" ]; then
+    if [ ! -x "$ruff" ]; then
+        echo "pre-commit: ruff not found in $main/.venv" >&2
+        exit 1
+    fi
+    # (ruff reads the files on disk: stage its fixes too)
+    echo "$staged" | tr '\n' '\0' | xargs -0 "$ruff" check --quiet --force-exclude || {
+        echo "pre-commit: ruff found problems (above). Fix them, git add, and commit again." >&2
+        exit 1
+    }
+fi
+sh "$top/.githooks/quick-tests" || exit 1

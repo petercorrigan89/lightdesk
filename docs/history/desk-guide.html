@@ -1,0 +1,217 @@
+<title>Lighting Desk Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column; reference tables for patterns and palettes. Dark only, like the desk itself. */
+:root {
+  --bg: #0d0e12;
+  --panel: #15171d;
+  --line: #262a33;
+  --text: #e9e6df;
+  --muted: #9c9a94;
+  --accent: #f0a24a;
+  --cool: #6fb7c9;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text); font: 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(34px, 7vw, 52px); font-weight: 700; }
+h2 { font-size: 26px; font-weight: 700; }
+h3 { font-size: 19px; font-weight: 500; color: var(--accent); }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.kicker { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 19px; color: var(--muted); max-width: 62ch; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { font-weight: 700; color: var(--muted); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; background: var(--panel); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--cool); margin-left: 6px; font-weight: 400; }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 8px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); display: inline-block; }
+.rules { display: grid; gap: 10px; }
+.rule { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; align-items: baseline; }
+.rule .num { font-family: var(--display); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+a { color: var(--cool); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 460px) { .rule { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+<p style="max-width:60em;margin:16px auto;padding:10px 14px;border:1px solid currentColor;border-radius:8px;font-size:15px"><strong>Note:</strong> Historical. The user guide as of 16 Oct 2026. The desk was rebuilt after this and the phone app is now the main way in, so much of it no longer applies.</p>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <p class="kicker">Peter's lighting desk · how it works now · 16 Oct 2026</p>
+    <h1>Lighting Desk Guide</h1>
+    <p class="lede">The three modes, every control, every pattern and palette, and the rules that keep it beautiful. Built on the <a href="https://claude.ai/artifact/EzpkumGrmXyt833gocKjAt">light and colour research</a>.</p>
+  </header>
+
+  <section>
+    <h2>Three modes</h2>
+    <div class="modes">
+      <div class="card">
+        <h3>Living</h3>
+        <ul>
+          <li>Light for the day: bright by day, lower in the evening, a low glow late at night.</li>
+          <li>Overhead lights drop back first in the evening.</li>
+          <li><b>Daylight</b> palette: true whites that warm through the day. Or any colour palette.</li>
+          <li>Reacts only when music with a beat plays, in slow small swells.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Theatre</h3>
+        <ul>
+          <li>The light bar at the TV is the <b>bias light</b>: steady neutral white, about 10%.</li>
+          <li><b>Movie</b>: bias light only. <b>Casual</b>: low lamps, ceilings off. <b>Bright</b>: the room softly lit.</li>
+          <li>Other lights follow the film's sound very slowly, in the palette you pick.</li>
+          <li><b>Music scenes:</b> when a scene turns musical (a steady beat and clear harmony for a few bars), the room eases into moving with the music, scaled to its energy, then eases back when the dialogue returns.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Music</h3>
+        <ul>
+          <li>The full music engine: vibes, Auto, patterns, palette flow.</li>
+          <li>Follows the song as it happens: quiet parts, builds, drops, chords.</li>
+          <li>Never plays a song the same way twice.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The controls</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Control</th><th>What it does</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>Palette</td><td>The colours. Swipe through them on Now, or browse them all on the Palettes tab. Make your own there too (up to 8 colours, names shown).</td><td>Every mode</td></tr>
+        <tr><td>Excitement</td><td>How much the lights react. Low: calm and smooth. High: lively. In Music, 50% leaves the vibe as it is.</td><td>Every mode</td></tr>
+        <tr><td>Background</td><td>How far the lights may dip. Higher keeps them lit and less dramatic. Music starts at 0% so blackouts still happen.</td><td>Every mode</td></tr>
+        <tr><td>Scene</td><td>Movie, Casual or Bright.</td><td>Theatre</td></tr>
+        <tr><td>Vibe</td><td>The overall feel, Ambient to Hype. Auto moves around it with each song.</td><td>Music</td></tr>
+        <tr><td>Lean towards</td><td>With Auto: the vibe it centres on (or nothing, and the music alone decides).</td><td>Music</td></tr>
+        <tr><td>Range</td><td>How far the music may move Auto from where it leans.</td><td>Music</td></tr>
+        <tr><td>Palette flow</td><td>New palettes when the song turns: a new song, a key change, a quiet part, a drop. Colours arrive on the chord changes.</td><td>Music</td></tr>
+        <tr><td>More / Less</td><td>Vote on the pattern playing. Liked ones come round more; voted-down ones stop.</td><td>Music</td></tr>
+      </tbody>
+    </table></div>
+    <p>Adjusting a light by hand takes it out of the show. Tap the mode again to bring it back.</p>
+  </section>
+
+  <section>
+    <h2>The vibes</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Vibe</th><th>Feel</th><th>Bar patterns</th></tr></thead>
+      <tbody>
+        <tr><td>Ambient</td><td>Everything flows. Nothing reacts to single hits.</td><td>Field, Shimmer, Ocean, Waterfall</td></tr>
+        <tr><td>Chill</td><td>Flowing, with gentle movement on the beat.</td><td>Shimmer, Ocean, Embers, Field, Phaser, Waterfall, soft Ripples at peaks</td></tr>
+        <tr><td>Groove</td><td>Follows the music's shape.</td><td>Waterfall, Phaser, Shimmer, Edge, Ripples, Spectrum</td></tr>
+        <tr><td>Party</td><td>Reacts to the music.</td><td>Meter, Spectrum, Edge, Waterfall, Ripples</td></tr>
+        <tr><td>Hype</td><td>The punchy set, with dark quiet parts so the drop lands.</td><td>Meter, Spectrum, Edge, Ripples, Twinkle in the quiet</td></tr>
+      </tbody>
+    </table></div>
+    <p>Every vibe uses Rising for builds, so a coming drop always reads the same way. Patterns are picked at random from what suits the moment, never in a set order.</p>
+  </section>
+
+  <section>
+    <h2>How it paces a show</h2>
+    <ul>
+      <li><b>Moment:</b> drums and swells, always quick swells, never snaps.</li>
+      <li><b>Bar:</b> room patterns step; new colours arrive on the chord changes.</li>
+      <li><b>Phrase:</b> every 8 bars a small variation, so a long groove never sits still.</li>
+      <li><b>Section:</b> when a part of the song comes back (the chorus again), its look comes back too: the same patterns, colour order and palette.</li>
+      <li><b>Song:</b> few colours in the intro, more as the song opens up; the biggest look is saved for the biggest moment.</li>
+      <li><b>Evening:</b> after a long run of peaks it leans a little calmer, so big moments still mean something.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Bar patterns</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Pattern</th><th>What you see</th></tr></thead>
+      <tbody>
+        <tr><td>Shimmer<span class="tag">research</span></td><td>Colours of equal brightness drifting through each other, like light on water (Monet).</td></tr>
+        <tr><td>Field<span class="tag">research</span></td><td>One slow field of colour that breathes (Turrell).</td></tr>
+        <tr><td>Edge<span class="tag">research</span></td><td>Two colours of equal brightness meeting at a slowly moving border that hums (Albers).</td></tr>
+        <tr><td>Ocean</td><td>Slow layered swells rolling along like waves.</td></tr>
+        <tr><td>Embers</td><td>Warm embers glowing up and dying away.</td></tr>
+        <tr><td>Twinkle</td><td>Single lights fading up and down at random.</td></tr>
+        <tr><td>Phaser</td><td>A smooth wave moving outwards from the middle.</td></tr>
+        <tr><td>Waterfall</td><td>The sound flows out from the middle to both ends.</td></tr>
+        <tr><td>Meter</td><td>A level meter grows from the middle with the music.</td></tr>
+        <tr><td>Spectrum</td><td>The music's frequencies: bass in the middle, highs at the ends.</td></tr>
+        <tr><td>Ripples</td><td>Drum hits drop ripples that spread out.</td></tr>
+        <tr><td>Rising</td><td>Fills in from both ends as a build rises.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Room patterns (Music)</h2>
+    <ul>
+      <li><b>Mirror:</b> the sides against the middle.</li>
+      <li><b>Ping-pong:</b> left and right trade on the hits.</li>
+      <li><b>Call and response:</b> left and right answer each other bar by bar.</li>
+      <li><b>Centre out / Outside in:</b> the middle first, or the outside first.</li>
+      <li><b>Sweep:</b> a wave travels across the room.</li>
+      <li><b>Rising:</b> lights join one at a time through a build.</li>
+      <li><b>Sparkle:</b> a different light lifts on each big hit.</li>
+      <li>After a drop, the lights let go one after another (a cascade).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Light and colour palettes</h2>
+    <p>Designed from the research. Each is warm half then cool half, so walls and ceilings take contrasting colours and the room's shadows take colour. None depends on telling blue from purple.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Palette</th><th>Idea</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dots"><i style="background:#f6ab6b"></i><i style="background:#f19f91"></i><i style="background:#44d6d6"></i><i style="background:#9dc494"></i></span>Monet's water</td><td>Warm and cool at the same lightness, so it shimmers.</td></tr>
+        <tr><td><span class="dots"><i style="background:#f67f2f"></i><i style="background:#cf9a35"></i><i style="background:#4baeed"></i><i style="background:#44d6d6"></i></span>Vibrating edge</td><td>Orange against azure at equal lightness: the edges hum.</td></tr>
+        <tr><td><span class="dots"><i style="background:#ffa757"></i><i style="background:#ffaa78"></i><i style="background:#aad2ff"></i><i style="background:#bed2ff"></i></span>Goethe's shadows</td><td>Warm lamps, cool ceiling: every shadow takes a colour.</td></tr>
+        <tr><td><span class="dots"><i style="background:#d72f92"></i><i style="background:#f17260"></i><i style="background:#f4a437"></i></span>Turrell</td><td>One slow field, magenta through coral to honey.</td></tr>
+        <tr><td><span class="dots"><i style="background:#f1d589"></i><i style="background:#f4a437"></i><i style="background:#da720d"></i><i style="background:#cf9a35"></i></span>Homage</td><td>Nested golds and ambers, after Albers' squares.</td></tr>
+        <tr><td><span class="dots"><i style="background:#a85a28"></i><i style="background:#da720d"></i><i style="background:#00847e"></i><i style="background:#006368"></i></span>Blue hour</td><td>For late and low: blue-greens hold in dim light, one warm glow.</td></tr>
+        <tr><td><span class="dots"><i style="background:#ff1414"></i><i style="background:#00ff3c"></i><i style="background:#285aff"></i></span>Cruz-Diez</td><td>Red, green and blue rooms of pure colour, for big nights.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The 31 earlier palettes are all still there, after these, and your own come first.</p>
+  </section>
+
+  <section>
+    <h2>Rules that keep it beautiful</h2>
+    <div class="rules">
+      <div class="rule"><span class="num">No strobe</span><p>Nothing strobes, in any mode or vibe.</p></div>
+      <div class="rule"><span class="num">Slew limit</span><p>No room light's brightness can rise faster than 60–160 points a second (by vibe). Hits are quick swells; hand-overs between lights are crossfades. Only the drop itself gets through as punctuation.</p></div>
+      <div class="rule"><span class="num">Bar speed</span><p>Bar patterns answer the music no faster than a breath, and new things bloom in over a quarter second or more.</p></div>
+      <div class="rule"><span class="num">3 a second</span><p>The flash guard on every light and every LED: never more than 3 flashes a second (the photosensitivity standard).</p></div>
+      <div class="rule"><span class="num">Music cues</span><p>Nothing changes on a clock in Music: new songs, key changes, turns in the song, chords and drops. Living's day curve is the one clock, because daylight is one.</p></div>
+      <div class="rule"><span class="num">Oklab</span><p>Every colour blend is done the way the eye sees it, so blends never go muddy.</p></div>
+      <div class="rule"><span class="num">Blackouts</span><p>Purposeful darkness in Music is allowed and welcome. Background turns it off when you'd rather not.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Listening</h2>
+    <ul>
+      <li>Best: the line input from the receiver's TAPE OUT (setup steps in <code>docs/reference/line-in-setup.md</code>). Once it's plugged in, it's the only ear: room noise never reaches the lights.</li>
+      <li>Until then: the laptop's microphone, with a learned noise floor (about 3 minutes to learn the room) and a spike limiter that ignores single clicks like typing.</li>
+      <li>What it hears: drums and held notes apart, the lead line, the key and mood, left and right, chords, the shape of the song.</li>
+    </ul>
+  </section>
+</main>

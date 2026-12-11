@@ -1,0 +1,68 @@
+# Python's private copy of libraries, and what Python and its tools generate
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors and operating systems
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Claude Code's own working folders (launch.json is the one file meant to be shared)
+.claude/worktrees/
+.claude/settings.local.json
+
+# Keys and passwords: never in git
+.env
+secrets/
+app/android/app/google-services.json
+*.jks
+*.keystore
+
+# Running logs from the desk
+logs/
+
+# Saves in progress, and files the desk couldn't read, kept aside so nothing is lost
+*.tmp
+*.bad.json
+
+# The desk's own data folder at the repo root (tests/data/ is tracked, so anchored)
+/data/
+
+# The desk's living data, saved as it runs. The Pi's copies are backed up on their own (docs/operations.md)
+state.json
+habits.json
+addresses.json
+palettes.json
+votes.json
+health.json
+push_tokens.json
+library.db
+library.db-journal
+
+# Large personal media that sometimes sits in the project folder
+*.mp4
+*.mov
+
+# Vine stem pieces: made from source by vine/housing/make_pieces.py (build/<ID>.scad, then stl/<ID>.stl with --export)
+vine/housing/build/
+vine/housing/stl/
+
+# The house's own files: kept on the Pi (its copies are the truth) and mirrored on the laptop, never in git
+# (docs/adr/0004-room-files-are-truth.md). The repository ships made-up twins: lights.example.json, room.example.json,
+# house.example.json, tools/scorecard/songs.example.txt.
+/lights.json
+/room.json
+/house.json
+/pi-mirror.json
+/tools/scorecard/songs.txt
+
+# Photos from inside the home, and pictures drawn on them: kept on this computer only, never in git
+/vine/housing/photos/
+/tools/virtual_room/plans/vine-redesign/photos/

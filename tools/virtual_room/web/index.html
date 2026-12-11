@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Virtual room</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-mode="idle">
+<header>
+  <h1>Virtual room</h1>
+  <p class="honest">A screen can't show the bulbs' real colour and brightness. This shows timing, movement and how the room plays together; the final judgement stays on the real lights.</p>
+</header>
+
+<div id="demo-caption" class="demo-caption" role="status" aria-live="polite" hidden></div>
+<div class="transport">
+  <label class="button" title="Pick one or several (Ctrl-click or Shift-click in the file window)">Choose songs<input id="file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" hidden></label>
+  <button id="prev" title="The previous song in the list">Previous</button>
+  <button id="play" class="primary">Play</button>
+  <button id="next" title="The next song in the list">Next</button>
+  <span id="song-name" class="song">No song yet</span>
+  <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Song position">
+  <span id="time" class="time">0:00 / 0:00</span>
+  <label class="sound" title="Starts off every time"><input id="sound" type="checkbox"> Sound</label>
+  <button id="bad-bit" title="Notes the song and position in the room's bad_bits.jsonl">That bit was bad</button>
+  <button id="live" title="The desk hears whatever plays on this laptop, as it would in the room">Live: off</button>
+  <button id="demo" aria-pressed="false" title="A short guided reel of what the desk can do, with a caption for each moment">Demo</button>
+  <div id="songs" class="songs open">
+    <span id="song-count" class="song-count">Songs</span>
+    <button id="song-toggle" class="small" aria-expanded="true" aria-controls="song-list">Hide list</button>
+    <ol id="song-list" class="song-list"></ol>
+  </div>
+</div>
+
+<main>
+  <div id="panes"></div>
+
+  <aside>
+    <section id="vine">
+      <h2>Vine (design)</h2>
+      <button id="pencil" class="wide" aria-pressed="false">Pencil: off</button>
+      <div id="vine-tools" class="seg" role="group" aria-label="What the pencil does">
+        <button data-tool="draw" aria-pressed="true">Draw</button>
+        <button data-tool="shape" aria-pressed="false">Shape</button>
+        <button data-tool="erase" aria-pressed="false">Erase</button>
+      </div>
+      <p id="vine-tool-note" class="note"></p>
+      <div class="row buttons">
+        <button id="vine-new">New path</button>
+        <button id="vine-undo" title="Ctrl+Z">Undo</button>
+        <button id="vine-redo" title="Ctrl+Y">Redo</button>
+      </div>
+      <h3>Suggest a vine</h3>
+      <label>Where <select id="sug-where">
+        <option value="dj">DJ wall</option>
+        <option value="dining">Dining wall</option>
+        <option value="gallery">DJ and dining walls, round the corner</option>
+        <option value="pick">Between two places I click</option>
+      </select></label>
+      <label>Wildness <output id="sug-wild-out"></output><input id="sug-wild" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+      <button id="vine-suggest" class="wide" title="A new vine each press, grown for how the light will play on it">Suggest</button>
+      <div id="sug-box" hidden>
+        <p id="sug-words" class="sug-words"></p>
+        <div class="row buttons">
+          <button id="sug-back" title="The one before">Back</button>
+          <span id="sug-count" class="sug-count"></span>
+          <button id="sug-forward" title="The one after">Forward</button>
+        </div>
+        <div class="row buttons">
+          <button id="sug-play" aria-pressed="false">Play it</button>
+          <button id="sug-keep">Keep it</button>
+          <button id="sug-drop">Throw away</button>
+        </div>
+        <p id="sug-playing" class="note"></p>
+      </div>
+      <label>Path <select id="vine-path"></select></label>
+      <fieldset id="vine-settings">
+        <label>Name <input id="vine-name" type="text" maxlength="60"></label>
+        <div class="row buttons">
+          <button id="vine-del-point" title="Delete key">Delete point</button>
+          <button id="vine-del-path">Delete path</button>
+        </div>
+        <div class="row buttons">
+          <button id="vine-earlier" title="Earlier in the data chain">Move earlier</button>
+          <button id="vine-later" title="Later in the data chain">Move later</button>
+        </div>
+        <label>LED type <select id="vine-type"></select></label>
+        <p id="vine-type-note" class="note"></p>
+        <label>LEDs set by
+          <select id="vine-by"><option value="spacing">Spacing</option><option value="count">Count</option></select>
+        </label>
+        <label>Spacing <output id="vine-spacing-out"></output><input id="vine-spacing" type="range" min="0" step="1"></label>
+        <label>Count <input id="vine-count" type="number" min="1" max="3000" step="1"></label>
+        <label>Pixel size <output id="vine-size-out"></output><input id="vine-size" type="range" min="2" max="40" step="1"></label>
+        <label>Glow <output id="vine-glow-out"></output><input id="vine-glow" type="range" min="0" max="1" step="0.01"></label>
+        <label class="check"><input id="vine-smooth" type="checkbox"> Smooth curves between points</label>
+        <label class="check"><input id="vine-reverse" type="checkbox"> Data goes in at the other end</label>
+        <label class="check"><input id="vine-tendrils" type="checkbox"> Show tendrils and leaves (unlit decoration)</label>
+        <h3>Where it crosses art</h3>
+        <ol id="vine-art" class="art-list"></ol>
+        <div class="row buttons">
+          <button id="vine-weave" title="Behind everywhere, except the few crossings picked from the room photos (hover a crossing for why)">Auto (my picks)</button>
+          <button id="vine-all-over" title="Every crossing behind its frame, off">All behind</button>
+        </div>
+      </fieldset>
+      <p id="vine-figures" class="figures"></p>
+      <p class="note">Shows what the desk sends the vine, each pixel where the vine map puts it. A path no output runs along stays dark. After changing the design, rerun the map: python tools/virtual_room/vinemap.py</p>
+      <h3>Wall photos</h3>
+      <label>Wall <select id="photo-wall"></select></label>
+      <div class="row buttons">
+        <label class="button">Choose a photo<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+        <button id="photo-remove">Remove photo</button>
+      </div>
+      <p id="photo-note" class="note"></p>
+      <div class="row grid4">
+        <label>Left (m) <input id="photo-left" type="number" step="0.01"></label>
+        <label>Width (m) <input id="photo-width" type="number" step="0.01" min="0.1"></label>
+        <label>Bottom (m) <input id="photo-bottom" type="number" step="0.01"></label>
+        <label>Height (m) <input id="photo-height" type="number" step="0.01" min="0.1"></label>
+      </div>
+      <div class="row buttons"><button id="photo-reset">Fit to the wall</button><button id="photo-folder">Open the photos folder</button></div>
+      <label>Photos
+        <select id="photo-look">
+          <option value="lit">Lit by the lights, like the walls</option>
+          <option value="drawing">As taken, bright (for drawing)</option>
+          <option value="off">Hidden</option>
+        </select>
+      </label>
+      <p id="vine-saved" class="note"></p>
+      <label>Earlier versions <select id="vine-earlier-list"></select></label>
+      <div class="row buttons"><button id="vine-restore" title="The design now is kept in this list too">Bring this one back</button></div>
+    </section>
+
+    <section>
+      <h2>Compare</h2>
+      <label>Second desk beside it
+        <select id="compare"><option value="">Nothing (one desk)</option></select>
+      </label>
+      <label>Controls change
+        <select id="target">
+          <option value="both">Both desks</option>
+          <option value="A">Desk A only</option>
+          <option value="B">Desk B only</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <h2>Mode</h2>
+      <div id="modes" class="seg">
+        <button data-mode="living">Living</button>
+        <button data-mode="theatre">Theatre</button>
+        <button data-mode="music">Music</button>
+      </div>
+      <label id="theatre-only" hidden>Scene <select id="scene"></select></label>
+      <p id="playing" class="note"></p>
+    </section>
+
+    <section>
+      <h2>Look</h2>
+      <label>Palette or white <select id="look"></select></label>
+      <label class="check"><input id="burn" type="checkbox"> Firelight burns down through the evening</label>
+    </section>
+
+    <section id="music-only">
+      <h2>Music</h2>
+      <label>Vibe <select id="vibe"></select></label>
+      <label>Freedom <output id="freedom-out"></output><input id="freedom" type="range" min="0" max="1" step="0.01"></label>
+      <label class="check"><input id="flow" type="checkbox"> Palette flows with the songs</label>
+      <h3>The vibe playing: <span id="vibe-name"></span></h3>
+      <p id="vibe-where" class="note"></p>
+      <div id="vibe-dials"></div>
+      <details><summary>Light bar patterns it may use</summary><div id="vibe-bar" class="pattern-list"></div></details>
+      <details><summary>Room patterns it may use</summary><div id="vibe-room" class="pattern-list"></div></details>
+      <div class="row buttons"><button id="vibe-reset">Reset</button><button id="vibe-house" disabled title="Sends what you changed here in this vibe to the Pi, after asking: the real room plays it from then on">Save to the house (nothing changed here)</button></div>
+    </section>
+
+    <section>
+      <h2>Dials</h2>
+      <label>Excitement <output id="excitement-out"></output><input id="excitement" type="range" min="0" max="1" step="0.01"></label>
+      <label>Background <output id="background-out"></output><input id="background" type="range" min="0" max="1" step="0.01"></label>
+      <label>Brightness <output id="master-out"></output><input id="master" type="range" min="0" max="1" step="0.01"></label>
+    </section>
+
+    <section>
+      <h2>Room</h2>
+      <label>Time of day <output id="hour-out">now</output><input id="hour" type="range" min="0" max="23.75" step="0.25" value="20"></label>
+      <label class="check"><input id="hour-now" type="checkbox" checked> Use the real time</label>
+      <label class="check"><input id="house" type="checkbox"> The house decides (off: only what you choose)</label>
+    </section>
+
+    <section>
+      <h2>Show</h2>
+      <label>View
+        <select id="view">
+          <option value="sofa">From the sofa</option>
+          <option value="corner">Whole room</option>
+          <option value="kitchen">From the kitchen</option>
+          <option value="tokitchen">Towards the kitchen</option>
+          <option value="hallway">Towards the hallway</option>
+          <option value="above">From above</option>
+          <option value="djwall">DJ wall, straight on</option>
+          <option value="diningwall">Dining wall, straight on</option>
+        </select>
+      </label>
+      <button id="show-plan" class="wide" aria-pressed="false" title="The room from above, beside the 3D room">Show plan</button>
+      <label class="check"><input id="words" type="checkbox"> Levels and colours in words</label>
+      <label>Eye <output id="eye-out">+0.0 stops</output><input id="eye" type="range" min="-2" max="2" step="0.1" value="0"></label>
+      <p class="note">Drag in the room to look around; scroll to move closer.</p>
+    </section>
+
+    <section>
+      <h2>Record</h2>
+      <label>Name <input id="rec-name" type="text" value="demo" maxlength="60"></label>
+      <div class="row">
+        <label>Length <select id="rec-len"><option>10</option><option>15</option><option selected>30</option><option>60</option><option>120</option></select> s</label>
+        <label>Still every <select id="rec-every"><option>1</option><option selected>2</option><option>5</option></select> s</label>
+      </div>
+      <button id="record">Record</button>
+      <p class="note">Saves a clip with sound, stills with every light's level and colour in words, a contact sheet, the desks' every message and a timeline in words.</p>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <span id="status">Starting...</span>
+  <span id="state-from"></span>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<title>Desk UI Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a reading column for the findings, then one row per direction: two phone screens beside notes.
+   Dark only, like the desk. Every mock uses Peter's real lights, palettes and modes. */
+:root {
+  --bg: #0c0d11;
+  --panel: #14161c;
+  --panel2: #1b1e26;
+  --line: #262a34;
+  --text: #ebe7df;
+  --muted: #9a978f;
+  --accent: #f0a24a;
+  --cool: #7cc0cf;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --console: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 16px/1.55 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 90px; }
+main { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(34px, 6vw, 56px); font-weight: 800; letter-spacing: -0.015em; }
+h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; }
+h3 { font-size: 18px; font-weight: 700; }
+p { margin: 0; }
+.kicker { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 19px; color: var(--muted); max-width: 66ch; }
+.col { max-width: 760px; display: flex; flex-direction: column; gap: 16px; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.finding { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.finding b { font-family: var(--display); color: var(--accent); font-size: 17px; }
+.finding p { color: var(--muted); font-size: 15px; }
+
+.direction { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; border-top: 1px solid var(--line); padding-top: 40px; }
+.phones { display: flex; gap: 18px; overflow-x: auto; padding-bottom: 6px; max-width: 100%; }
+.notes { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.notes .tag { font-family: var(--display); font-size: 15px; color: var(--accent); }
+.pros, .cons { font-size: 15px; }
+.cons li::marker { color: var(--muted); }
+.label { font-size: 13px; color: var(--muted); text-align: center; margin-top: 8px; }
+@media (max-width: 880px) { .direction { grid-template-columns: 1fr; } }
+
+/* ---------- the phone frame ---------- */
+.phone { width: 300px; flex: none; }
+.screen { width: 300px; height: 620px; border-radius: 34px; overflow: hidden; position: relative;
+  border: 8px solid #050506; box-shadow: 0 0 0 1px #2c2f38, 0 24px 60px rgba(0,0,0,.5); background: #0b0c10;
+  font-family: var(--body); color: #ebe7df; font-size: 13px; }
+.status { height: 26px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 11px; color: #c9c5bd; }
+.mono { font-variant-numeric: tabular-nums; }
+
+/* ---------- 1: One-hand remote ---------- */
+.r1 .room { margin: 6px 12px 0; height: 228px; border-radius: 22px; position: relative; overflow: hidden;
+  background: radial-gradient(120px 90px at 22% 18%, rgba(255,214,170,.55), transparent 70%),
+              radial-gradient(120px 90px at 58% 16%, rgba(255,214,170,.5), transparent 70%),
+              radial-gradient(160px 120px at 74% 48%, rgba(255,196,150,.45), transparent 70%),
+              radial-gradient(130px 100px at 30% 82%, rgba(255,214,170,.35), transparent 70%), #17140f; }
+.r1 .room .lamp { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: #f3e9dc; text-shadow: 0 1px 2px #000; }
+.r1 .room .dot { width: 14px; height: 14px; border-radius: 50%; background: #ffd9ba; box-shadow: 0 0 18px 6px rgba(255,217,186,.6); }
+.r1 .room .barline { position: absolute; left: 62%; top: 12px; width: 70px; height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, #ffcf9e, #ffe8cc, #ffcf9e); box-shadow: 0 0 16px 4px rgba(255,214,170,.55); }
+.r1 .room .tv { position: absolute; left: 60%; top: 4px; width: 80px; height: 4px; background: #000; border-radius: 2px; opacity: .8; }
+.r1 .room .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: space-between; align-items: end;
+  background: rgba(11,12,16,.82); border-radius: 14px; padding: 8px 12px; }
+.r1 .room .cap b { font-family: var(--display); font-size: 17px; display: block; }
+.r1 .room .cap span { color: #b9b4ab; font-size: 11px; }
+.r1 .controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.r1 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.r1 .modes div { height: 52px; border-radius: 16px; background: #181b22; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; gap: 2px; }
+.r1 .modes div small { font-weight: 400; color: #8f8b84; font-size: 10px; }
+.r1 .modes .on { background: #f0a24a; color: #1a1206; }
+.r1 .modes .on small { color: #4a3112; }
+.r1 .fader { height: 64px; border-radius: 20px; position: relative; overflow: hidden; background: #181b22; }
+.r1 .fader i { position: absolute; inset: 0 32% 0 0; background: linear-gradient(90deg, #3a2a17, #e59a45); }
+.r1 .fader b { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-family: var(--display); font-size: 26px; color: #1a1206; }
+.r1 .fader span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #9a978f; font-size: 12px; }
+.r1 .pals { display: flex; gap: 6px; overflow: hidden; }
+.r1 .pal { flex: none; width: 92px; height: 54px; border-radius: 14px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; font-weight: 700; border: 2px solid transparent; }
+.r1 .pal.on { border-color: #f0a24a; }
+.r1 .pal small { font-weight: 400; font-size: 9px; opacity: .85; }
+.r1 .row { display: flex; gap: 6px; }
+.r1 .chip { flex: 1; height: 44px; border-radius: 14px; background: #181b22; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #d8d3ca; }
+.r1 .chip b { color: #f0a24a; }
+/* sheet */
+.r1s .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+.r1s .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #14161c; border-radius: 24px 24px 0 0; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.r1s .grab { width: 40px; height: 4px; border-radius: 2px; background: #3a3e48; margin: 0 auto 4px; }
+.r1s h4 { margin: 0; font-family: var(--display); font-size: 18px; }
+.r1s .lab { display: flex; justify-content: space-between; font-size: 12px; color: #c9c5bd; }
+.r1s .bar { height: 36px; border-radius: 12px; background: #1d2028; position: relative; overflow: hidden; }
+.r1s .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #2c3240, #7cc0cf); border-radius: 12px; }
+.r1s .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #0e0f13; padding: 4px; border-radius: 12px; }
+.r1s .seg span { height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 12px; color: #9a978f; }
+.r1s .seg .on { background: #262a34; color: #ebe7df; box-shadow: inset 0 0 0 2px #f0a24a; }
+.r1s .hint { font-size: 11px; color: #8f8b84; }
+
+/* ---------- 2: Stage desk ---------- */
+.r2 { font-family: var(--console); background: #08090b; }
+.r2 .top { margin: 4px 10px 0; height: 66px; border-radius: 10px; background: #111317; border: 1px solid #23262d; display: grid; grid-template-columns: 1fr auto; padding: 8px 10px; gap: 4px; }
+.r2 .top .song { font-size: 15px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.r2 .top .song small { display: block; font-weight: 500; text-transform: none; color: #8f8b84; font-size: 12px; letter-spacing: 0; }
+.r2 .meters { display: flex; gap: 4px; align-items: end; height: 46px; }
+.r2 .meters i { width: 10px; border-radius: 2px; background: linear-gradient(0deg, #e59a45, #ffd38a); }
+.r2 .meters span { font-size: 9px; color: #6f6c66; writing-mode: vertical-rl; transform: rotate(180deg); }
+.r2 .body { position: absolute; left: 10px; right: 10px; top: 104px; bottom: 12px; display: grid; grid-template-columns: 62px 1fr; gap: 8px; }
+.r2 .faderwrap { border-radius: 10px; background: #111317; border: 1px solid #23262d; display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 6px; }
+.r2 .faderwrap b { font-size: 20px; font-weight: 700; }
+.r2 .track { flex: 1; width: 16px; border-radius: 8px; background: #1d2026; position: relative; }
+.r2 .track i { position: absolute; left: 0; right: 0; bottom: 0; height: 68%; border-radius: 8px; background: linear-gradient(0deg, #3a2a17, #e59a45); }
+.r2 .track em { position: absolute; left: -10px; right: -10px; bottom: calc(68% - 9px); height: 18px; border-radius: 5px; background: #ebe7df; box-shadow: 0 2px 6px #000; }
+.r2 .faderwrap span { font-size: 11px; letter-spacing: .08em; color: #8f8b84; }
+.r2 .grid { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.r2 .grp { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7c7972; }
+.r2 .pads { display: grid; gap: 5px; }
+.r2 .pads.c3 { grid-template-columns: repeat(3, 1fr); }
+.r2 .pads.c2 { grid-template-columns: repeat(2, 1fr); }
+.r2 .pad { min-height: 44px; border-radius: 8px; background: #15181d; border: 1px solid #262a31; display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; font-weight: 600; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; }
+.r2 .pad small { font-size: 10px; text-transform: none; color: #8f8b84; font-weight: 500; letter-spacing: 0; }
+.r2 .pad.on { border-color: #f0a24a; box-shadow: inset 0 0 0 1px #f0a24a; color: #ffd8a6; }
+.r2 .pad.col { color: #120d07; border: 0; justify-content: flex-end; min-height: 52px; }
+.r2 .pad.col small { color: rgba(18,13,7,.75); }
+.r2 .pad.hold { border-style: dashed; color: #c9c5bd; }
+/* landscape variant */
+.r2l .screen { width: 300px; height: 620px; }
+.r2l .rot { position: absolute; left: 50%; top: 50%; width: 604px; height: 284px; transform: translate(-50%, -50%) rotate(90deg); background: #08090b; font-family: var(--console); display: grid; grid-template-columns: 70px 1fr 1fr 1fr; gap: 8px; padding: 10px; }
+.r2l .rot .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+/* ---------- 3: Home ---------- */
+.r3 { background: #0d0e12; }
+.r3 .hdr { padding: 6px 16px 10px; }
+.r3 .hdr h5 { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 700; }
+.r3 .hdr p { color: #9a978f; font-size: 12px; }
+.r3 .cards { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.r3 .mc { border-radius: 22px; background: #16181e; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.r3 .mc .band { height: 8px; border-radius: 4px; }
+.r3 .mc .t { display: flex; justify-content: space-between; align-items: center; }
+.r3 .mc .t b { font-family: var(--display); font-size: 18px; }
+.r3 .mc .t span { font-size: 11px; color: #9a978f; }
+.r3 .mc .tog { width: 46px; height: 28px; border-radius: 14px; background: #2a2e38; position: relative; }
+.r3 .mc .tog::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #8f8b84; }
+.r3 .mc.on { background: linear-gradient(180deg, #2a2116, #16181e 70%); box-shadow: inset 0 0 0 1px #4a3a22; }
+.r3 .mc.on .tog { background: #f0a24a; }
+.r3 .mc.on .tog::after { left: 21px; background: #1a1206; }
+.r3 .sl { height: 38px; border-radius: 13px; background: #23262f; position: relative; overflow: hidden; font-size: 12px; }
+.r3 .sl i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #4a3518, #e8a55a); }
+.r3 .sl span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #fff3e2; font-weight: 700; }
+.r3 .sl em { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: #c9c5bd; }
+.r3 .chips { display: flex; gap: 6px; overflow: hidden; }
+.r3 .chips span { flex: none; height: 32px; padding: 0 10px; border-radius: 16px; background: #23262f; display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.r3 .chips span i { width: 12px; height: 12px; border-radius: 50%; }
+.r3 .chips .on { box-shadow: inset 0 0 0 2px #f0a24a; }
+.r3 .sec { padding: 10px 16px 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8f8b84; }
+.r3 .lights { padding: 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.r3 .lc { border-radius: 18px; background: #16181e; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.r3 .lc b { font-size: 13px; }
+.r3 .lc span { font-size: 10px; color: #9a978f; }
+.r3 .lc .mini { height: 6px; border-radius: 3px; background: #2a2e38; overflow: hidden; }
+.r3 .lc .mini i { display: block; height: 100%; background: #e8a55a; }
+.r3 .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: #101116; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #22252d; }
+.r3 .tabs span { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #8f8b84; }
+.r3 .tabs .on { color: #f0a24a; font-weight: 700; }
+
+/* ---------- 4: Canvas ---------- */
+.r4 { background: #000; }
+.r4 .field { position: absolute; inset: 0; background:
+  radial-gradient(60% 45% at 25% 25%, #f6ab6b, transparent 70%),
+  radial-gradient(55% 40% at 80% 30%, #44d6d6, transparent 70%),
+  radial-gradient(60% 45% at 30% 80%, #9dc494, transparent 70%),
+  radial-gradient(55% 45% at 80% 80%, #f19f91, transparent 70%), #2a2420;
+  filter: saturate(.9); animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1.12) translate(0, 0); } to { transform: scale(1.18) translate(-14px, 10px); } }
+@media (prefers-reduced-motion: reduce) { .r4 .field { animation: none; } }
+.r4 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.05) 35%, rgba(0,0,0,.05) 55%, rgba(0,0,0,.72)); }
+.r4 .big { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+.r4 .big b { font-family: var(--display); font-size: 96px; font-weight: 800; letter-spacing: -0.03em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.45); line-height: 1; }
+.r4 .big span { display: block; font-size: 13px; color: #fff; opacity: .9; margin-top: 6px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.r4 .bottom { position: absolute; left: 14px; right: 14px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.r4 .mode { background: rgba(10,10,12,.86); border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.r4 .mode b { font-family: var(--display); font-size: 22px; }
+.r4 .mode span { font-size: 12px; color: #c9c5bd; }
+.r4 .dots { display: flex; justify-content: center; gap: 6px; }
+.r4 .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.r4 .dots i.on { width: 22px; border-radius: 4px; background: #fff; }
+.r4 .acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.r4 .acts span { height: 46px; border-radius: 16px; background: rgba(10,10,12,.86); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.r4 .gesture { position: absolute; right: 18px; top: 110px; bottom: 260px; width: 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.r4 .gesture::after { content: ""; position: absolute; left: -5px; right: -5px; top: 28%; height: 14px; border-radius: 7px; background: #fff; }
+.r4s .panel4 { position: absolute; left: 10px; right: 10px; bottom: 12px; background: rgba(12,12,15,.94); border-radius: 26px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.r4s .panel4 h4 { margin: 0; font-family: var(--display); font-size: 18px; }
+.r4s .pals4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.r4s .pals4 span { height: 50px; border-radius: 14px; padding: 6px 9px; font-size: 11px; font-weight: 700; color: #120d07; display: flex; align-items: flex-end; }
+.r4s .pals4 .on { outline: 2px solid #fff; outline-offset: 2px; }
+
+.rec { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+.rec h2 { color: var(--accent); }
+.sources { font-size: 14px; color: var(--muted); max-width: 860px; }
+.sources a { color: var(--muted); }
+a { color: var(--cool); }
+</style>
+
+<main>
+  <header class="col">
+    <p class="kicker">Lighting desk · phone design · 17 Oct 2026</p>
+    <h1>Desk UI Directions</h1>
+    <p class="lede">What the best lighting apps and lighting controllers do, what people love and hate about them, and four ways your phone remote could change. These are mockups only; nothing on the desk has changed.</p>
+  </header>
+
+  <section class="col">
+    <h2>What the research says</h2>
+    <div class="findings">
+      <div class="finding"><b>Fast beats complete</b><p>The most praised lighting apps put the everyday things one tap from opening: on/off, brightness, a scene. Hue's widgets and Hue Widgets (a third-party app reviewers call faster than Hue's own) exist because the main app is "a little clunky".</p></div>
+      <div class="finding"><b>Simple wins, cluttered loses</b><p>LIFX is called the most intuitive; Govee "great lighting, cluttered app"; Nanoleaf's app is the most complained about. Features hidden behind gestures (Hue's long-press) are called "a bit hidden".</p></div>
+      <div class="finding"><b>Brightness on top of the show</b><p>MaestroDMX's main screen leads with overall brightness and big one-touch buttons (Blackout and friends), then the detail. Pro iPad desks (Luminair) are praised for wide faders and large triggers.</p></div>
+      <div class="finding"><b>See the light</b><p>Lightkey's best-loved feature is a live view of the rig with its real colours. Your room plan already does this, but it's at the bottom of the page.</p></div>
+      <div class="finding"><b>Thumbs live at the bottom</b><p>Steven Hoober's thumb-zone research: frequent controls in the lower third, rarely used and risky ones higher up. Targets at least 44–48 points (Apple, Google).</p></div>
+      <div class="finding"><b>Expressive, but legible</b><p>Google's 2025 research (46 studies, 18,000 people) found bolder, more expressive screens were preferred at every age, and key controls found up to 4× faster. Apple's see-through "Liquid Glass" drew a backlash for poor readability. Solid panels over colour, never glass.</p></div>
+      <div class="finding"><b>Live, not on release</b><p>A top complaint about Hue's colour picker: changes only show when you let go. Your desk already changes as you drag; every direction keeps that.</p></div>
+      <div class="finding"><b>Never colour alone</b><p>Every colour carries its name; states show as shape and words too (filled, outlined, "Chosen"). Checked against your blue/purple difficulty: no direction relies on telling them apart.</p></div>
+    </div>
+    <p>Today's Now tab is about 2.4 screens long. The controls you reach for most (Master, mode) are at the top, out of thumb's reach, and the live room view is at the very bottom.</p>
+  </section>
+
+  <!-- 1 -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen r1">
+          <div class="status"><span class="mono">9:41</span><span>Lighting Desk</span></div>
+          <div class="room">
+            <div class="tv"></div><div class="barline"></div>
+            <div class="lamp" style="left:14%;top:26px"><i class="dot"></i>Sconce L</div>
+            <div class="lamp" style="left:42%;top:26px"><i class="dot"></i>Sconce R</div>
+            <div class="lamp" style="left:66%;top:84px"><i class="dot"></i>Ceiling</div>
+            <div class="lamp" style="left:20%;top:132px"><i class="dot"></i>Island</div>
+            <div class="cap"><div><b>Living</b><span>Daylight · warm and soft now</span></div><span class="mono">8 pm</span></div>
+          </div>
+          <div class="controls">
+            <div class="modes"><div class="on">Living<small>Daylight</small></div><div>Theatre<small>Casual</small></div><div>Music<small>Auto</small></div></div>
+            <div class="pals">
+              <div class="pal on" style="background:linear-gradient(135deg,#ffd9a8,#fff1dc 55%,#ffb46b);color:#2a1a08">Daylight<small>Chosen</small></div>
+              <div class="pal" style="background:linear-gradient(135deg,#f6ab6b,#44d6d6 60%,#9dc494);color:#10201d">Monet's water<small>shimmers</small></div>
+              <div class="pal" style="background:linear-gradient(135deg,#a85a28,#00847e 65%,#006368);color:#eaf6f3">Blue hour<small>late and low</small></div>
+            </div>
+            <div class="fader"><i></i><b>68%</b><span>Master · drag anywhere</span></div>
+            <div class="row"><div class="chip">Feel <b>calm</b></div><div class="chip">Looks</div><div class="chip">More ⌃</div></div>
+          </div>
+        </div>
+        <p class="label">Now, everything in reach</p>
+      </div>
+      <div class="phone">
+        <div class="screen r1 r1s">
+          <div class="status"><span class="mono">9:41</span><span>Lighting Desk</span></div>
+          <div class="room" style="filter:brightness(.6)"><div class="tv"></div><div class="barline"></div></div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h4>Music · fine-tune</h4>
+            <div class="lab"><span>Vibe</span><span>Auto · Ambient now</span></div>
+            <div class="seg"><span class="on">Auto</span><span>Chill</span><span>Groove</span></div>
+            <div class="lab"><span>Excitement</span><span class="mono">50%</span></div>
+            <div class="bar"><i style="width:50%"></i></div>
+            <div class="lab"><span>Background</span><span class="mono">0% · can go dark</span></div>
+            <div class="bar"><i style="width:4%"></i></div>
+            <div class="lab"><span>Range</span><span class="mono">±30%</span></div>
+            <div class="bar"><i style="width:30%"></i></div>
+            <div class="lab"><span>Palette flow</span><span>On · new colours when the music turns</span></div>
+            <p class="hint">Bar: Shimmer · More / Less &nbsp;·&nbsp; Room: Mirror · More / Less</p>
+          </div>
+        </div>
+        <p class="label">"More" opens the fine-tuning sheet</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Direction 1</p>
+      <h2>One-hand remote</h2>
+      <p>Everything you do daily on one screen with no scrolling. The live room sits at the top, where you look; the controls sit at the bottom, where your thumb is. The big Master fader is a wide bar you can drag from anywhere along it. Fine-tuning lives in a sheet that slides up, out of the way until you want it.</p>
+      <ul class="pros">
+        <li>No scrolling for brightness, mode or palette.</li>
+        <li>The room view becomes the hero: you see what the lights are doing at a glance.</li>
+        <li>Palettes show as big named colour tiles, not tiny dots.</li>
+      </ul>
+      <ul class="cons">
+        <li>Deeper settings move one tap further away (into the sheet).</li>
+        <li>Least change in personality: still clearly an app.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:14px">Drawn from: Hoober's thumb zone, MaestroDMX leading with brightness, Lightkey's live view, Hue's quick-access widgets.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen r2">
+          <div class="status"><span class="mono">9:41</span><span>DESK</span></div>
+          <div class="top">
+            <div class="song">Music · Peak<small>Auto (Hype now) · Vibrating edge · A minor · 124 BPM</small></div>
+            <div class="meters"><span>BASS</span><i style="height:88%"></i><span>MID</span><i style="height:62%"></i><span>HIGH</span><i style="height:48%"></i></div>
+          </div>
+          <div class="body">
+            <div class="faderwrap"><b class="mono">72</b><div class="track"><i></i><em></em></div><span>MASTER</span></div>
+            <div class="grid">
+              <div class="grp">Mode</div>
+              <div class="pads c3"><div class="pad">Living<small>day</small></div><div class="pad">Theatre<small>casual</small></div><div class="pad on">Music<small>auto</small></div></div>
+              <div class="grp">Vibe</div>
+              <div class="pads c3"><div class="pad on">Auto<small>hype now</small></div><div class="pad">Chill</div><div class="pad">Groove</div><div class="pad">Ambient</div><div class="pad">Party</div><div class="pad">Hype</div></div>
+              <div class="grp">Palette</div>
+              <div class="pads c2">
+                <div class="pad col on" style="background:linear-gradient(90deg,#f67f2f,#cf9a35 50%,#4baeed);outline:2px solid #ebe7df;outline-offset:-2px">Vibrating edge<small>in use</small></div>
+                <div class="pad col" style="background:linear-gradient(90deg,#d72f92,#f17260,#f4a437)">Turrell<small>one slow field</small></div>
+              </div>
+              <div class="grp">Hold to use</div>
+              <div class="pads c3"><div class="pad hold">Blackout<small>hold</small></div><div class="pad hold">Calm<small>hold</small></div><div class="pad hold">Freeze<small>colours</small></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="label">A desk in your hand</p>
+      </div>
+      <div class="phone r2l">
+        <div class="screen">
+          <div class="rot">
+            <div class="faderwrap" style="border-radius:10px;background:#111317;border:1px solid #23262d;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:6px"><b class="mono" style="font-size:20px">72</b><div class="track" style="flex:1;width:16px;border-radius:8px;background:#1d2026;position:relative"><i style="position:absolute;left:0;right:0;bottom:0;height:68%;border-radius:8px;background:linear-gradient(0deg,#3a2a17,#e59a45)"></i></div><span style="font-size:11px;color:#8f8b84">MASTER</span></div>
+            <div class="col r2"><div class="grp" style="font-size:11px;letter-spacing:.12em;color:#7c7972">EXCITEMENT</div><div class="pad" style="min-height:120px;justify-content:flex-end;background:linear-gradient(0deg,#3a2a17 55%,#15181d 55%)">55%<small>lively</small></div><div class="pad">Background 0%<small>can go dark</small></div></div>
+            <div class="col r2"><div class="grp" style="font-size:11px;letter-spacing:.12em;color:#7c7972">THE ROOM</div><div class="pad" style="min-height:76px">Bar: Edge<small>More · Less</small></div><div class="pad" style="min-height:76px">Room: Mirror<small>More · Less</small></div></div>
+            <div class="col r2"><div class="grp" style="font-size:11px;letter-spacing:.12em;color:#7c7972">HOLD</div><div class="pad hold" style="min-height:60px">Blackout</div><div class="pad hold" style="min-height:60px">Calm</div><div class="pad hold" style="min-height:60px">Freeze colours</div></div>
+          </div>
+        </div>
+        <p class="label">Turn the phone sideways: the full desk</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Direction 2</p>
+      <h2>Stage desk</h2>
+      <p>Your phone as a small lighting console. A tall Master fader down the left edge where your thumb rests, pads for mode, vibe and palette, and a live strip across the top: the song's part, key, tempo and bass/mid/high meters. New "hold" pads borrow MaestroDMX's trigger buttons, done gently: <b>Blackout</b>, <b>Calm</b> (eases everything right down while held) and <b>Freeze colours</b> (keeps the palette exactly as it is). No strobe pad, ever. Turn it sideways for the full desk.</p>
+      <ul class="pros">
+        <li>Feels like playing the room, not configuring it. Great for music nights.</li>
+        <li>Everything is a big pad: fast, and easy to hit without looking.</li>
+        <li>Hold pads give you live, in-the-moment control without changing settings.</li>
+      </ul>
+      <ul class="cons">
+        <li>Busy for a quiet Tuesday in Living mode.</li>
+        <li>The console style is a strong personality; not everyone wants a desk.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:14px">Drawn from: MaestroDMX's show page and trigger buttons, Luminair's wide faders and large triggers, grandMA-style playback pads.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen r3">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="hdr"><h5>Good evening</h5><p>Warm and soft now · 6 lights on</p></div>
+          <div class="cards">
+            <div class="mc on">
+              <div class="band" style="background:linear-gradient(90deg,#ffd9a8,#fff1dc,#ffb46b)"></div>
+              <div class="t"><div><b>Living</b><br><span>Daylight · follows the day</span></div><div class="tog" aria-label="on"></div></div>
+              <div class="sl"><i style="width:68%"></i><span>Brightness</span><em class="mono">68%</em></div>
+              <div class="chips"><span class="on"><i style="background:#ffd9a8"></i>Daylight</span><span><i style="background:#44d6d6"></i>Monet's water</span><span><i style="background:#00847e"></i>Blue hour</span></div>
+            </div>
+            <div class="mc">
+              <div class="band" style="background:linear-gradient(90deg,#f4f6ff,#ffd9a8)"></div>
+              <div class="t"><div><b>Theatre</b><br><span>Casual · bias light at the TV</span></div><div class="tog"></div></div>
+            </div>
+            <div class="mc">
+              <div class="band" style="background:linear-gradient(90deg,#ff1414,#ff3c96,#7850ff,#ff8c00)"></div>
+              <div class="t"><div><b>Music</b><br><span>Auto · Velvet bloom</span></div><div class="tog"></div></div>
+            </div>
+          </div>
+          <div class="sec">Lights</div>
+          <div class="lights">
+            <div class="lc"><b>Sconces</b><span>Warm white · 72%</span><div class="mini"><i style="width:72%"></i></div></div>
+            <div class="lc"><b>Ceiling</b><span>Warm white · 88%</span><div class="mini"><i style="width:88%"></i></div></div>
+          </div>
+          <div class="tabs"><span class="on">Home</span><span>Palettes</span><span>Looks</span></div>
+        </div>
+        <p class="label">Calm and familiar</p>
+      </div>
+      <div class="phone">
+        <div class="screen r3">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="hdr"><h5>Music</h5><p>Auto · Ambient now · quiet part</p></div>
+          <div class="cards">
+            <div class="mc on">
+              <div class="band" style="background:linear-gradient(90deg,#ff1414,#ff3c96,#7850ff,#ff8c00)"></div>
+              <div class="sl"><i style="width:72%"></i><span>Brightness</span><em class="mono">72%</em></div>
+              <div class="sl"><i style="width:50%;background:linear-gradient(90deg,#1f3a40,#7cc0cf)"></i><span>Excitement</span><em>50% · as the vibe</em></div>
+              <div class="sl"><i style="width:4%"></i><span>Background</span><em>can go dark</em></div>
+              <div class="chips"><span class="on">Auto</span><span>Ambient</span><span>Chill</span><span>Groove</span></div>
+            </div>
+          </div>
+          <div class="sec">Recently used</div>
+          <div class="lights">
+            <div class="lc"><b>Velvet bloom</b><span>Music · last night</span><div class="mini"><i style="width:100%;background:linear-gradient(90deg,#ff1414,#ff3c96,#7850ff)"></i></div></div>
+            <div class="lc"><b>Monet's water</b><span>Living · Sunday</span><div class="mini"><i style="width:100%;background:linear-gradient(90deg,#f6ab6b,#44d6d6,#9dc494)"></i></div></div>
+          </div>
+          <div class="sec">Playing</div>
+          <div class="lights"><div class="lc"><b>Bar: Shimmer</b><span>More · Less</span></div><div class="lc"><b>Room: Mirror</b><span>More · Less</span></div></div>
+          <div class="tabs"><span class="on">Home</span><span>Palettes</span><span>Looks</span></div>
+        </div>
+        <p class="label">Tap a mode card to open it</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Direction 3</p>
+      <h2>Home</h2>
+      <p>A calm, familiar home app, in the spirit of Hue's redesign done better. The three modes become three large cards, each showing its palette as a colour band and a plain sentence of what it's doing. The running mode's card is open with its brightness right there; tap another card to switch. Recently used palettes and modes come back as one-tap cards (Hue users love their "last four scenes"). Lights are grouped as rooms you can dim with one slide.</p>
+      <ul class="pros">
+        <li>The friendliest for anyone in the house, not just you.</li>
+        <li>"Recently used" makes your favourite combinations one tap away.</li>
+        <li>Plain sentences tell you what the room is doing.</li>
+      </ul>
+      <ul class="cons">
+        <li>Less theatrical; the room view moves to its own tab.</li>
+        <li>Closest to what other lighting apps already look like.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:14px">Drawn from: Hue's room cards with sliders and recent scenes, Home Assistant's Mushroom cards, LIFX's simplicity.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen r4">
+          <div class="field"></div><div class="shade"></div>
+          <div class="status" style="position:relative;color:#fff"><span class="mono">9:41</span><span></span></div>
+          <div class="gesture" aria-hidden="true"></div>
+          <div class="big"><b class="mono">72</b><span>Slide up or down anywhere for brightness</span></div>
+          <div class="bottom">
+            <div class="dots"><i></i><i class="on"></i><i></i></div>
+            <div class="mode"><b>Living</b><span>Monet's water · shimmering gently · swipe for Theatre or Music</span></div>
+            <div class="acts"><span>Palette</span><span>Feel</span><span>Looks</span></div>
+          </div>
+        </div>
+        <p class="label">The screen is the light</p>
+      </div>
+      <div class="phone">
+        <div class="screen r4 r4s">
+          <div class="field" style="filter:saturate(.9) brightness(.7)"></div><div class="shade"></div>
+          <div class="status" style="position:relative;color:#fff"><span class="mono">9:41</span><span></span></div>
+          <div class="big" style="top:96px"><b class="mono" style="font-size:64px">72</b><span>Living</span></div>
+          <div class="panel4">
+            <h4>Palette</h4>
+            <div class="pals4">
+              <span class="on" style="background:linear-gradient(135deg,#f6ab6b,#44d6d6 60%,#9dc494)">Monet's water · on</span>
+              <span style="background:linear-gradient(135deg,#ffd9a8,#fff1dc 55%,#ffb46b)">Daylight</span>
+              <span style="background:linear-gradient(135deg,#d72f92,#f17260,#f4a437)">Turrell</span>
+              <span style="background:linear-gradient(135deg,#a85a28,#00847e 65%,#006368);color:#eaf6f3">Blue hour</span>
+              <span style="background:linear-gradient(135deg,#f1d589,#f4a437,#da720d)">Homage</span>
+              <span style="background:linear-gradient(135deg,#ffa757,#ffaa78,#aad2ff)">Goethe's shadows</span>
+            </div>
+          </div>
+        </div>
+        <p class="label">Tap Palette: the choices rise over the light</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Direction 4</p>
+      <h2>Canvas</h2>
+      <p>The boldest one. The whole screen is filled with the room's actual colours, drifting as the lights do, so the phone becomes a small window onto the room. Slide anywhere to change brightness (a big number follows your finger); swipe sideways between Living, Theatre and Music. Everything else rises up on solid panels when you want it. Text always sits on solid dark panels, never see-through glass, so it stays readable.</p>
+      <ul class="pros">
+        <li>Beautiful to look at, and true to the point of the project: the light is the interface.</li>
+        <li>The fastest brightness control possible: no target to hit.</li>
+        <li>Almost nothing on screen until you need it.</li>
+      </ul>
+      <ul class="cons">
+        <li>Gestures have to be learned (a hint shows the first few times).</li>
+        <li>Less information at a glance (no meters, no patterns) unless you open a panel.</li>
+        <li>Riskier: the most "designed", the least conventional.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:14px">Drawn from: Google's expressive-design findings, ambient displays, Turrell's colour fields, the Liquid Glass lesson (solid, legible panels).</p>
+    </div>
+  </section>
+
+  <section class="rec">
+    <h2>My recommendation</h2>
+    <p><b>Direction 1 as the base, with Direction 4's living colour as its room view, and Direction 2's hold pads and meters in a Music "desk" sheet.</b></p>
+    <ul>
+      <li>Daily use is one-handed and scroll-free (1).</li>
+      <li>The top of the screen glows with the room's real colours instead of a diagram (4), so it's beautiful without hiding anything.</li>
+      <li>On music nights, one swipe up gives you the desk: meters, Blackout, Calm and Freeze colours to play live (2).</li>
+      <li>Direction 3's "recently used" row is worth borrowing too: your last few mode-and-palette combinations as one-tap cards.</li>
+    </ul>
+    <p>Each direction is one way to build it; tell me which parts you like (or don't) and I'll mock the combination before building anything.</p>
+  </section>
+
+  <section class="sources">
+    <p class="kicker">Sources</p>
+    <ul>
+      <li><a href="https://www.macstories.net/reviews/philips-hue-app-update-enhances-light-management-and-adds-30-new-designer-scenes/">MacStories: Hue app update (room buttons, sliders, quick adjust, recent scenes)</a></li>
+      <li><a href="https://www.macstories.net/reviews/hue-widgets-interactive-widgets-are-the-easiest-way-to-control-complex-hue-lighting-scenes/">MacStories: Hue Widgets</a></li>
+      <li><a href="https://www.techradar.com/home/smart-lights/new-philips-hue-update-makes-using-your-smart-lights-a-whole-lot-easier">TechRadar: Hue widgets</a></li>
+      <li><a href="https://t3.com/news/the-philips-hue-app-gets-a-free-design-upgrade-but-theres-something-you-need-to-do-first">T3: Hue larger cards</a></li>
+      <li><a href="https://www.notebookcheck.net/Philips-Hue-users-report-missing-helpful-information-in-app.811976.0.html">Notebookcheck: Hue users miss lights-on counts</a></li>
+      <li><a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000070509-show-page-overview">MaestroDMX: Show page</a> and <a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000070510-live-control">Live control</a></li>
+      <li><a href="https://cdm.link/luminair-could-make-ipad-the-killer-dmx-show-lighting-controller/">CDM: Luminair for iPad</a></li>
+      <li><a href="https://lightkeyapp.com/">Lightkey</a></li>
+      <li><a href="https://www.techradar.com/home/smart-lights/nanoleaf-smart-multicolor-floor-lamp-review">TechRadar: Nanoleaf app usability</a></li>
+      <li><a href="https://qa2.www.digitaltrends.com/home/govee-glide-hexa-light-panel-review">Digital Trends: Govee "cluttered app"</a></li>
+      <li><a href="https://comparemaniac.com/govee-vs-lifx/">Govee vs LIFX</a></li>
+      <li><a href="https://isitonline.com/work/zenith.html">Zenith smart lighting UI audit</a></li>
+      <li><a href="https://design.google/library/expressive-material-design-google-research">Google: Expressive Material Design research</a></li>
+      <li><a href="https://techcrunch.com/2025/06/23/apples-liquid-glass-interface-improves-with-release-of-ios-26-beta-2">TechCrunch: Liquid Glass readability</a></li>
+      <li><a href="https://mockflow.com/glossary/Thumb-reachability">Thumb reachability (Hoober)</a></li>
+      <li><a href="https://wcag.dock.codes/documentation/wcag258">WCAG 2.5.8 target size</a></li>
+      <li><a href="https://www.digital.nsw.gov.au/article/a-guide-to-digital-accessibility-for-colour-blind-users">NSW: Accessibility for colour-blind users</a></li>
+      <li><a href="https://smarthomescene.com/guides/mushroom-cards-complete-guide-to-a-clean-minimalistic-home-assistant-ui/">Home Assistant Mushroom cards</a></li>
+    </ul>
+  </section>
+</main>

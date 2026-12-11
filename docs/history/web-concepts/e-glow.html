@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Concept E · Room glow</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+/* The remote takes on the room: the colours the lights are showing glow softly behind everything,
+   breathing slowly. Big, soft, glassy panels. Calm to look at in a dark room. */
+:root { --bg:#060608; --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --edge:rgba(255,255,255,.1); --text:#f3f1ee; --muted:#a19ea8; --sel:#fff; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { background:var(--bg); }
+body { margin:0 auto; max-width:520px; color:var(--text); font:16px/1.45 Outfit, system-ui, sans-serif; padding:18px 16px 110px; position:relative; overflow-x:hidden; }
+button { font:inherit; color:inherit; cursor:pointer; }
+.aura { position:fixed; inset:-20% -30% auto -30%; height:70vh; z-index:-1; filter:blur(60px); opacity:.55; animation:breathe 9s ease-in-out infinite; }
+.aura i { position:absolute; width:55%; height:60%; border-radius:50%; }
+@keyframes breathe { 50% { opacity:.38; transform:scale(1.06); } }
+.top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:22px; }
+.top h1 { margin:0; font-weight:300; font-size:20px; letter-spacing:.04em; }
+.top span { color:var(--muted); font-size:13px; }
+.hero { margin-bottom:22px; }
+.hero .kicker { color:var(--muted); font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+.hero h2 { margin:4px 0 6px; font-size:40px; line-height:1.05; font-weight:700; letter-spacing:-.02em; }
+.hero p { margin:0; color:var(--muted); }
+.chips { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.chip { padding:8px 14px; border-radius:999px; background:var(--glass2); border:1px solid var(--edge); font-size:14px; font-weight:500; }
+.chip.stop { color:#ffc9c2; }
+.glass { background:var(--glass); border:1px solid var(--edge); border-radius:24px; padding:18px; margin-bottom:14px; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.head h3 { margin:0; font-size:15px; font-weight:500; color:var(--muted); }
+.head button { border:0; background:var(--glass2); border-radius:999px; padding:7px 14px; font-size:14px; }
+
+/* Master: one big soft slider */
+.master { display:flex; align-items:center; gap:14px; }
+.master .num { font-size:34px; font-weight:300; width:84px; }
+.bar { flex:1; height:54px; border-radius:18px; background:rgba(0,0,0,.35); position:relative; overflow:hidden; border:1px solid var(--edge); }
+.bar i { position:absolute; inset:0 8% 0 0; background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.5)); }
+.bar i:after { content:""; position:absolute; right:10px; top:14px; bottom:14px; width:4px; border-radius:2px; background:#fff; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.soft { min-height:52px; border-radius:16px; border:1px solid var(--edge); background:var(--glass2); font-weight:500; }
+
+/* Vibes: an energy scale from still to wild */
+.scale { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.v { border:1px solid var(--edge); background:rgba(0,0,0,.25); border-radius:14px; min-height:52px; font-size:15px; display:flex; align-items:center; justify-content:center; gap:9px; color:var(--muted); }
+.v .bars { display:flex; gap:2px; align-items:flex-end; height:18px; }
+.v .bars s { width:3px; background:currentColor; border-radius:1px; opacity:.8; }
+.v.on { color:var(--text); border-color:var(--sel); background:rgba(255,255,255,.12); font-weight:700; }
+.vibehint { color:var(--muted); font-size:14px; margin:12px 0 0; }
+
+/* Room map: lights where they are in the room */
+.map { position:relative; height:170px; border-radius:18px; background:rgba(0,0,0,.3); border:1px solid var(--edge); }
+.map .tv { position:absolute; left:34%; right:34%; bottom:16px; height:6px; border-radius:3px; background:#3a3a40; }
+.map .tvl { position:absolute; left:0; right:0; bottom:26px; text-align:center; font-size:10px; color:#6a6870; letter-spacing:.1em; }
+.lamp { position:absolute; transform:translate(-50%,-50%); text-align:center; font-size:11px; color:var(--muted); width:70px; }
+.lamp i { display:block; width:22px; height:22px; border-radius:50%; margin:0 auto 4px; border:2px solid rgba(255,255,255,.6); }
+.lamp b { display:block; color:var(--text); font-weight:500; font-size:12px; }
+
+.hrow { display:grid; grid-auto-flow:column; grid-auto-columns:46%; gap:10px; overflow-x:auto; scrollbar-width:none; }
+.tile { text-align:left; min-height:96px; border-radius:18px; border:1px solid var(--edge); padding:12px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; background:rgba(0,0,0,.3); }
+.tile .wash { position:absolute; inset:0; opacity:.35; filter:blur(14px); }
+.tile b, .tile small { position:relative; } .tile b { font-weight:700; font-size:16px; } .tile small { color:var(--muted); }
+.tile.on { border-color:var(--sel); } .tile.on small { color:var(--text); }
+
+.tabbar { position:fixed; left:12px; right:12px; bottom:12px; max-width:496px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); background:rgba(20,20,24,.75); border:1px solid var(--edge); border-radius:22px; padding:6px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+.tabbar button { border:0; background:none; border-radius:16px; min-height:50px; font-size:13px; color:var(--muted); }
+.tabbar button.on { background:rgba(255,255,255,.14); color:var(--text); font-weight:700; }
+.note { text-align:center; color:#5d5b63; font-size:12px; margin-top:16px; }
+</style></head><body>
+<div class="aura"><i style="left:0;top:10%;background:#c2185b"></i><i style="left:40%;top:0;background:#7e57c2"></i><i style="left:25%;top:35%;background:#ff7043"></i></div>
+
+<div class="top"><h1>Lighting Desk</h1><span>Connected</span></div>
+
+<div class="hero">
+  <div class="kicker">Playing now · Groove</div>
+  <h2>Velvet bloom</h2>
+  <p>Magenta, violet and coral · all 6 lights · 124 BPM</p>
+  <div class="chips"><button class="chip">Adjust</button><button class="chip stop">Stop</button></div>
+</div>
+
+<div class="glass">
+  <div class="head"><h3>Brightness</h3></div>
+  <div class="master"><div class="num">92%</div><div class="bar"><i></i></div></div>
+  <div class="pair"><button class="soft">All on</button><button class="soft">All off</button></div>
+</div>
+
+<div class="glass">
+  <div class="head"><h3>React to music</h3><button>Tune</button></div>
+  <div class="scale" id="vibes">
+    <button class="v"><span class="bars"><s style="height:2px"></s></span>Off</button>
+    <button class="v"><span class="bars"><s style="height:4px"></s><s style="height:5px"></s></span>Ambient</button>
+    <button class="v"><span class="bars"><s style="height:5px"></s><s style="height:8px"></s><s style="height:6px"></s></span>Chill</button>
+    <button class="v on"><span class="bars"><s style="height:8px"></s><s style="height:12px"></s><s style="height:9px"></s></span>Groove</button>
+    <button class="v"><span class="bars"><s style="height:10px"></s><s style="height:15px"></s><s style="height:12px"></s></span>Party</button>
+    <button class="v"><span class="bars"><s style="height:14px"></s><s style="height:18px"></s><s style="height:16px"></s></span>Hype</button>
+  </div>
+  <p class="vibehint">Groove: the sconces wobble with the bass, the bar hits the snare.</p>
+</div>
+
+<div class="glass">
+  <div class="head"><h3>Your room right now</h3></div>
+  <div class="map">
+    <div class="lamp" style="left:14%;top:46%"><i style="background:#c2185b"></i><b>Sconce L</b>80%</div>
+    <div class="lamp" style="left:86%;top:46%"><i style="background:#c2185b"></i><b>Sconce R</b>64%</div>
+    <div class="lamp" style="left:36%;top:22%"><i style="background:#7e57c2"></i><b>Ceiling 1</b>55%</div>
+    <div class="lamp" style="left:64%;top:22%"><i style="background:#7e57c2"></i><b>Ceiling 2</b>50%</div>
+    <div class="lamp" style="left:50%;top:52%"><i style="background:#ff7043"></i><b>Bar</b>35%</div>
+    <div class="lamp" style="left:88%;top:84%"><i style="background:#ffb74d"></i><b>Kitchen</b>42%</div>
+    <div class="tv"></div><div class="tvl">TV</div>
+  </div>
+</div>
+
+<div class="glass">
+  <div class="head"><h3>Recent effects</h3><button>All</button></div>
+  <div class="hrow">
+    <button class="tile on"><span class="wash" style="background:linear-gradient(120deg,#c2185b,#7e57c2,#ff7043)"></span><b>Velvet bloom</b><small>Playing now</small></button>
+    <button class="tile"><span class="wash" style="background:linear-gradient(120deg,#2979ff,#d500f9)"></span><b>Club pulse</b><small>Party energy</small></button>
+    <button class="tile"><span class="wash" style="background:linear-gradient(120deg,#00838f,#1565c0)"></span><b>Ocean swell</b><small>Calm</small></button>
+  </div>
+</div>
+
+<div class="glass">
+  <div class="head"><h3>Looks</h3><button>All</button></div>
+  <div class="hrow">
+    <button class="tile"><span class="wash" style="background:linear-gradient(120deg,#3949ab,#111)"></span><b>Movie night</b><small>2 lights · 3 s fade</small></button>
+    <button class="tile"><span class="wash" style="background:linear-gradient(120deg,#ffb74d,#ffcc80)"></span><b>Dinner</b><small>6 lights · 10 s fade</small></button>
+    <button class="tile"><span class="wash" style="background:linear-gradient(120deg,#fff3e0,#ffe0b2)"></span><b>Reading</b><small>3 lights · snap</small></button>
+  </div>
+</div>
+<p class="note">Concept E · a preview only. Nothing here touches the lights.</p>
+
+<nav class="tabbar" id="tabs"><button class="on">Now</button><button>Lights</button><button>Effects</button><button>Looks</button></nav>
+<script>
+// Preview only: tapping changes what's highlighted on this page, nothing else.
+const pick = (sel) => document.querySelectorAll(sel).forEach((b, _, all) => b.onclick = () => { all.forEach((x) => x.classList.remove("on")); b.classList.add("on"); });
+pick("#vibes .v"); pick("#tabs button");
+</script>
+</body></html>

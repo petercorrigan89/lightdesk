@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget while lights are on: a lighter card with a bright edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#2A2E37" />
+    <stroke android:width="2dp" android:color="#EBE7DF" />
+    <corners android:radius="18dp" />
+</shape>

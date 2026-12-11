@@ -1,0 +1,278 @@
+<title>Desk UI Round Two</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Layout: short intro, then one row per blend: two phone screens beside notes, then questions. Dark only. */
+:root {
+  --bg: #0c0d11; --panel: #14161c; --line: #262a34; --text: #ebe7df; --muted: #9a978f;
+  --accent: #f0a24a; --cool: #7cc0cf;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 16px/1.55 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 90px; }
+main { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(34px, 6vw, 54px); font-weight: 800; letter-spacing: -0.015em; }
+h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; }
+p { margin: 0; }
+.kicker { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 19px; color: var(--muted); max-width: 66ch; }
+.col { max-width: 760px; display: flex; flex-direction: column; gap: 14px; }
+ul, ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); }
+.direction { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; border-top: 1px solid var(--line); padding-top: 40px; }
+.phones { display: flex; gap: 18px; overflow-x: auto; padding-bottom: 6px; max-width: 100%; }
+.notes { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.notes .tag { font-family: var(--display); font-size: 15px; color: var(--accent); }
+.cons li::marker { color: var(--muted); }
+.label { font-size: 13px; color: var(--muted); text-align: center; margin-top: 8px; }
+@media (max-width: 880px) { .direction { grid-template-columns: 1fr; } }
+
+/* phone */
+.phone { width: 300px; flex: none; }
+.screen { width: 300px; height: 620px; border-radius: 34px; overflow: hidden; position: relative; border: 8px solid #050506;
+  box-shadow: 0 0 0 1px #2c2f38, 0 24px 60px rgba(0,0,0,.5); background: #0d0e12; font-family: var(--body); color: #ebe7df; font-size: 13px; }
+.status { height: 26px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 11px; color: #c9c5bd; }
+.mono { font-variant-numeric: tabular-nums; }
+.hdr { padding: 4px 16px 10px; }
+.hdr h5 { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 700; }
+.hdr p { color: #9a978f; font-size: 12px; }
+.sec { padding: 8px 16px 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8f8b84; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #101116; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #22252d; }
+.tabs span { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #8f8b84; }
+.tabs .on { color: #f0a24a; font-weight: 700; }
+
+/* shared pieces */
+.glow { border-radius: 22px; position: relative; overflow: hidden; }
+.glow.warm { background: radial-gradient(110px 80px at 22% 25%, rgba(255,214,170,.55), transparent 70%), radial-gradient(110px 80px at 62% 20%, rgba(255,214,170,.5), transparent 70%), radial-gradient(150px 110px at 76% 60%, rgba(255,196,150,.45), transparent 70%), #17140f; }
+.glow.monet { background: radial-gradient(110px 80px at 22% 25%, rgba(246,171,107,.7), transparent 70%), radial-gradient(110px 80px at 64% 22%, rgba(68,214,214,.6), transparent 70%), radial-gradient(150px 110px at 76% 66%, rgba(157,196,148,.55), transparent 70%), radial-gradient(120px 90px at 25% 80%, rgba(241,159,145,.5), transparent 70%), #141716; }
+.glow.cool { background: radial-gradient(130px 90px at 50% 40%, rgba(244,246,255,.35), transparent 70%), #121318; }
+.glow.dark { background: radial-gradient(130px 90px at 50% 50%, rgba(255,180,107,.25), transparent 70%), #100e0c; }
+.cap { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; justify-content: space-between; align-items: end; background: rgba(11,12,16,.84); border-radius: 14px; padding: 8px 12px; }
+.cap b { font-family: var(--display); font-size: 17px; display: block; }
+.cap span { color: #b9b4ab; font-size: 11px; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.modes div { height: 50px; border-radius: 16px; background: #181b22; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; gap: 2px; }
+.modes div small { font-weight: 400; color: #8f8b84; font-size: 10px; }
+.modes .on { background: #f0a24a; color: #1a1206; }
+.modes .on small { color: #4a3112; }
+.fader { height: 58px; border-radius: 18px; position: relative; overflow: hidden; background: #181b22; }
+.fader i { position: absolute; inset: 0 32% 0 0; background: linear-gradient(90deg, #3a2a17, #e59a45); }
+.fader b { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-family: var(--display); font-size: 24px; color: #1a1206; }
+.fader span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #9a978f; font-size: 12px; }
+.pals { display: flex; gap: 6px; overflow: hidden; }
+.pal { flex: none; width: 88px; height: 50px; border-radius: 14px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; font-weight: 700; border: 2px solid transparent; }
+.pal.on { border-color: #f0a24a; }
+.pal small { font-weight: 400; font-size: 9px; opacity: .85; }
+.chipsrow { display: flex; gap: 6px; }
+.chip { flex: 1; height: 42px; border-radius: 14px; background: #181b22; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #d8d3ca; }
+.chip b { color: #f0a24a; }
+.rc { border-radius: 20px; background: #16181e; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+.rc b { font-family: var(--display); font-size: 16px; }
+.rc span { font-size: 11px; color: #9a978f; }
+.rc .band { grid-column: 1 / -1; height: 6px; border-radius: 3px; }
+.rc .lvl { font-family: var(--display); font-size: 18px; color: #ebe7df; text-align: right; }
+.rc .lvl small { display: block; font-family: var(--body); font-size: 10px; color: #8f8b84; }
+.rc.on { box-shadow: inset 0 0 0 1px #4a3a22; background: linear-gradient(180deg, #2a2116, #16181e 75%); }
+.rc .sl { grid-column: 1 / -1; height: 34px; border-radius: 12px; background: #23262f; position: relative; overflow: hidden; }
+.rc .sl i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #4a3518, #e8a55a); }
+.rc .sl em { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; color: #fff3e2; font-size: 12px; }
+.recent { display: flex; gap: 6px; overflow: hidden; padding: 0 12px; }
+.recent div { flex: none; width: 116px; border-radius: 16px; background: #16181e; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.recent div b { font-size: 12px; }
+.recent div span { font-size: 10px; color: #9a978f; }
+.recent div i { height: 6px; border-radius: 3px; }
+.roomstrip { display: flex; gap: 6px; padding: 0 12px; overflow: hidden; }
+.roomstrip span { flex: none; height: 36px; padding: 0 12px; border-radius: 18px; background: #181b22; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c9c5bd; }
+.roomstrip span i { width: 8px; height: 8px; border-radius: 50%; background: #e8a55a; }
+.roomstrip span.off i { background: transparent; border: 1.5px solid #6a6760; }
+.roomstrip .on { background: #ebe7df; color: #121318; font-weight: 700; }
+.back { padding: 0 16px; font-size: 12px; color: #f0a24a; }
+
+.qs { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+.qs h2 { color: var(--accent); }
+a { color: var(--cool); }
+</style>
+
+<main>
+  <header class="col">
+    <p class="kicker">Lighting desk · phone design · round two · 17 Oct 2026</p>
+    <h1>Desk UI Round Two</h1>
+    <p class="lede">Three blends of the two you liked: the One-hand remote (everything in reach, no scrolling, the room's light on screen) and Home (calm cards, plain sentences, recently used). All three are planned for your new bulbs: the main room with the kitchen, the hallway, the bedroom and the office. Mockups only; nothing has changed.</p>
+  </header>
+
+  <!-- A -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="hdr"><h5>Good evening</h5><p>Warm and soft now · 4 rooms · 11 lights on</p></div>
+          <div style="padding:0 12px;display:flex;flex-direction:column;gap:8px">
+            <div class="rc on"><div class="band" style="background:linear-gradient(90deg,#f6ab6b,#44d6d6,#9dc494)"></div><div><b>Living room &amp; kitchen</b><br><span>Living · Monet's water · shimmering</span></div><div class="lvl mono">72%<small>8 lights</small></div></div>
+            <div class="rc on"><div class="band" style="background:linear-gradient(90deg,#ffd9a8,#ffb46b)"></div><div><b>Hallway</b><br><span>Following the living room, softer</span></div><div class="lvl mono">40%<small>2 lights</small></div></div>
+            <div class="rc"><div class="band" style="background:#2a2e38"></div><div><b>Bedroom</b><br><span>Off · Wind down at 10:30</span></div><div class="lvl">Off<small>1 light</small></div></div>
+            <div class="rc on"><div class="band" style="background:linear-gradient(90deg,#fff1dc,#f4f6ff)"></div><div><b>Office</b><br><span>Focus · bright and neutral</span></div><div class="lvl mono">85%<small>1 light</small></div></div>
+          </div>
+          <div class="sec">Recently used</div>
+          <div class="recent"><div><b>Music · Velvet bloom</b><span>Living room · last night</span><i style="background:linear-gradient(90deg,#ff1414,#ff3c96,#7850ff)"></i></div><div><b>Theatre · Movie</b><span>Living room · Sunday</span><i style="background:linear-gradient(90deg,#f4f6ff,#222)"></i></div></div>
+          <div class="tabs"><span class="on">Home</span><span>Palettes</span><span>Looks</span></div>
+        </div>
+        <p class="label">Home: every room at a glance</p>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <p class="back">‹ Home</p>
+          <div class="glow monet" style="margin:6px 12px 0;height:200px"><div class="cap"><div><b>Living room &amp; kitchen</b><span>Living · Monet's water · shimmering gently</span></div><span class="mono">8 lights</span></div></div>
+          <div style="position:absolute;left:12px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:9px">
+            <div class="modes"><div class="on">Living<small>day curve</small></div><div>Theatre<small>Casual</small></div><div>Music<small>Auto</small></div></div>
+            <div class="pals">
+              <div class="pal" style="background:linear-gradient(135deg,#ffd9a8,#fff1dc 55%,#ffb46b);color:#2a1a08">Daylight<small>whites</small></div>
+              <div class="pal on" style="background:linear-gradient(135deg,#f6ab6b,#44d6d6 60%,#9dc494);color:#10201d">Monet's water<small>Chosen</small></div>
+              <div class="pal" style="background:linear-gradient(135deg,#a85a28,#00847e 65%,#006368);color:#eaf6f3">Blue hour<small>late and low</small></div>
+            </div>
+            <div class="fader"><i></i><b>72%</b><span>Brightness</span></div>
+            <div class="chipsrow"><div class="chip">Feel <b>calm</b></div><div class="chip">Lights</div><div class="chip">More ⌃</div></div>
+          </div>
+        </div>
+        <p class="label">Tap a room: its remote</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Blend A</p>
+      <h2>Home, then remote</h2>
+      <p>Home's calm cards are the front door: each room shows what it's doing in a plain sentence, how bright it is and how many lights are on (the thing Hue users missed when it was taken away). Tap a room and you get the One-hand remote for that room: its live colours on top, controls under your thumb, no scrolling.</p>
+      <ul>
+        <li>Scales cleanly to any number of rooms.</li>
+        <li>Two different jobs, two screens: "what's the house doing?" and "change this room".</li>
+        <li>Recently used combinations one tap from opening.</li>
+      </ul>
+      <ul class="cons">
+        <li>The main room is one tap away instead of zero.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="roomstrip"><span class="on"><i></i>Living room</span><span><i></i>Hallway</span><span class="off"><i></i>Bedroom</span><span><i></i>Office</span></div>
+          <div class="glow monet" style="margin:10px 12px 0;height:176px"><div class="cap"><div><b>Living</b><span>Monet's water · shimmering gently</span></div><span class="mono">8 pm</span></div></div>
+          <div class="sec">Recently used</div>
+          <div class="recent"><div><b>Music · Velvet bloom</b><span>last night</span><i style="background:linear-gradient(90deg,#ff1414,#ff3c96,#7850ff)"></i></div><div><b>Theatre · Movie</b><span>Sunday</span><i style="background:linear-gradient(90deg,#f4f6ff,#222)"></i></div></div>
+          <div style="position:absolute;left:12px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:9px">
+            <div class="modes"><div class="on">Living<small>day curve</small></div><div>Theatre<small>Casual</small></div><div>Music<small>Auto</small></div></div>
+            <div class="fader"><i></i><b>72%</b><span>Brightness</span></div>
+            <div class="chipsrow"><div class="chip">Palette <b>Monet</b></div><div class="chip">Feel <b>calm</b></div><div class="chip">More ⌃</div></div>
+          </div>
+        </div>
+        <p class="label">One screen, rooms along the top</p>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="roomstrip"><span><i></i>Living room</span><span><i></i>Hallway</span><span class="on off"><i></i>Bedroom</span><span><i></i>Office</span></div>
+          <div class="glow dark" style="margin:10px 12px 0;height:176px"><div class="cap"><div><b>Bedroom</b><span>Off · Wind down starts at 10:30</span></div><span>1 light</span></div></div>
+          <div class="sec">Bedroom modes</div>
+          <div style="position:absolute;left:12px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:9px">
+            <div class="modes"><div>Evening<small>warm, low</small></div><div>Wind down<small>30 min fade</small></div><div>Wake<small>sunrise</small></div></div>
+            <div class="fader" style="opacity:.6"><i style="inset:0 100% 0 0"></i><b style="color:#ebe7df">Off</b><span>Brightness</span></div>
+            <div class="chipsrow"><div class="chip">Palette <b>Candle</b></div><div class="chip">Schedule</div><div class="chip">More ⌃</div></div>
+          </div>
+        </div>
+        <p class="label">Each room brings its own modes</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Blend B</p>
+      <h2>Remote with a room strip</h2>
+      <p>The One-hand remote stays the first screen, with zero taps to the room you use most. A row of room chips along the top switches rooms; a filled dot means lights on, a hollow ring means off (shape, not colour). Each room brings the modes that suit it: the living room has Living, Theatre and Music; the bedroom has Evening, Wind down and Wake. Recently used sits in the middle.</p>
+      <ul>
+        <li>Fastest for the main room: open the app, slide, done.</li>
+        <li>The same layout in every room, so nothing new to learn.</li>
+      </ul>
+      <ul class="cons">
+        <li>No single "whole house" view; you check rooms one at a time.</li>
+        <li>The strip gets tight beyond five or six rooms.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="direction">
+    <div class="phones">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="glow monet" style="margin:4px 12px 0;height:120px"><div class="cap" style="padding:6px 10px"><div><b style="font-size:15px">Good evening</b><span>11 lights on · warm and soft now</span></div></div></div>
+          <div style="position:absolute;left:12px;right:12px;bottom:66px;display:flex;flex-direction:column;gap:7px">
+            <div class="rc"><div><b>Office</b><br><span>Focus · bright and neutral</span></div><div class="lvl mono">85%</div></div>
+            <div class="rc"><div><b>Bedroom</b><br><span>Off · Wind down at 10:30</span></div><div class="lvl">Off</div></div>
+            <div class="rc"><div><b>Hallway</b><br><span>Following the living room</span></div><div class="lvl mono">40%</div></div>
+            <div class="rc on">
+              <div class="band" style="background:linear-gradient(90deg,#f6ab6b,#44d6d6,#9dc494)"></div>
+              <div><b>Living room &amp; kitchen</b><br><span>Living · Monet's water</span></div><div class="lvl mono">72%</div>
+              <div class="sl"><i style="width:72%"></i><em>Brightness</em></div>
+              <div style="grid-column:1/-1" class="modes"><div class="on">Living</div><div>Theatre</div><div>Music</div></div>
+            </div>
+          </div>
+          <div class="tabs"><span class="on">Home</span><span>Palettes</span><span>Looks</span></div>
+        </div>
+        <p class="label">Cards stacked from the bottom up</p>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span class="mono">9:41</span><span></span></div>
+          <div class="glow warm" style="margin:4px 12px 0;height:120px"><div class="cap" style="padding:6px 10px"><div><b style="font-size:15px">Good evening</b><span>11 lights on</span></div></div></div>
+          <div style="position:absolute;left:12px;right:12px;bottom:66px;display:flex;flex-direction:column;gap:7px">
+            <div class="rc"><div><b>Living room &amp; kitchen</b><br><span>Living · Monet's water</span></div><div class="lvl mono">72%</div></div>
+            <div class="rc"><div><b>Office</b><br><span>Focus</span></div><div class="lvl mono">85%</div></div>
+            <div class="rc on">
+              <div class="band" style="background:linear-gradient(90deg,#ffd9a8,#ffb46b)"></div>
+              <div><b>Hallway</b><br><span>Following the living room, softer</span></div><div class="lvl mono">40%</div>
+              <div class="sl"><i style="width:40%"></i><em>Brightness</em></div>
+              <div style="grid-column:1/-1" class="modes"><div class="on">Follow<small>living room</small></div><div>Night path<small>very low</small></div><div>Own<small>palette</small></div></div>
+            </div>
+          </div>
+          <div class="tabs"><span class="on">Home</span><span>Palettes</span><span>Looks</span></div>
+        </div>
+        <p class="label">Tap a card: it opens where your thumb is</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="tag">Blend C</p>
+      <h2>Thumb-first cards</h2>
+      <p>Home's cards, rebuilt for the thumb. The house glows in a strip at the top (its real colours, with how many lights are on), and the room cards stack up from the bottom. The open card always sits lowest, with its brightness slider and modes right under your thumb. Tap another card and it swaps down to take its place. The hallway shows how a room can simply follow the living room, softer.</p>
+      <ul>
+        <li>The whole house and the controls on one screen.</li>
+        <li>Everything you touch is in the lower half.</li>
+        <li>Feels calm, like Home, but works like the remote.</li>
+      </ul>
+      <ul class="cons">
+        <li>Less space for the room's live colours than A or B.</li>
+        <li>Palettes and Feel are one tap deeper than in A or B.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="qs">
+    <h2>To help me get it right</h2>
+    <p>Rather than picking one, tell me what you notice. Any of these is enough:</p>
+    <ol>
+      <li>When you open the app, what do you most often want to do? (Brightness? Switch mode? Check on the house?)</li>
+      <li>Should the main room be zero taps away, or is one tap fine for a whole-house view?</li>
+      <li>How much of the screen should the room's live colours take: big, a strip, or none?</li>
+      <li>What didn't you love about 1 and 3? Even a gut feeling helps ("too app-like", "too busy", "too plain").</li>
+    </ol>
+    <p>Earlier round: <a href="https://claude.ai/artifact/W3eSEJRN9nFU7Kv4xzkm9w">Desk UI Directions</a>.</p>
+  </section>
+</main>

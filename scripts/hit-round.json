@@ -1,0 +1,545 @@
+{
+ "level": 75,
+ "colours": [
+  {
+   "id": "deep-red",
+   "name": "deep favez (165, 0, 15)",
+   "from": [
+    165,
+    0,
+    15
+   ],
+   "pale": 0,
+   "rgb": [
+    165,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "deep-red-pale25",
+   "name": "deep favez (165, 0, 15) 0.25 paler",
+   "from": [
+    165,
+    0,
+    15
+   ],
+   "pale": 0.25,
+   "rgb": [
+    180,
+    56,
+    50
+   ]
+  },
+  {
+   "id": "deep-red-pale50",
+   "name": "deep favez (165, 0, 15) 0.5 paler",
+   "from": [
+    165,
+    0,
+    15
+   ],
+   "pale": 0.5,
+   "rgb": [
+    194,
+    88,
+    79
+   ]
+  },
+  {
+   "id": "deep-red-pale75",
+   "name": "deep favez (165, 0, 15) 0.75 paler",
+   "from": [
+    165,
+    0,
+    15
+   ],
+   "pale": 0.75,
+   "rgb": [
+    207,
+    116,
+    107
+   ]
+  },
+  {
+   "id": "deep-red-pale100",
+   "name": "deep favez (165, 0, 15) 1 paler",
+   "from": [
+    165,
+    0,
+    15
+   ],
+   "pale": 1.0,
+   "rgb": [
+    219,
+    144,
+    135
+   ]
+  },
+  {
+   "id": "deep-crimson",
+   "name": "deep favez (160, 0, 45)",
+   "from": [
+    160,
+    0,
+    45
+   ],
+   "pale": 0,
+   "rgb": [
+    160,
+    0,
+    45
+   ]
+  },
+  {
+   "id": "deep-crimson-pale25",
+   "name": "deep favez (160, 0, 45) 0.25 paler",
+   "from": [
+    160,
+    0,
+    45
+   ],
+   "pale": 0.25,
+   "rgb": [
+    176,
+    54,
+    69
+   ]
+  },
+  {
+   "id": "deep-crimson-pale50",
+   "name": "deep favez (160, 0, 45) 0.5 paler",
+   "from": [
+    160,
+    0,
+    45
+   ],
+   "pale": 0.5,
+   "rgb": [
+    190,
+    86,
+    94
+   ]
+  },
+  {
+   "id": "deep-crimson-pale75",
+   "name": "deep favez (160, 0, 45) 0.75 paler",
+   "from": [
+    160,
+    0,
+    45
+   ],
+   "pale": 0.75,
+   "rgb": [
+    204,
+    115,
+    119
+   ]
+  },
+  {
+   "id": "deep-crimson-pale100",
+   "name": "deep favez (160, 0, 45) 1 paler",
+   "from": [
+    160,
+    0,
+    45
+   ],
+   "pale": 1.0,
+   "rgb": [
+    216,
+    143,
+    145
+   ]
+  },
+  {
+   "id": "deep-magenta",
+   "name": "deep favez (150, 0, 70)",
+   "from": [
+    150,
+    0,
+    70
+   ],
+   "pale": 0,
+   "rgb": [
+    150,
+    0,
+    70
+   ]
+  },
+  {
+   "id": "deep-magenta-pale25",
+   "name": "deep favez (150, 0, 70) 0.25 paler",
+   "from": [
+    150,
+    0,
+    70
+   ],
+   "pale": 0.25,
+   "rgb": [
+    167,
+    52,
+    91
+   ]
+  },
+  {
+   "id": "deep-magenta-pale50",
+   "name": "deep favez (150, 0, 70) 0.5 paler",
+   "from": [
+    150,
+    0,
+    70
+   ],
+   "pale": 0.5,
+   "rgb": [
+    182,
+    83,
+    112
+   ]
+  },
+  {
+   "id": "deep-magenta-pale75",
+   "name": "deep favez (150, 0, 70) 0.75 paler",
+   "from": [
+    150,
+    0,
+    70
+   ],
+   "pale": 0.75,
+   "rgb": [
+    197,
+    112,
+    134
+   ]
+  },
+  {
+   "id": "deep-magenta-pale100",
+   "name": "deep favez (150, 0, 70) 1 paler",
+   "from": [
+    150,
+    0,
+    70
+   ],
+   "pale": 1.0,
+   "rgb": [
+    210,
+    141,
+    157
+   ]
+  },
+  {
+   "id": "deep-plum",
+   "name": "deep favez (115, 0, 115)",
+   "from": [
+    115,
+    0,
+    115
+   ],
+   "pale": 0,
+   "rgb": [
+    115,
+    0,
+    115
+   ]
+  },
+  {
+   "id": "deep-plum-pale25",
+   "name": "deep favez (115, 0, 115) 0.25 paler",
+   "from": [
+    115,
+    0,
+    115
+   ],
+   "pale": 0.25,
+   "rgb": [
+    134,
+    48,
+    132
+   ]
+  },
+  {
+   "id": "deep-plum-pale50",
+   "name": "deep favez (115, 0, 115) 0.5 paler",
+   "from": [
+    115,
+    0,
+    115
+   ],
+   "pale": 0.5,
+   "rgb": [
+    152,
+    79,
+    150
+   ]
+  },
+  {
+   "id": "deep-plum-pale75",
+   "name": "deep favez (115, 0, 115) 0.75 paler",
+   "from": [
+    115,
+    0,
+    115
+   ],
+   "pale": 0.75,
+   "rgb": [
+    170,
+    108,
+    167
+   ]
+  },
+  {
+   "id": "deep-plum-pale100",
+   "name": "deep favez (115, 0, 115) 1 paler",
+   "from": [
+    115,
+    0,
+    115
+   ],
+   "pale": 1.0,
+   "rgb": [
+    188,
+    137,
+    185
+   ]
+  },
+  {
+   "id": "deep-violet",
+   "name": "deep favez (80, 0, 170)",
+   "from": [
+    80,
+    0,
+    170
+   ],
+   "pale": 0,
+   "rgb": [
+    80,
+    0,
+    170
+   ]
+  },
+  {
+   "id": "deep-violet-pale25",
+   "name": "deep favez (80, 0, 170) 0.25 paler",
+   "from": [
+    80,
+    0,
+    170
+   ],
+   "pale": 0.25,
+   "rgb": [
+    97,
+    55,
+    183
+   ]
+  },
+  {
+   "id": "deep-violet-pale50",
+   "name": "deep favez (80, 0, 170) 0.5 paler",
+   "from": [
+    80,
+    0,
+    170
+   ],
+   "pale": 0.5,
+   "rgb": [
+    116,
+    87,
+    195
+   ]
+  },
+  {
+   "id": "deep-violet-pale75",
+   "name": "deep favez (80, 0, 170) 0.75 paler",
+   "from": [
+    80,
+    0,
+    170
+   ],
+   "pale": 0.75,
+   "rgb": [
+    137,
+    116,
+    207
+   ]
+  },
+  {
+   "id": "deep-violet-pale100",
+   "name": "deep favez (80, 0, 170) 1 paler",
+   "from": [
+    80,
+    0,
+    170
+   ],
+   "pale": 1.0,
+   "rgb": [
+    158,
+    144,
+    218
+   ]
+  },
+  {
+   "id": "deep-blue-violet",
+   "name": "deep favez (100, 40, 195)",
+   "from": [
+    100,
+    40,
+    195
+   ],
+   "pale": 0,
+   "rgb": [
+    100,
+    40,
+    195
+   ]
+  },
+  {
+   "id": "deep-blue-violet-pale25",
+   "name": "deep favez (100, 40, 195) 0.25 paler",
+   "from": [
+    100,
+    40,
+    195
+   ],
+   "pale": 0.25,
+   "rgb": [
+    116,
+    75,
+    205
+   ]
+  },
+  {
+   "id": "deep-blue-violet-pale50",
+   "name": "deep favez (100, 40, 195) 0.5 paler",
+   "from": [
+    100,
+    40,
+    195
+   ],
+   "pale": 0.5,
+   "rgb": [
+    133,
+    103,
+    214
+   ]
+  },
+  {
+   "id": "deep-blue-violet-pale75",
+   "name": "deep favez (100, 40, 195) 0.75 paler",
+   "from": [
+    100,
+    40,
+    195
+   ],
+   "pale": 0.75,
+   "rgb": [
+    151,
+    129,
+    222
+   ]
+  },
+  {
+   "id": "deep-blue-violet-pale100",
+   "name": "deep favez (100, 40, 195) 1 paler",
+   "from": [
+    100,
+    40,
+    195
+   ],
+   "pale": 1.0,
+   "rgb": [
+    171,
+    154,
+    230
+   ]
+  },
+  {
+   "id": "pale-violet-l142",
+   "name": "Pale Violet (L142), Lavender haze",
+   "from": [
+    170,
+    140,
+    255
+   ],
+   "pale": 0,
+   "rgb": [
+    170,
+    140,
+    255
+   ]
+  },
+  {
+   "id": "dark-lavender-l180",
+   "name": "Dark Lavender (L180), Lavender haze",
+   "from": [
+    120,
+    60,
+    255
+   ],
+   "pale": 0,
+   "rgb": [
+    120,
+    60,
+    255
+   ]
+  },
+  {
+   "id": "peach",
+   "name": "Peach, Lavender haze",
+   "from": [
+    255,
+    170,
+    120
+   ],
+   "pale": 0,
+   "rgb": [
+    255,
+    170,
+    120
+   ]
+  },
+  {
+   "id": "mauve-l126",
+   "name": "Mauve (L126), Lavender haze",
+   "from": [
+    230,
+    40,
+    140
+   ],
+   "pale": 0,
+   "rgb": [
+    230,
+    40,
+    140
+   ]
+  },
+  {
+   "id": "follies-pink-l328",
+   "name": "Follies Pink (L328), Neon night",
+   "from": [
+    255,
+    40,
+    170
+   ],
+   "pale": 0,
+   "rgb": [
+    255,
+    40,
+    170
+   ]
+  },
+  {
+   "id": "just-blue-l079",
+   "name": "Just Blue (L079), Neon night",
+   "from": [
+    40,
+    90,
+    255
+   ],
+   "pale": 0,
+   "rgb": [
+    40,
+    90,
+    255
+   ]
+  }
+ ]
+}

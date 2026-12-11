@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_widget_name">Lights on/off</string>
+    <string name="power_widget_about">Tap to switch every light off or on</string>
+</resources>

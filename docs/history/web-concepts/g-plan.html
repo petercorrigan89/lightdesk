@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Concept G · Lighting plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=B612:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=Overpass:ital,wght@0,400;0,600;0,800;1,400&family=Overpass+Mono:wght@400;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Two real trades instead of app-kit defaults:
+   - an architect's lighting plan: fine line-work, standard fitting symbols, numbered callouts, a title block;
+   - a stage manager's cue sheet: effects and looks are cues, read top to bottom.
+   No cards, no blur, no pills. The only colour on the page is light. */
+:root {
+  --ground:#11100e;       /* warm charcoal, like a dark drawing sheet */
+  --rule:#3a3631;         /* drawing lines */
+  --rule-2:#26231f;
+  --ink:#ebe4d6;          /* bone */
+  --ink-2:#a69e90;
+  --ink-3:#6d665b;
+  --stop:#e0715f;
+  /* typeface sets, swapped by the switcher at the top */
+  --display:"B612", sans-serif; --sans:"B612", sans-serif; --mono:"B612 Mono", monospace; --display-weight:700; --display-size:1;
+}
+:root[data-type="road"]   { --display:"Overpass", sans-serif; --sans:"Overpass", sans-serif; --mono:"Overpass Mono", monospace; --display-weight:800; --display-size:1; }
+:root[data-type="phone"]  { --display:system-ui, sans-serif; --sans:system-ui, sans-serif; --mono:ui-monospace, "Roboto Mono", monospace; --display-weight:700; --display-size:.95; }
+:root[data-type="hyper"]  { --display:"Atkinson Hyperlegible", sans-serif; --sans:"Atkinson Hyperlegible", sans-serif; --mono:"Atkinson Hyperlegible", sans-serif; --display-weight:700; --display-size:1; }
+:root[data-type="before"] { --display:"Instrument Serif", serif; --sans:"IBM Plex Sans", sans-serif; --mono:"IBM Plex Mono", monospace; --display-weight:400; --display-size:1.25; }
+.serif { font-weight:var(--display-weight) !important; }
+.playing h1 { font-size:calc(38px * var(--display-size)) !important; letter-spacing:-.02em !important; }
+.cue .name { font-size:calc(17px * var(--display-size)) !important; }
+.master .val { font-size:calc(38px * var(--display-size)) !important; }
+.types { border-bottom:1px solid var(--rule); padding:10px 0 12px; }
+.types p { margin:0 0 8px; font:12px/1.4 var(--sans); color:var(--ink-3); }
+.types div { display:grid; grid-template-columns:repeat(5,1fr); border:1px solid var(--rule); }
+.types button { text-align:center; padding:10px 2px; font-size:12px; color:var(--ink-2); border-left:1px solid var(--rule); }
+.types button:first-child { border-left:0; }
+.types button.on { background:var(--ink); color:var(--ground); font-weight:700; }
+.types small { display:block; margin-top:8px; font:12.5px/1.4 var(--sans); color:var(--ink-2); min-height:36px; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { background:var(--ground); }
+body { margin:0 auto; max-width:520px; color:var(--ink); font:15px/1.45 var(--sans); padding:0 18px 96px; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; }
+.mono { font-family:var(--mono); }
+.serif { font-family:var(--display); font-weight:400; }
+
+/* Title block, like the corner of a drawing */
+.titleblock { display:grid; grid-template-columns:1fr auto; border-bottom:1px solid var(--rule); padding:16px 0 10px; font:500 11px/1.5 var(--mono); color:var(--ink-2); }
+.titleblock b { color:var(--ink); font-weight:500; }
+.titleblock .r { text-align:right; }
+.linked::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--ink); margin-right:6px; vertical-align:1px; }
+
+/* The plan */
+.plan { position:relative; margin:14px -6px 0; }
+.plan svg { display:block; width:100%; height:auto; overflow:visible; }
+.wall { fill:none; stroke:var(--ink-2); stroke-width:2.2; }
+.thin { fill:none; stroke:var(--rule); stroke-width:1; }
+.furn { fill:none; stroke:var(--ink-3); stroke-width:.9; }
+.hatch { stroke:var(--ink-3); stroke-width:.6; }
+.fit { fill:var(--ground); stroke:var(--ink); stroke-width:1.2; }
+.fit-x { stroke:var(--ink); stroke-width:1; }
+.lead { stroke:var(--ink-3); stroke-width:.7; fill:none; }
+.tag circle { fill:var(--ground); stroke:var(--ink-2); stroke-width:.9; }
+.tag text { font:500 9px var(--mono); fill:var(--ink); text-anchor:middle; dominant-baseline:central; }
+.note { font:400 7.5px var(--mono); fill:var(--ink-3); letter-spacing:.06em; }
+.pool { mix-blend-mode:screen; }
+.pool circle { transform-box:fill-box; transform-origin:center; }
+.sel .tag circle { fill:var(--ink); stroke:var(--ink); }
+.sel .tag text { fill:var(--ground); }
+.bracket { fill:none; stroke:var(--ink); stroke-width:1.2; opacity:0; }
+.sel .bracket { opacity:1; }
+
+/* Schedule (legend) under the plan, like a luminaire schedule on a drawing */
+.schedule { width:100%; border-collapse:collapse; margin-top:6px; font-size:13.5px; }
+.schedule th { font:500 10px var(--mono); color:var(--ink-3); text-align:left; padding:8px 0 6px; border-bottom:1px solid var(--rule); letter-spacing:.04em; }
+.schedule td { padding:9px 0; border-bottom:1px solid var(--rule-2); vertical-align:middle; }
+.schedule tr { cursor:pointer; }
+.schedule .n { width:28px; font:500 12px var(--mono); color:var(--ink-2); }
+.schedule .lv { text-align:right; font:500 13px var(--mono); width:52px; }
+.schedule .col { color:var(--ink-2); }
+.schedule .col i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:0; box-shadow:0 0 0 1px rgba(235,228,214,.35); }
+.schedule tr.sel td { color:var(--ink); }
+.schedule tr.sel .n { color:var(--ground); }
+.schedule tr.sel .n span { background:var(--ink); padding:1px 5px; }
+
+/* Playing now: set like a heading on a programme */
+.playing { border-top:1px solid var(--rule); margin-top:22px; padding-top:14px; }
+.eyebrow { font:500 10.5px var(--mono); color:var(--ink-3); letter-spacing:.04em; display:flex; justify-content:space-between; }
+.playing h1 { margin:6px 0 4px; font-size:46px; line-height:.95; letter-spacing:-.01em; }
+.playing h1 em { font-style:italic; color:var(--ink-2); font-size:.62em; }
+.playing p { margin:0; color:var(--ink-2); }
+.words { display:flex; gap:22px; margin-top:12px; }
+.words button { font-weight:600; padding:8px 0 3px; border-bottom:1.5px solid var(--ink); }
+.words button.stop { color:var(--stop); border-color:var(--stop); }
+
+/* Master as a scale rule */
+.master { margin-top:26px; }
+.master .top { display:flex; justify-content:space-between; align-items:baseline; }
+.master .val { font-size:44px; line-height:1; }
+.master .val small { font-family:var(--mono); font-size:13px; color:var(--ink-2); margin-left:2px; }
+.rule { position:relative; height:46px; margin-top:6px; touch-action:none; }
+.rule .ticks { position:absolute; inset:0 0 auto 0; height:20px; background:
+  repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 10%) 0 100%/100% 12px no-repeat,
+  repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 2%) 0 100%/100% 6px no-repeat; }
+.rule .base { position:absolute; left:0; right:0; top:20px; height:1px; background:var(--ink-3); }
+.rule .lit { position:absolute; left:0; top:19px; height:3px; background:var(--ink); }
+.rule .hand { position:absolute; top:6px; width:2px; height:30px; background:var(--ink); }
+.rule .hand::after { content:""; position:absolute; left:-7px; top:30px; border:8px solid transparent; border-bottom-color:var(--ink); transform:translateY(-16px) rotate(180deg); }
+.rule .nums { position:absolute; left:0; right:0; top:28px; display:flex; justify-content:space-between; font:10px var(--mono); color:var(--ink-3); }
+.onoff { display:flex; gap:22px; margin-top:6px; }
+.onoff button { font-weight:600; padding:8px 0 3px; border-bottom:1.5px solid var(--ink-3); color:var(--ink-2); }
+
+/* React to music: a single scale from still to wild */
+.react { margin-top:26px; border-top:1px solid var(--rule); padding-top:14px; }
+.react .eyebrow button { color:var(--ink); border-bottom:1px solid var(--ink-3); font:500 10.5px var(--mono); }
+.stops { position:relative; display:grid; grid-template-columns:repeat(6,1fr); margin-top:16px; }
+.stops::before { content:""; position:absolute; left:8.3%; right:8.3%; top:7px; height:1px; background:var(--ink-3); }
+.stop { display:flex; flex-direction:column; align-items:center; gap:9px; font-size:13px; color:var(--ink-2); position:relative; padding-bottom:6px; }
+.stop i { width:15px; height:15px; border-radius:50%; background:var(--ground); border:1.2px solid var(--ink-3); }
+.stop.on { color:var(--ink); font-weight:600; }
+.stop.on i { background:var(--ink); border-color:var(--ink); box-shadow:0 0 0 4px var(--ground), 0 0 0 5px var(--ink); }
+.react .what { margin:12px 0 0; color:var(--ink-2); font-size:14px; }
+.react .what b { font-family:var(--display); font-style:italic; font-weight:400; font-size:17px; color:var(--ink); }
+
+/* Cue sheet */
+.cues { margin-top:26px; border-top:1px solid var(--rule); padding-top:14px; }
+.cuelist { margin-top:8px; }
+.cue { display:grid; grid-template-columns:38px 1fr auto; gap:10px; align-items:baseline; width:100%; padding:11px 0; border-bottom:1px solid var(--rule-2); }
+.cue .q { font:500 12px var(--mono); color:var(--ink-3); }
+.cue .name { font-size:20px; line-height:1.1; }
+.cue .name small { display:block; font:400 12.5px var(--sans); color:var(--ink-3); margin-top:3px; }
+.cue .go { font:500 11px var(--mono); color:var(--ink-2); border:1px solid var(--rule); padding:5px 9px; }
+.cue.live .q, .cue.live .go { color:var(--ground); background:var(--ink); border-color:var(--ink); }
+.cue.live .q { padding:1px 4px; justify-self:start; }
+
+/* Tabs: words in the margin, the current one bracketed */
+.tabbar { position:fixed; left:0; right:0; bottom:0; background:var(--ground); border-top:1px solid var(--rule); }
+.tabbar div { max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); padding:0 10px 10px; }
+.tabbar button { text-align:center; padding:16px 0 10px; font:500 13px var(--mono); color:var(--ink-3); }
+.tabbar button.on { color:var(--ink); }
+.tabbar button.on::before { content:"[ "; } .tabbar button.on::after { content:" ]"; }
+.foot { margin:26px 0 0; font:10px/1.6 var(--mono); color:var(--ink-3); text-align:center; }
+
+@media (prefers-reduced-motion: reduce) { .pool circle { animation:none !important; } }
+</style></head><body>
+
+<div class="titleblock">
+  <div><b>LIGHTING DESK</b><br>Living room &amp; kitchen · 6 fittings</div>
+  <div class="r"><span class="linked">Linked</span><br>Sheet 01 · Now</div>
+</div>
+
+<div class="types">
+  <p>Try a typeface (preview only):</p>
+  <div id="types">
+    <button data-t="cockpit" style="font-family:B612,sans-serif">Cockpit</button>
+    <button data-t="road" style="font-family:Overpass,sans-serif">Road sign</button>
+    <button data-t="hyper" style="font-family:'Atkinson Hyperlegible',sans-serif">Clear</button>
+    <button data-t="phone" style="font-family:system-ui">Phone's</button>
+    <button data-t="before" style="font-family:'Instrument Serif';font-size:15px">Before</button>
+  </div>
+  <small id="typeWhy"></small>
+</div>
+
+<div class="plan">
+  <svg id="plan" viewBox="0 0 340 300" role="img" aria-label="Plan of the room with each light's position, colour and level">
+    <defs>
+      <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" class="hatch"/></pattern>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <!-- light cast onto the floor (filled in by script) -->
+    <g id="pools" filter="url(#soft)"></g>
+    <!-- walls, with a window on the left and the doorway at the bottom -->
+    <path class="wall" d="M14 14 H326 V286 H196 M156 286 H14 V14"/>
+    <path class="thin" d="M14 92 V176 M10 92 V176 M18 92 V176"/>
+    <path class="thin" d="M156 286 A40 40 0 0 1 196 246"/><path class="thin" d="M196 286 V246"/>
+    <text class="note" x="22" y="134" transform="rotate(-90 22 134)">WINDOW</text>
+    <!-- TV wall: screen, and the bar on the floor beneath it -->
+    <rect x="118" y="18" width="104" height="5" fill="url(#hatch)" class="furn"/>
+    <text class="note" x="170" y="34" text-anchor="middle">TV</text>
+    <!-- sofa and rug -->
+    <path class="furn" d="M96 196 h120 v30 h-120 z M96 196 v-8 M216 196 v-8 M96 188 h120"/>
+    <rect class="thin" x="104" y="104" width="104" height="66" stroke-dasharray="2 3"/>
+    <text class="note" x="156" y="222" text-anchor="middle">SOFA</text>
+    <!-- kitchen -->
+    <path class="thin" d="M250 286 V200 H326"/>
+    <rect class="furn" x="262" y="226" width="50" height="28" fill="url(#hatch)"/>
+    <text class="note" x="288" y="270" text-anchor="middle">KITCHEN ISLAND</text>
+    <!-- fittings and callouts (filled in by script) -->
+    <g id="fits"></g>
+    <!-- north arrow and scale, because it's a drawing -->
+    <g transform="translate(300 40)"><path class="thin" d="M0 12 L5 -6 L10 12 L5 7 Z"/><text class="note" x="5" y="-10" text-anchor="middle">N</text></g>
+  </svg>
+</div>
+
+<table class="schedule" id="schedule">
+  <thead><tr><th>No.</th><th>Fitting</th><th>Colour</th><th style="text-align:right">Level</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<section class="playing">
+  <div class="eyebrow"><span>Playing now</span><span>124 BPM · groove section</span></div>
+  <h1 class="serif">Velvet bloom <em>with Groove</em></h1>
+  <p>Following the music on all six fittings, hearing the laptop.</p>
+  <div class="words"><button>Adjust</button><button class="stop">Stop</button></div>
+</section>
+
+<section class="master">
+  <div class="top"><span class="eyebrow" style="display:block">Master</span><span class="val serif" id="mval">92<small>%</small></span></div>
+  <div class="rule" id="rule"><div class="ticks"></div><div class="base"></div><div class="lit" id="mlit"></div><div class="hand" id="mhand"></div>
+    <div class="nums"><span>0</span><span>50</span><span>100</span></div></div>
+  <div class="onoff"><button>All on</button><button>All off</button></div>
+</section>
+
+<section class="react">
+  <div class="eyebrow"><span>React to music</span><button>Tune</button></div>
+  <div class="stops" id="stops"></div>
+  <p class="what" id="what"></p>
+</section>
+
+<section class="cues">
+  <div class="eyebrow"><span>Cues · recent effects</span><button style="color:var(--ink);border-bottom:1px solid var(--ink-3);font:inherit">All effects</button></div>
+  <div class="cuelist">
+    <button class="cue live"><span class="q">Q1</span><span class="name serif">Velvet bloom<small>Magenta, violet, coral · live now</small></span><span class="go">LIVE</span></button>
+    <button class="cue"><span class="q">Q2</span><span class="name serif">Club pulse<small>Blue, purple · party energy</small></span><span class="go">GO</span></button>
+    <button class="cue"><span class="q">Q3</span><span class="name serif">Ocean swell<small>Teal, deep blue · calm</small></span><span class="go">GO</span></button>
+  </div>
+</section>
+
+<section class="cues">
+  <div class="eyebrow"><span>Cues · looks</span><button style="color:var(--ink);border-bottom:1px solid var(--ink-3);font:inherit">All looks</button></div>
+  <div class="cuelist">
+    <button class="cue"><span class="q">L1</span><span class="name serif">Movie night<small>2 fittings · 3 s fade</small></span><span class="go">GO</span></button>
+    <button class="cue"><span class="q">L2</span><span class="name serif">Dinner<small>6 fittings · 10 s fade</small></span><span class="go">GO</span></button>
+    <button class="cue"><span class="q">L3</span><span class="name serif">Reading<small>3 fittings · snap</small></span><span class="go">GO</span></button>
+  </div>
+</section>
+
+<p class="foot">Concept G · preview only, nothing here touches the lights.<br>The plan would be redrawn to match your actual room.</p>
+
+<nav class="tabbar"><div id="tabs"><button class="on">Now</button><button>Lights</button><button>Effects</button><button>Looks</button></div></nav>
+
+<script>
+// Preview only. Tapping changes what's highlighted on this page; nothing is sent anywhere.
+const LIGHTS = [
+  // n, name, colour name, hex, level, symbol kind, fitting x/y, callout x/y, pool radius, breathing period (s)
+  { n: 1, name: "Left sconce",  colour: "Magenta",   hex: "#d81b60", lv: 80, kind: "sconce",  x: 86,  y: 15,  cx: 60,  cy: 48,  r: 46, t: 2.9 },
+  { n: 2, name: "Right sconce", colour: "Magenta",   hex: "#d81b60", lv: 64, kind: "sconce",  x: 254, y: 15,  cx: 282, cy: 70,  r: 42, t: 3.4 },
+  { n: 3, name: "Light bar",    colour: "Coral",     hex: "#ff7043", lv: 35, kind: "bar",     x: 170, y: 29,  cx: 170, cy: 60,  r: 40, t: 1.9 },
+  { n: 4, name: "Ceiling 1",    colour: "Violet",    hex: "#7e57c2", lv: 55, kind: "ceiling", x: 120, y: 132, cx: 80,  cy: 150, r: 64, t: 5.3 },
+  { n: 5, name: "Ceiling 2",    colour: "Violet",    hex: "#7e57c2", lv: 50, kind: "ceiling", x: 196, y: 132, cx: 236, cy: 150, r: 64, t: 6.1 },
+  { n: 6, name: "Kitchen",      colour: "Amber",     hex: "#ffb74d", lv: 42, kind: "pendant", x: 287, y: 240, cx: 236, cy: 266, r: 40, t: 4.4 },
+];
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+// Light pools: the brighter the light, the stronger its pool. Each breathes on its own slow cycle.
+const pools = document.getElementById("pools");
+for (const l of LIGHTS) {
+  const g = el("g", { class: "pool" }, pools);
+  const c = el("circle", { cx: l.x, cy: l.kind === "sconce" || l.kind === "bar" ? l.y + 18 : l.y, r: l.r * (0.55 + l.lv / 220), fill: l.hex, opacity: (0.25 + l.lv / 160).toFixed(2) }, g);
+  c.animate([{ transform: "scale(.88)", opacity: c.getAttribute("opacity") * 0.7 }, { transform: "scale(1.05)", opacity: c.getAttribute("opacity") }],
+            { duration: l.t * 1000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+}
+
+// Fittings in standard plan symbols, with numbered callouts on leader lines.
+const fits = document.getElementById("fits");
+const groups = {};
+for (const l of LIGHTS) {
+  const g = el("g", { "data-n": l.n, style: "cursor:pointer" }, fits);
+  if (l.kind === "ceiling") {            // recessed downlight: circle with a cross
+    el("circle", { class: "fit", cx: l.x, cy: l.y, r: 7 }, g);
+    el("path", { class: "fit-x", d: `M${l.x - 5} ${l.y - 5} L${l.x + 5} ${l.y + 5} M${l.x + 5} ${l.y - 5} L${l.x - 5} ${l.y + 5}` }, g);
+  } else if (l.kind === "sconce") {     // wall light: half circle off the wall
+    el("path", { class: "fit", d: `M${l.x - 8} ${l.y} A8 8 0 0 0 ${l.x + 8} ${l.y} Z` }, g);
+  } else if (l.kind === "bar") {        // linear fitting on the floor
+    el("rect", { class: "fit", x: l.x - 34, y: l.y - 2.5, width: 68, height: 5 }, g);
+    el("path", { class: "fit-x", d: `M${l.x - 34} ${l.y} H${l.x + 34}` }, g);
+  } else {                              // pendant: circle with a dot
+    el("circle", { class: "fit", cx: l.x, cy: l.y, r: 7 }, g);
+    el("circle", { cx: l.x, cy: l.y, r: 2, fill: "var(--ink)" }, g);
+  }
+  el("path", { class: "bracket", d: `M${l.x - 14} ${l.y - 8} v-6 h6 M${l.x + 14} ${l.y - 8} v-6 h-6 M${l.x - 14} ${l.y + 8} v6 h6 M${l.x + 14} ${l.y + 8} v6 h-6` }, g);
+  el("path", { class: "lead", d: `M${l.x} ${l.y} L${l.cx} ${l.cy}` }, g).parentNode.insertBefore(g.lastChild, g.firstChild);
+  const tag = el("g", { class: "tag" }, g);
+  el("circle", { cx: l.cx, cy: l.cy, r: 8 }, tag);
+  el("text", { x: l.cx, y: l.cy }, tag).textContent = l.n;
+  g.onclick = () => select(l.n);
+  groups[l.n] = g;
+}
+
+// The schedule under the plan.
+const tbody = document.querySelector("#schedule tbody");
+for (const l of LIGHTS) {
+  const tr = document.createElement("tr"); tr.dataset.n = l.n;
+  tr.innerHTML = `<td class="n"><span>${l.n}</span></td><td>${l.name}</td><td class="col"><i style="background:${l.hex}"></i>${l.colour}</td><td class="lv">${l.lv}%</td>`;
+  tr.onclick = () => select(l.n);
+  tbody.appendChild(tr);
+}
+let selected = null;
+function select(n) {
+  selected = selected === n ? null : n;
+  for (const k in groups) groups[k].classList.toggle("sel", +k === selected);
+  for (const tr of tbody.children) tr.classList.toggle("sel", +tr.dataset.n === selected);
+}
+
+// Master rule.
+function setMaster(v) {
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  document.getElementById("mval").innerHTML = `${v}<small>%</small>`;
+  document.getElementById("mlit").style.width = v + "%";
+  document.getElementById("mhand").style.left = `calc(${v}% - 1px)`;
+}
+const rule = document.getElementById("rule");
+const drag = (e) => { const r = rule.getBoundingClientRect(); setMaster((e.clientX - r.left) / r.width * 100); };
+rule.addEventListener("pointerdown", (e) => { rule.setPointerCapture(e.pointerId); drag(e); rule.onpointermove = drag; });
+rule.addEventListener("pointerup", () => (rule.onpointermove = null));
+setMaster(92);
+
+// React to music.
+const VIBES = [["Off", "Effects play on their own, without the music."], ["Ambient", "The whole room breathes as one slow wash."],
+  ["Chill", "The sconces glow with the bass; the rest drifts with the chords."], ["Groove", "The sconces wobble with the bass, the bar hits the snare, the ceiling holds the colour."],
+  ["Party", "Groove, plus sweeps round the room at the peaks."], ["Hype", "Everything up: sweeps all the time, and drops flip the colours."]];
+const stops = document.getElementById("stops");
+VIBES.forEach(([name, what], i) => {
+  const b = document.createElement("button"); b.className = "stop" + (name === "Groove" ? " on" : "");
+  b.innerHTML = `<i></i>${name}`;
+  b.onclick = () => { for (const x of stops.children) x.classList.remove("on"); b.classList.add("on"); showWhat(name, what); };
+  stops.appendChild(b);
+});
+const showWhat = (name, what) => (document.getElementById("what").innerHTML = `<b>${name}.</b> ${what}`);
+showWhat(...VIBES[3]);
+
+const TYPE_WHY = {
+  cockpit: "B612: made by Airbus for aircraft cockpit screens, to be read at a glance in low light.",
+  road: "Overpass: based on Highway Gothic, the lettering on American road signs.",
+  hyper: "Atkinson Hyperlegible: made by the Braille Institute so every letter is hard to mistake.",
+  phone: "Your phone's own typeface (Samsung's on your S23), so it feels like part of the phone.",
+  before: "What you saw before: Instrument Serif with IBM Plex.",
+};
+function setType(k) {
+  document.documentElement.dataset.type = k;
+  for (const b of document.querySelectorAll("#types button")) b.classList.toggle("on", b.dataset.t === k);
+  document.getElementById("typeWhy").textContent = TYPE_WHY[k];
+}
+for (const b of document.querySelectorAll("#types button")) b.onclick = () => setType(b.dataset.t);
+setType("hyper");
+for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => { document.querySelectorAll("#tabs button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); };
+</script>
+</body></html>

@@ -1,0 +1,8 @@
+# The checks behind `flutter analyze`: Flutter's recommended set, no changes.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**

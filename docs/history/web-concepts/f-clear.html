@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Concept F · Big and clear</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* No boxes at all: big type, thin lines, lots of black, one warm accent. Reads at a glance
+   from across the sofa; every state is spelled out in words. */
+:root { --bg:#000; --line:#232323; --text:#f4f2ee; --muted:#8c8a86; --warm:#ffc061; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0 auto; max-width:520px; background:var(--bg); color:var(--text); font:17px/1.4 "Space Grotesk", system-ui, sans-serif; padding:18px 20px 110px; }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; text-align:left; }
+.top { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+.top b { color:var(--text); }
+section { border-top:1px solid var(--line); padding:20px 0; }
+section:first-of-type { border-top:0; }
+.kick { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+.kick button { color:var(--warm); letter-spacing:.12em; font-size:12px; text-transform:uppercase; padding:8px 0 8px 12px; }
+h2 { font-size:46px; line-height:1; margin:10px 0 8px; font-weight:700; letter-spacing:-.03em; }
+.sub { color:var(--muted); }
+.sub b { color:var(--text); font-weight:500; }
+.actions { display:flex; gap:24px; margin-top:16px; }
+.actions button { font-weight:700; padding:10px 0; border-bottom:2px solid var(--text); }
+.actions button.stop { border-color:#e5675d; color:#ffb3aa; }
+
+.masterline { display:flex; align-items:baseline; justify-content:space-between; margin-top:6px; }
+.masterline .n { font-size:72px; font-weight:500; letter-spacing:-.04em; line-height:1; }
+.masterline .n small { font-size:28px; color:var(--muted); }
+.masterline .onoff { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+.masterline .onoff button { font-weight:700; font-size:16px; }
+.line { position:relative; height:44px; margin-top:6px; }
+.line:before { content:""; position:absolute; left:0; right:0; top:21px; height:2px; background:var(--line); }
+.line i { position:absolute; left:0; top:20px; height:4px; width:92%; background:var(--warm); border-radius:2px; }
+.line b { position:absolute; left:92%; top:8px; width:28px; height:28px; margin-left:-14px; border-radius:50%; background:var(--text); box-shadow:0 0 0 6px #000; }
+
+.vibes { display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:12px; }
+.vibes button { font-size:24px; font-weight:500; color:#5e5c59; padding:4px 0; }
+.vibes button.on { color:var(--text); font-weight:700; text-decoration:underline; text-decoration-color:var(--warm); text-decoration-thickness:3px; text-underline-offset:6px; }
+.vibes button.on:after { content:" ✓"; font-size:18px; color:var(--warm); }
+.hint { color:var(--muted); font-size:15px; margin:12px 0 0; }
+
+.rows { margin-top:8px; }
+.r { display:grid; grid-template-columns:18px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); width:100%; }
+.r:last-child { border-bottom:0; }
+.r i { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,.3); }
+.r .name { font-weight:500; }
+.r .name small { display:block; color:var(--muted); font-size:13px; font-weight:400; }
+.r .v { font-size:22px; font-weight:500; font-variant-numeric:tabular-nums; }
+.r .v.on { color:var(--warm); font-size:14px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; }
+
+.tabbar { position:fixed; left:0; right:0; bottom:0; background:#000; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(4,1fr); padding:4px 12px 12px; }
+.tabbar button { text-align:center; padding:14px 0 10px; font-size:14px; color:#6c6a66; font-weight:500; position:relative; }
+.tabbar button.on { color:var(--text); font-weight:700; }
+.tabbar button.on:before { content:""; position:absolute; left:28%; right:28%; top:0; height:3px; background:var(--warm); }
+.note { text-align:center; color:#4b4a47; font-size:12px; margin-top:6px; }
+</style></head><body>
+<div class="top"><span>Lighting Desk</span><span><b>●</b> Connected</span></div>
+
+<section>
+  <div class="kick"><span>Playing now</span><span>124 BPM · Groove section</span></div>
+  <h2>Velvet bloom</h2>
+  <div class="sub">Following the music as <b>Groove</b>, on all 6 lights. Hearing the laptop.</div>
+  <div class="actions"><button>Adjust</button><button class="stop">Stop</button></div>
+</section>
+
+<section>
+  <div class="kick"><span>Master brightness</span></div>
+  <div class="masterline"><div class="n">92<small>%</small></div><div class="onoff"><button>All on</button><button style="color:#ffb3aa">All off</button></div></div>
+  <div class="line"><i></i><b></b></div>
+</section>
+
+<section>
+  <div class="kick"><span>React to music</span><button>Tune →</button></div>
+  <div class="vibes" id="vibes"><button>Off</button><button>Ambient</button><button>Chill</button><button class="on">Groove</button><button>Party</button><button>Hype</button></div>
+  <p class="hint">Sconces wobble with the bass, the bar hits the snare, the ceiling holds the colour.</p>
+</section>
+
+<section>
+  <div class="kick"><span>Recent effects</span><button>All effects →</button></div>
+  <div class="rows">
+    <button class="r"><i style="background:#c2185b"></i><span class="name">Velvet bloom<small>Magenta, violet, coral</small></span><span class="v on">Playing</span></button>
+    <button class="r"><i style="background:#2979ff"></i><span class="name">Club pulse<small>Blue, purple · party</small></span><span class="v"></span></button>
+    <button class="r"><i style="background:#00838f"></i><span class="name">Ocean swell<small>Teal, deep blue · calm</small></span><span class="v"></span></button>
+  </div>
+</section>
+
+<section>
+  <div class="kick"><span>Looks</span><button>All looks →</button></div>
+  <div class="rows">
+    <button class="r"><i style="background:#3949ab"></i><span class="name">Movie night<small>2 lights · 3 s fade</small></span><span class="v"></span></button>
+    <button class="r"><i style="background:#ffb74d"></i><span class="name">Dinner<small>6 lights · 10 s fade</small></span><span class="v"></span></button>
+    <button class="r"><i style="background:#fff3e0"></i><span class="name">Reading<small>3 lights · snap</small></span><span class="v"></span></button>
+  </div>
+</section>
+<p class="note">Concept F · a preview only. Nothing here touches the lights.</p>
+
+<nav class="tabbar" id="tabs"><button class="on">Now</button><button>Lights</button><button>Effects</button><button>Looks</button></nav>
+<script>
+// Preview only: tapping changes what's highlighted on this page, nothing else.
+const pick = (sel) => document.querySelectorAll(sel).forEach((b, _, all) => b.onclick = () => { all.forEach((x) => x.classList.remove("on")); b.classList.add("on"); });
+pick("#vibes button"); pick("#tabs button");
+</script>
+</body></html>

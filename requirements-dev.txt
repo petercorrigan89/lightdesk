@@ -1,0 +1,4 @@
+# What the tests and tools need beyond the desk itself. pip install -r requirements-dev.txt
+-r requirements.txt
+psutil==7.2.2
+ruff==0.17.4

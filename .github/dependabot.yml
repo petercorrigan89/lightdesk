@@ -1,0 +1,22 @@
+# Quiet on purpose. pip and pub: fixes for known security holes only (limit 0 turns off routine version bumps).
+# Actions: one grouped update a month, because the workflows pin each action to an exact version.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: pip
+    directory: "/laptop"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: pub
+    directory: "/app"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]

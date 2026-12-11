@@ -1,0 +1,928 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desk Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Layout: on a computer, the phone sits beside the moments panel and the reasons; on a phone the prototype
+   fills the screen and they follow below. Dark only, like the desk. */
+:root {
+  --bg: #0c0d11; --ink: #ebe7df; --muted: #9a978f; --card: #16181e; --card2: #1d2027; --line: #262a34;
+  --accent: #f0a24a; --cool: #7cc0cf;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.layout { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 36px; align-items: start; }
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.12; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.device { width: 375px; height: 780px; border-radius: 42px; border: 10px solid #050506; box-shadow: 0 0 0 1px #2c2f38, 0 30px 80px rgba(0,0,0,.55);
+  overflow: clip; background: #0d0e12; position: sticky; top: 20px; }
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: clip; }
+.pages { position: relative; flex: 1; overflow: clip; }
+.page { position: absolute; inset: 0; padding: 12px 16px 12px; display: flex; flex-direction: column; gap: 10px; background: #0d0e12;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .25s; overflow: hidden; }
+.page.off-right { transform: translateX(100%); }
+.page.off-left { transform: translateX(-24%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .page, .sheet { transition: none; } }
+.tabbar { height: 62px; flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: #101116; border-top: 1px solid #22252d; }
+.tabbar button { background: none; border: 0; color: var(--muted); font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.tabbar svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.tabbar button.on { color: var(--accent); font-weight: 700; }
+
+.topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hello { font-family: var(--display); font-size: 22px; font-weight: 700; }
+.scope { height: 38px; padding: 0 14px; border-radius: 19px; background: var(--card); border: 1px solid var(--line); font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.scope b { font-weight: 700; }
+
+.bright { height: 64px; border-radius: 20px; background: var(--card); position: relative; overflow: hidden; touch-action: none; cursor: ew-resize; flex: none; }
+.bright .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #3a2a17, #e8a55a); }
+.bright .val { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-family: var(--display); font-size: 26px; font-weight: 700; color: #fff7ea; text-shadow: 0 1px 3px rgba(0,0,0,.4); font-variant-numeric: tabular-nums; pointer-events: none; }
+.bright .lab { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #c9c5bd; pointer-events: none; }
+
+.status { border-radius: 22px; background: var(--card); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.status .strip { height: 10px; border-radius: 5px; background-size: 200% 100%; animation: flow 14s ease-in-out infinite alternate; }
+@keyframes flow { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .status .strip { animation: none; } }
+.status .what { font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.2; }
+.status .who { font-size: 13px; color: #c9c5bd; }
+
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: none; }
+.mode { border: 2px solid transparent; border-radius: 18px; background: var(--card); height: 54px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.mode b { font-family: var(--display); font-size: 16px; }
+.mode em { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.mode.on { border-color: var(--ink); background: var(--card2); }
+/* the Now panel: what's happening, why, and the two things you change most in this mode */
+.nowp { flex: 1; min-height: 0; border-radius: 26px; background: var(--card); position: relative; overflow: hidden; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+.nowglow { position: absolute; inset: 0 0 auto 0; height: 150px; opacity: .55; pointer-events: none; transition: background 1s; }
+.nowglow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, var(--card)); }
+.nowhead { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.nowhead .what { font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.titlerow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nowhead .detail { font-size: 15px; font-weight: 700; color: var(--ink); }
+.nowhead .who { font-size: 13px; color: #d8d3ca; }
+.nowbody { position: relative; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+.nowbody .row { display: flex; flex-direction: column; gap: 6px; }
+.nowbody .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8f8b84; }
+.vibes { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.vibes::-webkit-scrollbar { display: none; }
+.vibes button { flex: none; height: 38px; padding: 0 14px; border-radius: 19px; background: #20232b; border: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.vibes button.on { background: var(--ink); color: #121318; border-color: var(--ink); font-weight: 700; }
+.scenes.mini .scene { height: 52px; padding: 8px 10px; }
+.daytxt { font-size: 14px; color: #d8d3ca; }
+.deeper { height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: rgba(16,17,22,.85); font-size: 13px; color: var(--accent); cursor: pointer; flex: none; }
+.handback { height: 40px; border-radius: 16px; border: 1px solid var(--line); background: var(--card2); font-size: 14px; cursor: pointer; flex: none; }
+
+.sec { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8f8b84; }
+.moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: none; }
+.moment { border: 0; border-radius: 18px; background: var(--card); padding: 10px 12px; text-align: left; display: flex; flex-direction: column; gap: 5px; cursor: pointer; min-height: 70px; }
+.moment b { font-size: 13px; }
+.moment span { font-size: 11px; color: var(--muted); }
+.moment i { height: 5px; border-radius: 3px; }
+
+/* palette swatch: a thin strip with the name underneath */
+.sw { border: 0; background: none; padding: 4px 4px; display: flex; flex-direction: column; gap: 5px; text-align: left; cursor: pointer; border-radius: 12px; min-width: 0; }
+.sw i { height: 14px; border-radius: 7px; display: block; }
+.sw span { font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw.on { background: var(--card2); box-shadow: inset 0 0 0 2px var(--ink); }
+.sw.on span::after { content: " · on"; color: var(--accent); font-weight: 700; }
+.swgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
+
+/* mode pages */
+.back { align-self: flex-start; background: none; border: 0; color: var(--accent); font-size: 14px; padding: 4px 0; cursor: pointer; }
+.ptitle { display: flex; justify-content: space-between; align-items: baseline; }
+.ptitle h2 { font-size: 30px; font-weight: 800; }
+.ptitle span { font-size: 12px; color: var(--muted); }
+.why { font-size: 13px; color: #c9c5bd; }
+.label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #d8d3ca; }
+.label em { font-style: normal; color: var(--muted); }
+.label button { background: none; border: 0; color: var(--accent); font-size: 13px; cursor: pointer; padding: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.chip.on { background: var(--ink); color: #121318; border-color: var(--ink); font-weight: 700; }
+.slider { height: 46px; border-radius: 15px; background: var(--card); position: relative; overflow: hidden; touch-action: none; cursor: ew-resize; flex: none; }
+.slider .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #1f3a40, #7cc0cf); }
+.slider .val { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; font-size: 13px; color: #fff; pointer-events: none; }
+.slider .end { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #c9c5bd; pointer-events: none; }
+.scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.scene { height: 72px; border-radius: 18px; background: var(--card); border: 2px solid transparent; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+.scene b { font-size: 14px; }
+.scene span { font-size: 11px; color: var(--muted); }
+.scene.on { border-color: var(--ink); }
+.playing { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.playing div { border-radius: 16px; background: var(--card); padding: 9px 12px; font-size: 12px; }
+.playing div b { display: block; font-size: 13px; }
+.playing div span { color: var(--muted); font-size: 11px; }
+.more { font-size: 13px; color: var(--accent); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+
+/* deep pages */
+.page.scroll { overflow-y: auto; scrollbar-width: none; padding-bottom: 90px; }
+.page.scroll::-webkit-scrollbar { display: none; }
+.group { border-radius: 20px; background: var(--card); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.group h4 { margin: 0; font-family: var(--display); font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+.group h4 em { font-family: var(--body); font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); }
+.dial { display: flex; flex-direction: column; gap: 4px; }
+.dial .top { display: flex; justify-content: space-between; font-size: 13px; }
+.dial .top b { font-weight: 700; }
+.dial .top span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.dial .ends { display: flex; justify-content: space-between; font-size: 11px; color: #8f8b84; }
+.dial .slider { height: 40px; }
+.nudge { display: grid; grid-template-columns: 7.2em 1fr 3.4em; gap: 10px; align-items: center; font-size: 12px; }
+.nudge .slider { height: 30px; border-radius: 10px; }
+.nudge .slider .mid { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; background: rgba(255,255,255,.35); }
+.nudge em { font-style: normal; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.tog { height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: #20232b; font-size: 12px; cursor: pointer; }
+.tog.on { background: var(--ink); color: #121318; border-color: var(--ink); font-weight: 700; }
+.tog.on::before { content: "✓ "; }
+.patrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.patrow span { color: var(--muted); font-size: 11px; display: block; }
+.cycle { height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #20232b; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.savebar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 12px; background: linear-gradient(180deg, transparent, #0d0e12 30%); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.savebar button { height: 46px; border-radius: 15px; border: 1px solid var(--line); background: var(--card2); font-size: 13px; cursor: pointer; }
+.savebar button.primary, .handback.primary { background: var(--accent); color: #1a1206; border-color: var(--accent); font-weight: 700; }
+.savebar button:disabled { opacity: .4; cursor: default; }
+.vibecard { border-radius: 20px; background: var(--card); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.vibecard b { font-family: var(--display); font-size: 17px; display: block; }
+.vibecard span { font-size: 12px; color: var(--muted); }
+.vibecard button { height: 40px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--accent); background: none; color: var(--accent); font-size: 13px; cursor: pointer; white-space: nowrap; }
+.chip.mine::after { content: " · yours"; font-weight: 400; color: var(--muted); }
+.chip.on.mine::after { color: #4a4740; }
+.chip.add { border-style: dashed; color: var(--accent); }
+.namein { height: 48px; border-radius: 14px; border: 1px solid var(--line); background: #0e0f13; color: var(--ink); padding: 0 14px; font: inherit; font-size: 16px; }
+.cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cbtn { height: 52px; border-radius: 14px; border: 2px solid transparent; display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,.35); color: #fff; }
+.cbtn.on { border-color: var(--ink); }
+/* palettes tab / picker */
+.fams { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: none; padding-bottom: 2px; }
+.fams::-webkit-scrollbar { display: none; }
+.fam { flex: none; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-size: 12px; cursor: pointer; }
+.fam.on { background: var(--ink); color: #121318; border-color: var(--ink); font-weight: 700; }
+.famnote { font-size: 12px; color: var(--muted); }
+
+/* room tab */
+.roomview { flex: 1; border-radius: 26px; position: relative; overflow: hidden; background: #0f0e0c; }
+.roomview .glow { position: absolute; border-radius: 50%; filter: blur(18px); transition: background 1.2s, opacity 1.2s; }
+.roomview .lamp { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #f4ece0; text-shadow: 0 1px 3px #000; transform: translate(-50%, -50%); }
+.roomview .lamp i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); }
+.roomview .tv { position: absolute; left: 62%; top: 18px; width: 96px; height: 6px; border-radius: 3px; background: #000; box-shadow: 0 0 0 1px #2a2a2a; }
+.roomview .cap { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(11,12,16,.9); border-radius: 16px; padding: 10px 14px; font-size: 13px; }
+.roomview .cap b { font-family: var(--display); font-size: 18px; display: block; }
+
+/* sheets */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; background: #14161c; border-radius: 26px 26px 0 0; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); z-index: 5; }
+.sheet.open { transform: none; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: #3a3e48; margin: 0 auto 2px; flex: none; }
+.sheet h3 { margin: 0; font-family: var(--display); font-size: 19px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #0e0f13; padding: 4px; border-radius: 12px; flex: none; }
+.seg button { height: 36px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.seg button.on { background: #262a34; color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
+.scopelist { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.srow { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: center; border-radius: 16px; background: var(--card); padding: 10px 14px; border: 2px solid transparent; text-align: left; cursor: pointer; }
+.srow.on { border-color: var(--ink); }
+.srow b { font-size: 15px; }
+.srow span { font-size: 12px; color: var(--muted); }
+.srow em { font-style: normal; font-family: var(--display); font-size: 17px; grid-row: 1 / 3; grid-column: 2; font-variant-numeric: tabular-nums; }
+.subhead { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8f8b84; margin-top: 4px; }
+.addgroup { height: 44px; border-radius: 14px; border: 1px dashed #3a3e48; background: none; color: var(--accent); font-size: 13px; cursor: pointer; }
+
+.toast { position: absolute; left: 14px; right: 14px; top: 12px; background: #ebe7df; color: #121318; border-radius: 16px; padding: 10px 14px; font-size: 13px; z-index: 9; transform: translateY(-140%); transition: transform .35s cubic-bezier(.2,.8,.2,1); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.toast.show { transform: none; }
+.toast b { display: block; font-size: 14px; }
+
+/* beside the phone */
+.side { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.side .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.side h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -0.015em; }
+.side .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
+.panel { background: #14161c; border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { font-size: 22px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.act { min-height: 46px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: #1d2027; cursor: pointer; font-size: 15px; }
+.log { font-size: 14px; color: #c9c5bd; }
+.reasons { display: flex; flex-direction: column; gap: 10px; }
+.reason { display: grid; grid-template-columns: 9.5em 1fr; gap: 14px; font-size: 15px; }
+.reason b { font-family: var(--display); color: var(--accent); }
+.reason p { color: #cfcac1; }
+.changed { border-color: #4a3a22; }
+.changed h2 { color: var(--accent); }
+.asks ol, .changed ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 860px) {
+  body { padding-block: 0 60px; padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); }
+  .layout { grid-template-columns: 1fr; gap: 24px; }
+  .device { width: 100%; height: 100svh; border: 0; border-radius: 0; box-shadow: none; position: relative; top: 0; }
+  .side { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .reason { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+
+<div class="layout">
+  <div class="device">
+    <div class="app">
+      <div class="toast" id="toast"><b id="toastT"></b><span id="toastS"></span></div>
+      <div class="pages">
+        <section class="page" id="pg-home">
+          <div class="topline"><span class="hello" id="hello">Good evening</span><button class="scope" id="scopeBtn"></button></div>
+          <div class="bright" data-key="bright"><div class="fill"></div><span class="val"></span><span class="lab">Brightness</span></div>
+          <div class="modes" id="modes"></div>
+          <button class="handback" id="handBack" hidden>Let the house decide again</button>
+          <div class="nowp" id="nowPanel">
+            <div class="nowglow" id="nowGlow"></div>
+            <div class="nowhead">
+              <div class="titlerow"><span class="what" id="stWhat"></span><button class="deeper" id="deeper">Settings ›</button></div>
+              <span class="detail" id="stDetail"></span>
+              <span class="who" id="stWho"></span>
+            </div>
+            <div class="nowbody" id="nowBody"></div>
+          </div>
+          <div class="moments" id="moments"></div>
+        </section>
+        <section class="page off-right scroll" id="pg-mode">
+          <button class="back" id="backBtn">‹ Home</button>
+          <div class="bright" data-key="bright"><div class="fill"></div><span class="val"></span><span class="lab">Brightness</span></div>
+          <div class="ptitle"><h2 id="mTitle"></h2><span id="mState"></span></div>
+          <p class="why" id="mWhy"></p>
+          <div id="mBody" style="display:flex;flex-direction:column;gap:10px"></div>
+        </section>
+        <section class="page off-right scroll" id="pg-vibe">
+          <button class="back" id="vibeBack">‹ Music</button>
+          <div class="ptitle"><h2 id="vTitle"></h2><span id="vKind"></span></div>
+          <p class="why">Changes show on the lights as you make them, so shape it by watching the room.</p>
+          <div id="vBody" style="display:flex;flex-direction:column;gap:12px"></div>
+          <div class="savebar" id="vSave"></div>
+        </section>
+        <section class="page off-right scroll" id="pg-hand">
+          <button class="back" id="handBackBtn">‹ The room</button>
+          <div class="ptitle"><h2 id="hTitle"></h2><span>set by hand</span></div>
+          <p class="why">This light stays as you set it until you choose a mode again.</p>
+          <div id="hBody" style="display:flex;flex-direction:column;gap:12px"></div>
+        </section>
+        <section class="page off-right" id="pg-room">
+          <div class="topline"><span class="hello">The room</span><span style="font-size:12px;color:var(--muted)">tap a light to set it by hand</span></div>
+          <div class="roomview" id="roomview"><div class="tv"></div><div class="cap"><b id="rvMode"></b><span id="rvWhat"></span></div></div>
+        </section>
+        <section class="page off-right" id="pg-pal">
+          <div class="topline"><span class="hello">Palettes</span><span style="font-size:12px;color:var(--muted)" id="palFor"></span></div>
+          <div class="fams" id="fams"></div>
+          <p class="famnote" id="famNote"></p>
+          <div class="swgrid" id="palGrid" style="overflow-y:auto;align-content:start"></div>
+        </section>
+      </div>
+      <nav class="tabbar">
+        <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+        <button data-tab="room"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Room</button>
+        <button data-tab="pal"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/></svg>Palettes</button>
+      </nav>
+      <div class="scrim" id="scrim"></div>
+      <div class="sheet" id="scopeSheet">
+        <div class="grab"></div>
+        <h3>What you're controlling</h3>
+        <div class="seg" id="scopeSeg"><button data-v="rooms" class="on">Rooms</button><button data-v="groups">Groups</button><button data-v="bulbs">Bulbs</button></div>
+        <div class="scopelist" id="scopeList"></div>
+      </div>
+      <div class="sheet" id="nameSheet">
+        <div class="grab"></div>
+        <h3>Name your vibe</h3>
+        <input id="vibeName" class="namein" maxlength="24" placeholder="Sunday records" autocomplete="off">
+        <p class="why" style="font-size:12px">It appears next to the other vibes, marked as yours. You can change or delete it any time.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="handback" id="nameCancel">Cancel</button><button class="handback primary" id="nameSave">Save vibe</button></div>
+      </div>
+      <div class="sheet" id="palSheet">
+        <div class="grab"></div>
+        <h3 id="palSheetT">Choose a palette</h3>
+        <div class="fams" id="fams2"></div>
+        <div class="swgrid" id="palGrid2" style="overflow-y:auto;align-content:start;max-height:330px"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="kicker">Lighting desk · clickable prototype · version 2 · 17 Oct 2026</p>
+      <h1>Desk Prototype</h1>
+      <p class="lede">Try it like the real thing: drag brightness, tap a mode, change a palette, pick what you're controlling, take over and hand back. Then play out a moment below. Nothing here touches your lights.</p>
+    </div>
+    <div class="panel changed">
+      <h2>What changed from your notes</h2>
+      <ul>
+        <li><b>Version 5, Listening that moves:</b> in Shape this vibe, each light shows what it's following right now (a blend, like "Kick and bass 52% · Held notes 31%"). Tap Adjust to nudge it towards or away from any part, or pin it for a special case. "How freely roles move" is the vibe's choice unless you set it. "What each kind of light leans towards" lets you change the starting leans for lamps, ceilings, strips and far-off lights. Nothing is locked.</li>
+        <li><b>Version 4, the deep settings:</b> Settings (or tapping the mode that's on) opens the mode's page. In Music, pick a vibe and tap <b>Shape this vibe</b>: the five dials, which bar and room patterns it uses, colours at once, and what each light listens to. Save, Save as new (your vibes appear marked "yours"), or Reset a built-in. Living has its day curve; Theatre its levels and how much music scenes move the room. In the Room tab, tap any light to set it by hand.</li>
+        <li><b>Version 3, the home screen recomposed:</b> brightness and the three modes together at the top as the main controls; a Now panel that fills the middle with what's happening, why, and the two things you change most in that mode; Moments at the bottom. No empty space, no scrolling.</li>
+        <li><b>All is the default.</b> The selector at the top (tap "All") opens Rooms, your own Groups, and single Bulbs. The bedroom and office are "on their own": they don't follow All unless you add them.</li>
+        <li><b>Living, Theatre and Music are three equal doors.</b> The running one is outlined and says "on". What the house is doing, and why, sits above them as its own line.</li>
+        <li><b>"Let the house decide again"</b> now sits under all three, full width, and only when you've taken over.</li>
+        <li><b>The percentages at the bottom are gone.</b> Each room's level now shows beside its name in the selector.</li>
+        <li><b>Palettes are thin strips with the name below</b>, grouped in families with buttons along the top. A mode's page shows just the current palette and your recent ones; "All palettes" opens the full grouped list.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Play out a moment</h2>
+      <div class="acts">
+        <button class="act" data-sim="evening">Evening comes</button>
+        <button class="act" data-sim="record">A record starts</button>
+        <button class="act" data-sim="stop">The music stops</button>
+        <button class="act" data-sim="tv">The TV goes on</button>
+        <button class="act" data-sim="bed">Bedtime</button>
+      </div>
+      <p class="log" id="log">Right now: an ordinary evening, the house in Living.</p>
+    </div>
+    <div class="panel">
+      <h2>Why it's built this way</h2>
+      <div class="reasons">
+        <div class="reason"><b>All first</b><p>You control everything together nearly always, so the default never asks "which room?". Fewer decisions before the thing you came to do is the single biggest speed-up in any remote.</p></div>
+        <div class="reason"><b>Three levels</b><p>Rooms, Groups and Bulbs, the same way lighting consoles work (whole rig, groups of fixtures, single fixtures), so you can be as broad or as fine as the moment needs.</p></div>
+        <div class="reason"><b>Equal doors</b><p>Buttons that do the same kind of thing should look the same; making one bigger implied it was more important. Which one is on is shown by an outline and the word "on", never by colour alone. Tap another mode to switch; tap the one that's on to go deeper.</p></div>
+        <div class="reason"><b>A full Now panel</b><p>The middle of the screen is the panel that tells you what the house is doing and holds the two things you change most in that mode (vibe and palette in Music, scene and palette in Theatre). Fine-tuning was one of your three most common moves, so it's here without opening anything; everything else is one tap deeper. It glows faintly with the palette in use, so the screen feels alive without spending space on it.</p></div>
+        <div class="reason"><b>Status as a sentence</b><p>"Living · warm and soft now", then who chose it and why. A glance answers the question, which is what people praise in the best home apps and miss when it's taken away.</p></div>
+        <div class="reason"><b>Hand back below</b><p>It's about the modes, so it sits directly under all three. It only appears when there's something to hand back.</p></div>
+        <div class="reason"><b>Palettes in families</b><p>Choosing from a short, named group is faster than scanning 38 at once (more choices, slower decisions). Strips keep the colours visible while using a third of the space of tiles, and every palette has its name, so nothing relies on colour alone.</p></div>
+        <div class="reason"><b>Shallow first, deep on request</b><p>Everyday choices stay on the home screen; every parameter lives one or two taps in, grouped and named in plain words with what each end of a slider means. Deep pages may scroll, because they're for focused tinkering; the home screen never does. This is progressive disclosure, the pattern behind every app people call both simple and powerful.</p></div>
+        <div class="reason"><b>Shape by watching</b><p>A vibe's changes show on the lights as you make them, and Save stays greyed out until something has changed. Built-in vibes can always be reset; yours can be deleted. MaestroDMX works the same way: patterns plus parameters plus palettes, saved together.</p></div>
+        <div class="reason"><b>Orchestration</b><p>Like an arranger sharing parts across an orchestra, the music's parts are shared across the room and the sharing changes with the song. Lights crossfade between roles over a bar at musical moments, so nothing ever switches abruptly, and a returning chorus brings back its arrangement so the song's structure still reads.</p></div>
+        <div class="reason"><b>Grouped by purpose</b><p>Top: the controls you use every time (brightness, mode). Middle: what's happening and the finer tweaks. Bottom: one-tap moments. Grouping by purpose is what makes a screen read at a glance instead of as a list of parts.</p></div>
+      </div>
+    </div>
+    <div class="panel asks">
+      <h2>Then tell me how it felt</h2>
+      <ol>
+        <li>Did choosing All, a room, a group or a bulb feel natural?</li>
+        <li>Are the three doors better now? Does the status line read well?</li>
+        <li>Are palettes easier to find and choose?</li>
+        <li>Anything you reached for that wasn't there?</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<script>
+const PALETTES = [{"id":"monets-water","name":"Monet's water","cat":"Light and colour","c":["#f6ab6b","#f19f91","#44d6d6","#9dc494"]},{"id":"vibrating-edge","name":"Vibrating edge","cat":"Light and colour","c":["#f67f2f","#cf9a35","#4baeed","#44d6d6"]},{"id":"goethes-shadows","name":"Goethe's shadows","cat":"Light and colour","c":["#ffa757","#ffaa78","#aad2ff","#bed2ff"]},{"id":"turrell","name":"Turrell","cat":"Light and colour","c":["#d72f92","#f17260","#f4a437"]},{"id":"homage","name":"Homage","cat":"Light and colour","c":["#f1d589","#f4a437","#da720d","#cf9a35"]},{"id":"blue-hour","name":"Blue hour","cat":"Light and colour","c":["#a85a28","#da720d","#00847e","#006368"]},{"id":"cruz-diez","name":"Cruz-Diez","cat":"Light and colour","c":["#ff1414","#00ff3c","#285aff"]},{"id":"barely-warm","name":"Warm shades","cat":"Barely there","c":["#ff9227","#ffa03c","#ffaa78","#ff466e","#ff6450"]},{"id":"barely-cool","name":"Cool shades","cat":"Barely there","c":["#bed2ff","#aad2ff","#aa8cff","#00c8b4"]},{"id":"golden-hour","name":"Golden hour","cat":"Warm and cosy","c":["#ffa03c","#ffaa78","#ffbe28","#ff9227"]},{"id":"fireside","name":"Fireside","cat":"Warm and cosy","c":["#ff3c00","#c8460a","#ff8c00","#ff9227"]},{"id":"candlelit","name":"Candlelit","cat":"Warm and cosy","c":["#ff9227","#ffa03c","#ffa757"]},{"id":"lava-lamp","name":"Lava lamp","cat":"Warm and cosy","c":["#ff1414","#ff8c00","#be005a","#e6288c"]},{"id":"hygge","name":"Hygge","cat":"Warm and cosy","c":["#ff9227","#ffa03c","#ffaa78","#c8460a"]},{"id":"romance","name":"Romance","cat":"Warm and cosy","c":["#dc001e","#ff466e","#ff9227","#e6288c"]},{"id":"deep-ocean","name":"Deep ocean","cat":"Nature","c":["#00a08c","#285aff","#141ec8","#3c00a0"]},{"id":"aurora","name":"Aurora","cat":"Nature","c":["#00a08c","#008c3c","#783cff","#00c8b4"]},{"id":"moonlight","name":"Moonlight","cat":"Nature","c":["#bed2ff","#aad2ff","#aa8cff","#fffefa"]},{"id":"forest","name":"Forest","cat":"Nature","c":["#6ea01e","#008c3c","#ffa03c","#00c8b4"]},{"id":"tropical-dusk","name":"Tropical dusk","cat":"Nature","c":["#ff6450","#00c8b4","#ffa03c","#ff28aa"]},{"id":"savanna-sunset","name":"Savanna sunset","cat":"Nature","c":["#ffbe28","#ff8c00","#c8460a","#ff6450"]},{"id":"spring-blossom","name":"Spring blossom","cat":"Nature","c":["#ffaa78","#ff3c96","#aa8cff","#6ea01e"]},{"id":"arctic","name":"Arctic","cat":"Nature","c":["#aad2ff","#00c8b4","#00e6ff","#aa8cff"]},{"id":"lavender-haze","name":"Lavender haze","cat":"Dreamy","c":["#aa8cff","#783cff","#ffaa78","#e6288c"]},{"id":"velvet-bloom","name":"Velvet bloom","cat":"Dreamy","c":["#ff1414","#ff3c96","#783cff","#ff466e","#e6288c","#8c145a","#ff8c00"]},{"id":"stardust","name":"Stardust","cat":"Dreamy","c":["#3c00a0","#783cff","#aa8cff","#aad2ff"]},{"id":"neon-night","name":"Neon night","cat":"City and party","c":["#ff28aa","#285aff","#783cff","#e6288c"]},{"id":"night-market","name":"Night market","cat":"City and party","c":["#ffa03c","#e6288c","#00c8b4","#ff3c00"]},{"id":"sunset-strip","name":"Sunset strip","cat":"Festival","c":["#ff6450","#ff3c96","#ffa03c","#783cff"]},{"id":"full-spectrum","name":"Full spectrum","cat":"Festival","c":["#ff1414","#ff8c00","#ffe600","#00ff3c","#00e6ff","#285aff","#8c3cff","#ff28aa"]},{"id":"main-stage","name":"Main stage","cat":"Festival","c":["#ff28aa","#00e6ff","#00ff3c"]},{"id":"headliner","name":"Headliner","cat":"Festival","c":["#ffa03c","#be005a","#e6288c"]},{"id":"jam-band","name":"Jam band","cat":"Festival","c":["#00e6ff","#783cff","#ffa03c"]},{"id":"warm-and-cool","name":"Warm and cool","cat":"Festival","c":["#ff9227","#bed2ff"]},{"id":"uv-night","name":"UV night","cat":"Festival","c":["#3c00a0","#8c3cff","#141ec8"]},{"id":"autumn","name":"Autumn","cat":"Seasonal","c":["#c8460a","#ffa03c","#6ea01e","#ff3c00"]},{"id":"halloween","name":"Halloween","cat":"Seasonal","c":["#ff8c00","#8c3cff","#6ea01e","#ff3c00"]},{"id":"holiday","name":"Holiday glow","cat":"Seasonal","c":["#dc001e","#008c3c","#ffbe28","#ff9227"]}];
+const WHITES = [
+  { id: "daylight", name: "Daylight", cat: "Whites", c: ["#ffb46b", "#ffd9a8", "#fff1dc", "#ffd9a8"], for: "living" },
+  { id: "neutral", name: "Neutral", cat: "Whites", c: ["#e8ecff", "#f4f6ff", "#ffd9a8"], for: "theatre" },
+];
+const ALLP = [...WHITES, ...PALETTES];
+const P = (id) => ALLP.find((p) => p.id === id);
+const FAMS = [["Light and colour", "Light and colour"], ["Warm and cosy", "Warm and cosy"], ["Nature", "Nature"], ["Dreamy", "Dreamy"],
+  ["City and party", "Party"], ["Festival", "Festival"], ["Seasonal", "Seasonal"], ["Barely there", "Barely there"]];
+const MODES = { living: "Living", theatre: "Theatre", music: "Music" };
+const DIALS = [
+  ["contrast", "Contrast", "Even", "Big quiet-to-loud difference"],
+  ["pulse", "Pulse", "Glides", "Hits with the drums"],
+  ["motion", "Motion", "Together", "Moves round the room"],
+  ["colour", "Colour", "Steady and soft", "Lively and vivid"],
+  ["darkness", "Darkness", "Always a glow", "Real blackouts"],
+];
+const BAR_PATTERNS = [["shimmer", "Shimmer"], ["field", "Field"], ["edge", "Edge"], ["pacifica", "Ocean"], ["embers", "Embers"], ["twinkle", "Twinkle"],
+  ["phaser", "Phaser"], ["waterfall", "Waterfall"], ["meter", "Meter"], ["spectrum", "Spectrum"], ["ripples", "Ripples"], ["stack", "Rising"]];
+const ROOM_PATTERNS = [["mirror", "Mirror"], ["ping-pong", "Ping-pong"], ["call-response", "Call and response"], ["centre-out", "Centre out"],
+  ["outside-in", "Outside in"], ["sweep", "Sweep"], ["rising", "Rising"], ["sparkle", "Sparkle"]];
+const PARTS = ["Kick and bass", "Snare and hats", "Held notes", "Voice", "Whole mix"];
+// Where each light sits gives it a lean (not a lock). These match the real engine's starting leans.
+const KINDS = { wall: "Eye-level lamps", ceiling: "Ceiling lights", floor: "Strips (the light bar)", far: "Far-off lights" };
+const LEANS = { wall: [55, 10, 15, 5, 15], ceiling: [5, 5, 45, 30, 15], floor: [10, 45, 20, 5, 20], far: [15, 0, 30, 0, 55] };
+const ORCH_LIGHTS = [["Sconce left", "wall"], ["Sconce right", "wall"], ["Light bar", "floor"], ["Ceiling 1", "ceiling"],
+  ["Ceiling 2", "ceiling"], ["Kitchen island", "far"], ["Hallway 1", "far"], ["Hallway 2", "far"]];
+// What the music is doing right now, for the "following now" lines (a record playing in a groove).
+const PRESENT_NOW = [0.8, 0.6, 0.7, 0.5, 0.35];
+const VIBE_HINT = { Auto: "Moves with each song, around the vibe you lean it towards.", Ambient: "Everything flows. Nothing reacts to single hits.",
+  Chill: "Flowing, with gentle movement on the beat.", Groove: "Follows the music's shape.", Party: "Reacts to the music, with room patterns on the hits.",
+  Hype: "The punchy set, with dark quiet parts so the drop lands." };
+const BUILT_IN = {
+  Ambient: { contrast: 25, pulse: 0, motion: 5, colour: 25, darkness: 15, bar: ["shimmer", "field", "pacifica", "waterfall"], room: [], colours: 2, listen: [4, 4, 4, 4, 4] },
+  Chill: { contrast: 45, pulse: 25, motion: 15, colour: 40, darkness: 30, bar: ["shimmer", "pacifica", "embers", "field", "phaser", "waterfall", "ripples", "stack"], room: ["mirror", "call-response", "rising"], colours: 2, listen: [0, 2, 2, 3, 4] },
+  Groove: { contrast: 65, pulse: 55, motion: 35, colour: 60, darkness: 40, bar: ["waterfall", "phaser", "shimmer", "edge", "ripples", "spectrum", "stack", "twinkle"], room: ["mirror", "ping-pong", "call-response", "centre-out", "outside-in", "rising"], colours: 3, listen: [0, 1, 2, 3, 4] },
+  Party: { contrast: 80, pulse: 70, motion: 60, colour: 75, darkness: 60, bar: ["meter", "spectrum", "edge", "waterfall", "ripples", "twinkle", "stack"], room: ["mirror", "ping-pong", "centre-out", "outside-in", "sweep", "rising", "sparkle"], colours: 3, listen: [0, 1, 2, 3, 0] },
+  Hype: { contrast: 95, pulse: 85, motion: 75, colour: 90, darkness: 80, bar: ["meter", "spectrum", "edge", "ripples", "twinkle", "stack"], room: ["mirror", "ping-pong", "centre-out", "outside-in", "sweep", "rising", "sparkle"], colours: 4, listen: [0, 1, 2, 1, 0] },
+};
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const NAMED = [["Warm white", "#ffb46b"], ["Candle", "#ff9227"], ["Daylight", "#f4f6ff"], ["Ember", "#ff3c00"], ["Golden amber", "#ffa03c"], ["Coral", "#ff6450"],
+  ["Rose", "#ff466e"], ["Bright pink", "#ff3c96"], ["Violet", "#8c3cff"], ["Just blue", "#285aff"], ["Teal", "#00c8b4"], ["Moss green", "#6ea01e"]];
+const VIBES = ["Auto", "Ambient", "Chill", "Groove", "Party", "Hype"];
+const allVibes = () => [...VIBES, ...S.myVibes];
+const SCENES = [["movie", "Movie", "bias light only"], ["casual", "Casual", "low lamps"], ["bright", "Bright", "room lit softly"]];
+const BULBS = [["sconceL", "Sconce left", "main"], ["sconceR", "Sconce right", "main"], ["bar", "Light bar", "main"], ["ceiling1", "Ceiling 1", "main"],
+  ["ceiling2", "Ceiling 2", "main"], ["island", "Kitchen island", "main"], ["kitchen2", "Kitchen 2", "main"], ["hall1", "Hallway 1", "hall"],
+  ["hall2", "Hallway 2", "hall"], ["bedroom", "Bedroom", "bed"], ["office", "Office", "office"]];
+const ROOMS = [["main", "Living room & kitchen"], ["hall", "Hallway"], ["bed", "Bedroom"], ["office", "Office"]];
+const GROUPS = [["sconces", "Sconces", ["sconceL", "sconceR", "hall1", "hall2"]], ["ceiling", "Ceiling", ["ceiling1", "ceiling2"]], ["kitchen", "Kitchen", ["island", "kitchen2"]]];
+const ROOMS_ALONE = ["bed", "office"];       // "on their own": not part of All
+
+const S = {
+  bright: 68, mode: "living", by: "house", why: "it's evening", bed: false, hearing: "quiet", learned: "",
+  scope: { kind: "all", id: "all" }, scopeTab: "rooms",
+  palette: { living: "daylight", theatre: "neutral", music: "velvet-bloom" },
+  recent: { living: ["daylight", "monets-water", "hygge", "golden-hour", "goethes-shadows", "blue-hour"],
+            theatre: ["neutral", "deep-ocean", "blue-hour", "warm-and-cool", "moonlight", "stardust"],
+            music: ["velvet-bloom", "vibrating-edge", "turrell", "neon-night", "sunset-strip", "main-stage"] },
+  vibe: "Auto", vibeNow: "Chill", scene: "casual", excite: { living: 15, theatre: 20, music: 50 },
+  levels: { main: 68, hall: 40, bed: 0, office: 85 }, fam: "Light and colour",
+  orch: { fluid: null, leans: clone(LEANS), nudges: {}, pins: {}, open: null, kindsOpen: false },
+  vibes: clone(BUILT_IN), myVibes: [], editing: null, draft: null, lean: "Chill", range: 30, flow: true, background: { living: 70, theatre: 60, music: 0 },
+  day: { day: 90, evening: 60, night: 15, warmth: 70, overhead: true }, theatre: { bias: 10, casual: 22, bright: 45, musicScenes: 60 },
+  hand: null, handLights: {},
+};
+const $ = (id) => document.getElementById(id);
+const grad = (c) => `linear-gradient(90deg, ${c.join(", ")})`;
+
+// navigation
+let page = "home";
+const DEPTH = { home: 0, mode: 1, vibe: 2, room: 0, hand: 1, pal: 0 };
+const TAB = { home: "home", mode: "home", vibe: "home", room: "room", hand: "room", pal: "pal" };
+function go(id) {
+  for (const p of Object.keys(DEPTH)) {
+    const el = $("pg-" + p); el.classList.remove("off-right", "off-left");
+    if (p === id) continue;
+    el.classList.add(TAB[p] === TAB[id] && DEPTH[p] < DEPTH[id] ? "off-left" : "off-right");
+  }
+  page = id;
+  $("pg-" + id).scrollTop = 0;
+  for (const b of document.querySelectorAll(".tabbar button")) b.classList.toggle("on", b.dataset.tab === TAB[id]);
+  render();
+}
+for (const b of document.querySelectorAll(".tabbar button")) b.onclick = () => go(b.dataset.tab);
+$("backBtn").onclick = () => go("home");
+document.getElementById("deeper").onclick = () => go("mode");
+
+// sliders that change as you drag
+function bindDrag(el, set) {
+  const move = (e) => { const r = el.getBoundingClientRect(); set(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100)); render(); };
+  el.addEventListener("pointerdown", (e) => { el.setPointerCapture(e.pointerId); move(e); });
+  el.addEventListener("pointermove", (e) => { if (el.hasPointerCapture(e.pointerId)) move(e); });
+}
+for (const el of document.querySelectorAll(".bright")) bindDrag(el, (v) => { S.bright = v; takeOver(false); });
+
+// the house vs you
+const untilText = () => S.hearing === "music" ? "the music stops" : S.hearing === "tv" ? "the TV goes off" : "something changes in the house";
+function takeOver(announce = true) {
+  if (S.by !== "you") { S.by = "you"; if (announce) toast("You've taken over", `The house takes it back when ${untilText()}.`); }
+  if (S.mode === "music" && S.hearing === "music") S.learned = `you like ${P(S.palette.music).name} for records at night`;
+}
+$("handBack").onclick = () => {
+  S.by = "house";
+  if (S.hearing === "music") { S.mode = "music"; S.why = "a record's playing"; }
+  else if (S.hearing === "tv") { S.mode = "theatre"; S.why = "the TV is on"; }
+  else { S.mode = "living"; S.why = S.bed ? "it's late" : "it's evening"; }
+  toast("Back to the house", "It's choosing again, using what it's learned from you."); render();
+};
+
+function scopeName() {
+  const s = S.scope;
+  if (s.kind === "all") return "All";
+  if (s.kind === "room") return ROOMS.find((r) => r[0] === s.id)[1];
+  if (s.kind === "group") return GROUPS.find((g) => g[0] === s.id)[1];
+  return BULBS.find((b) => b[0] === s.id)[1];
+}
+function lightsIn(s) {
+  if (s.kind === "all") return BULBS.filter((b) => !ROOMS_ALONE.includes(b[2])).length;
+  if (s.kind === "room") return BULBS.filter((b) => b[2] === s.id).length;
+  if (s.kind === "group") return GROUPS.find((g) => g[0] === s.id)[2].length;
+  return 1;
+}
+function modeDetail(m) {
+  const p = P(S.palette[m]);
+  if (m === "music") return `${S.vibe === "Auto" ? `Auto, ${S.vibeNow} now` : S.vibe} · ${p.name}`;
+  if (m === "theatre") return `${SCENES.find((s) => s[0] === S.scene)[1]} · ${p.name}`;
+  return `${p.name} · ${S.bed ? "low for bed" : "follows the day"}`;
+}
+
+function render() {
+  for (const el of document.querySelectorAll(".bright")) { el.querySelector(".fill").style.width = S.bright + "%"; el.querySelector(".val").textContent = S.bright + "%"; }
+  $("scopeBtn").innerHTML = `<b>${scopeName()}</b> · ${lightsIn(S.scope)} light${lightsIn(S.scope) > 1 ? "s" : ""} ▾`;
+  const pal = P(S.palette[S.mode]);
+  $("nowGlow").style.background = pal.c.map((c, i) => `radial-gradient(60% 90% at ${10 + i * (80 / Math.max(1, pal.c.length - 1))}% 0%, ${c}, transparent 70%)`).join(", ");
+  $("stWhat").textContent = MODES[S.mode];
+  $("stDetail").textContent = S.mode === "living" ? `${P(S.palette.living).name} · ${S.bed ? "low and warm for bed" : "warm and soft now"}` : modeDetail(S.mode);
+  $("stWho").textContent = S.by === "house" ? `The house chose this because ${S.why}.` + (S.learned && S.mode === "music" ? ` It's learned ${S.learned}.` : "")
+    : `You chose this. Back to the house when ${untilText()}.`;
+  $("handBack").hidden = S.by !== "you";
+  const modes = $("modes"); modes.innerHTML = "";
+  for (const m of ["living", "theatre", "music"]) {
+    const b = document.createElement("button"); b.className = "mode" + (S.mode === m ? " on" : "");
+    b.innerHTML = `<b>${MODES[m]}</b>${S.mode === m ? "<em>on</em>" : ""}`;
+    b.onclick = () => { if (S.mode !== m) { S.mode = m; takeOver(); render(); } else go("mode"); };
+    modes.appendChild(b);
+  }
+  renderNowBody();
+  const mo = $("moments"); mo.innerHTML = "";
+  for (const [name, sub, c, fn] of [
+    ["Bedtime", "home low, bedroom warm", ["#3a1d08", "#ffb46b"], () => sim("bed")],
+    ["Movie night", "Theatre · Movie", ["#f4f6ff", "#0d0e12"], () => { S.mode = "theatre"; S.scene = "movie"; takeOver(); render(); }],
+    ["Dinner", "Living · Hygge, 55%", P("hygge").c, () => { S.mode = "living"; S.palette.living = "hygge"; S.bright = 55; takeOver(); render(); }],
+  ]) { const b = document.createElement("button"); b.className = "moment"; b.innerHTML = `<i style="background:${grad(c)}"></i><b>${name}</b><span>${sub}</span>`; b.onclick = fn; mo.appendChild(b); }
+  if (page === "mode") renderMode();
+  if (page === "vibe") renderVibe();
+  if (page === "hand") renderHand();
+  renderRoom(); renderPalTab(); renderScope();
+}
+
+// The Now panel's quick controls: the things you change most in this mode, without opening anything.
+function renderNowBody() {
+  const m = S.mode, body = $("nowBody"); body.innerHTML = "";
+  const row = (label) => { const r = document.createElement("div"); r.className = "row"; r.innerHTML = `<span class="lbl">${label}</span>`; body.appendChild(r); return r; };
+  if (m === "music") {
+    const r = row(S.vibe === "Auto" ? `Vibe · ${S.vibeNow} now` : "Vibe");
+    const v = document.createElement("div"); v.className = "vibes";
+    for (const x of allVibes()) { const b = document.createElement("button"); b.className = S.vibe === x ? "on" : ""; b.textContent = x; b.onclick = () => { S.vibe = x; takeOver(); render(); }; v.appendChild(b); }
+    r.appendChild(v);
+  } else if (m === "theatre") {
+    const r = row("Scene");
+    const sc = document.createElement("div"); sc.className = "scenes mini";
+    for (const [id, name, sub] of SCENES) { const b = document.createElement("button"); b.className = "scene" + (S.scene === id ? " on" : ""); b.innerHTML = `<b>${name}</b><span>${sub}</span>`; b.onclick = () => { S.scene = id; takeOver(); render(); }; sc.appendChild(b); }
+    r.appendChild(sc);
+  } else {
+    const r = row("Through the day");
+    const d = document.createElement("p"); d.className = "daytxt";
+    d.textContent = S.bed ? "Late: low and candle-warm. Brighter again in the morning." : "Evening: warm and soft, getting lower after 10 pm.";
+    r.appendChild(d);
+  }
+  const r2 = row("Palette · recent");
+  const g = document.createElement("div"); g.className = "swgrid";
+  for (const id of S.recent[m].slice(0, 6)) g.appendChild(swatch(P(id), id === S.palette[m], () => choosePalette(m, id)));
+  r2.appendChild(g);
+  const r3 = row("Excitement · how much it reacts");
+  const ex = document.createElement("div"); ex.className = "slider";
+  const e = S.excite[m];
+  ex.innerHTML = `<div class="fill" style="width:${e}%"></div><span class="val">${e}%</span><span class="end">${e < 35 ? "calm and smooth" : e > 65 ? "lively" : "as the vibe"}</span>`;
+  bindDrag(ex, (v) => { S.excite[m] = v; takeOver(false); });
+  r3.appendChild(ex);
+}
+
+function swatch(p, on, onTap) {
+  const b = document.createElement("button"); b.className = "sw" + (on ? " on" : "");
+  b.innerHTML = `<i style="background:${grad(p.c)}"></i><span></span>`; b.querySelector("span").textContent = p.name;
+  b.onclick = onTap; return b;
+}
+function choosePalette(m, id) {
+  S.palette[m] = id; S.recent[m] = [id, ...S.recent[m].filter((x) => x !== id)].slice(0, 6); takeOver(); render();
+}
+
+// A labelled slider with what each end means.
+function dial(parent, label, value, low, high, onSet, show = (v) => v + "%") {
+  const d = document.createElement("div"); d.className = "dial";
+  d.innerHTML = `<div class="top"><b>${label}</b><span>${show(value)}</span></div><div class="slider"><div class="fill" style="width:${value}%"></div></div><div class="ends"><span>${low}</span><span>${high}</span></div>`;
+  bindDrag(d.querySelector(".slider"), (v) => onSet(v));
+  parent.appendChild(d); return d;
+}
+function group(parent, title, note = "") {
+  const g = document.createElement("div"); g.className = "group";
+  g.innerHTML = `<h4>${title}<em>${note}</em></h4>`; parent.appendChild(g); return g;
+}
+function toggleRow(parent, items, chosen, onToggle) {
+  const r = document.createElement("div"); r.className = "toggles";
+  for (const [id, name] of items) { const b = document.createElement("button"); b.className = "tog" + (chosen.includes(id) ? " on" : ""); b.textContent = name; b.onclick = () => onToggle(id); r.appendChild(b); }
+  parent.appendChild(r);
+}
+function segRow(parent, items, current, onPick) {
+  const r = document.createElement("div"); r.className = "chips";
+  for (const [id, name] of items) { const b = document.createElement("button"); b.className = "chip" + (current === id ? " on" : ""); b.textContent = name; b.onclick = () => onPick(id); r.appendChild(b); }
+  parent.appendChild(r);
+}
+
+function renderMode() {
+  const m = S.mode;
+  $("mTitle").textContent = MODES[m];
+  $("mState").textContent = S.by === "you" ? "you chose this" : "the house chose this";
+  $("mWhy").textContent = m === "music" ? "Follows the song as it happens. Leave it be, or play."
+    : m === "theatre" ? "Built round the TV. The light bar is the bias light and never moves." : "Follows the time of day. Reacts gently when music plays, never to talking.";
+  const body = $("mBody"); body.innerHTML = "";
+  if (m === "music") {
+    const g = group(body, "Vibe", S.vibe === "Auto" ? `${S.vibeNow} now` : "");
+    const r = document.createElement("div"); r.className = "chips";
+    for (const v of allVibes()) {
+      const b = document.createElement("button"); b.className = "chip" + (S.vibe === v ? " on" : "") + (S.myVibes.includes(v) ? " mine" : "");
+      b.textContent = v; b.onclick = () => { S.vibe = v; takeOver(); render(); }; r.appendChild(b);
+    }
+    const add = document.createElement("button"); add.className = "chip add"; add.textContent = "+ New vibe";
+    add.onclick = () => openEditor(S.vibe === "Auto" ? S.vibeNow : S.vibe, true); r.appendChild(add);
+    g.appendChild(r);
+    const card = document.createElement("div"); card.className = "vibecard";
+    card.innerHTML = `<div><b>${S.vibe}</b><span>${VIBE_HINT[S.vibe] || "Your own vibe."}</span></div><button>Shape this vibe ›</button>`;
+    card.querySelector("button").onclick = () => openEditor(S.vibe, false);
+    g.appendChild(card);
+  }
+  if (m === "theatre") {
+    const g = group(body, "Scene", "what you're watching");
+    const sc = document.createElement("div"); sc.className = "scenes";
+    for (const [id, name, sub] of SCENES) { const b = document.createElement("button"); b.className = "scene" + (S.scene === id ? " on" : ""); b.innerHTML = `<b>${name}</b><span>${sub}</span>`; b.onclick = () => { S.scene = id; takeOver(); render(); }; sc.appendChild(b); }
+    g.appendChild(sc);
+  }
+  const gp = group(body, "Palette", P(S.palette[m]).name);
+  const grid = document.createElement("div"); grid.className = "swgrid";
+  for (const id of S.recent[m].slice(0, 6)) grid.appendChild(swatch(P(id), id === S.palette[m], () => choosePalette(m, id)));
+  gp.appendChild(grid);
+  const all = document.createElement("button"); all.className = "more"; all.textContent = "All palettes ›"; all.onclick = () => openPalSheet(m); gp.appendChild(all);
+  if (m === "music") {
+    const fl = document.createElement("div"); fl.className = "patrow";
+    fl.innerHTML = `<div>Palette flow<span>new colours when the song turns</span></div>`;
+    const b = document.createElement("button"); b.className = "cycle"; b.textContent = S.flow ? "On" : "Off"; b.onclick = () => { S.flow = !S.flow; render(); };
+    fl.appendChild(b); gp.appendChild(fl);
+  }
+  const gf = group(body, "Feel");
+  dial(gf, "Excitement", S.excite[m], "Calm and smooth", "Lively", (v) => { S.excite[m] = v; takeOver(false); });
+  dial(gf, "Background", S.background[m], "Can dip low", "Stays lit", (v) => { S.background[m] = v; render(); });
+  if (m === "music" && S.vibe === "Auto") {
+    const ga = group(body, "Auto", "how it moves with each song");
+    const r = document.createElement("div"); r.className = "chips";
+    for (const v of ["Nothing", ...VIBES.slice(1), ...S.myVibes]) { const b = document.createElement("button"); b.className = "chip" + (S.lean === v ? " on" : ""); b.textContent = v; b.onclick = () => { S.lean = v; render(); }; r.appendChild(b); }
+    ga.insertAdjacentHTML("beforeend", `<div class="dial"><div class="top"><b>Lean towards</b><span></span></div></div>`); ga.appendChild(r);
+    dial(ga, "Range", S.range, "Stays close", "Music decides", (v) => { S.range = v; render(); }, (v) => (v >= 95 ? "music decides" : "±" + v + "%"));
+  }
+  if (m === "living") {
+    const gd = group(body, "Through the day", "the one thing on a clock, like daylight");
+    dial(gd, "Daytime brightness", S.day.day, "Dim", "Bright", (v) => { S.day.day = v; render(); });
+    dial(gd, "Evening brightness", S.day.evening, "Dim", "Bright", (v) => { S.day.evening = v; render(); });
+    dial(gd, "Late night", S.day.night, "Barely there", "Still lit", (v) => { S.day.night = v; render(); });
+    dial(gd, "Evening warmth", S.day.warmth, "Neutral", "Candle-warm", (v) => { S.day.warmth = v; render(); });
+    const r = document.createElement("div"); r.className = "patrow";
+    r.innerHTML = `<div>Ceilings drop back at night<span>the lamps carry the room, as designers light a home</span></div>`;
+    const b = document.createElement("button"); b.className = "cycle"; b.textContent = S.day.overhead ? "On" : "Off"; b.onclick = () => { S.day.overhead = !S.day.overhead; render(); };
+    r.appendChild(b); gd.appendChild(r);
+  }
+  if (m === "theatre") {
+    const gt = group(body, "Levels", "per scene");
+    dial(gt, "Bias light", S.theatre.bias, "Barely", "Bright", (v) => { S.theatre.bias = v; render(); }, (v) => v + "% · 10% is the standard");
+    dial(gt, "Casual: lamps", S.theatre.casual, "Off", "Bright", (v) => { S.theatre.casual = v; render(); });
+    dial(gt, "Bright: the room", S.theatre.bright, "Low", "Bright", (v) => { S.theatre.bright = v; render(); });
+    dial(gt, "Music scenes", S.theatre.musicScenes, "Stay still", "Move with the music", (v) => { S.theatre.musicScenes = v; render(); }, (v) => v + "% of Music");
+  }
+  if (m === "music") {
+    const gpn = group(body, "Playing now", "More or Less teaches it");
+    gpn.insertAdjacentHTML("beforeend", `<div class="playing"><div><b>Bar: Shimmer</b><span>More · Less</span></div><div><b>Room: Mirror</b><span>More · Less</span></div></div>`);
+  }
+}
+
+// ---------- shaping a vibe ----------
+function openEditor(name, asNew) {
+  const base = S.vibes[name] || S.vibes.Groove;
+  S.editing = asNew ? null : name;
+  S.draft = clone(base);
+  S.draftFrom = name;
+  if (name === "Auto") { S.editing = "Auto"; }
+  go("vibe");
+}
+function vibeChanged() { return S.editing && S.editing !== "Auto" && JSON.stringify(S.draft) !== JSON.stringify(S.vibes[S.editing]); }
+function renderVibe() {
+  const ed = S.editing, d = S.draft;
+  const body = $("vBody"); body.innerHTML = "";
+  if (ed === "Auto") {
+    $("vTitle").textContent = "Auto"; $("vKind").textContent = "moves with each song";
+    const g = group(body, "How Auto works");
+    g.insertAdjacentHTML("beforeend", `<p class="why">Auto doesn't have its own settings: it moves between the vibes with each song. Lean it towards a vibe and set its range on the Music page, or shape the vibes it moves between: ${VIBES.slice(1).join(", ")}.</p>`);
+    $("vSave").innerHTML = "";
+    return;
+  }
+  $("vTitle").textContent = ed || "New vibe";
+  $("vKind").textContent = !ed ? `starting from ${S.draftFrom}` : S.myVibes.includes(ed) ? "yours" : "built in";
+  const gf = group(body, "Feel", "the five dials");
+  for (const [k, label, low, high] of DIALS) dial(gf, label, d[k], low, high, (v) => { d[k] = v; renderVibe(); });
+  const gb = group(body, "Bar patterns", `${d.bar.length} of ${BAR_PATTERNS.length}`);
+  toggleRow(gb, BAR_PATTERNS, d.bar, (id) => { d.bar = d.bar.includes(id) ? d.bar.filter((x) => x !== id) : [...d.bar, id]; renderVibe(); });
+  const gr = group(body, "Room patterns", d.room.length ? `${d.room.length} in use` : "none: the room moves together");
+  toggleRow(gr, ROOM_PATTERNS, d.room, (id) => { d.room = d.room.includes(id) ? d.room.filter((x) => x !== id) : [...d.room, id]; renderVibe(); });
+  const gc = group(body, "Colour");
+  gc.insertAdjacentHTML("beforeend", `<div class="dial"><div class="top"><b>Colours at once</b><span>more colours in the room at its peaks</span></div></div>`);
+  segRow(gc, [[1, "1"], [2, "2"], [3, "3"], [4, "4"]], d.colours, (n) => { d.colours = n; renderVibe(); });
+  renderListening(body, d);
+  // the save bar
+  const bar = $("vSave"); bar.innerHTML = "";
+  const btn = (label, cls, fn, disabled = false) => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.disabled = disabled; b.onclick = fn; bar.appendChild(b); };
+  const mine = ed && S.myVibes.includes(ed);
+  if (ed && !mine) btn("Reset", "", () => { S.draft = clone(BUILT_IN[ed]); S.vibes[ed] = clone(BUILT_IN[ed]); toast("Reset", `${ed} is back to how it started.`); renderVibe(); }, JSON.stringify(S.vibes[ed]) === JSON.stringify(BUILT_IN[ed]) && !vibeChanged());
+  if (mine) btn("Delete", "", () => { S.myVibes = S.myVibes.filter((x) => x !== ed); delete S.vibes[ed]; if (S.vibe === ed) S.vibe = "Auto"; toast("Deleted", `${ed} is gone.`); go("mode"); });
+  if (!ed) btn("Cancel", "", () => go("mode"));
+  btn("Save as new", "", () => openName());
+  if (ed) btn("Save", "primary", () => { S.vibes[ed] = clone(d); toast("Saved", `${ed} keeps these settings.`); renderVibe(); }, !vibeChanged());
+  else btn("Save", "primary", () => openName());
+}
+// Who follows what: each light follows a moving blend of the music's parts. Shown as what it's following
+// now; open a light to nudge it towards any part, or pin it for a special case.
+function blendFor(name, kind, pulse) {
+  const o = S.orch;
+  if (o.pins[name] !== undefined) return PARTS.map((_, i) => (i === o.pins[name] ? 1 : 0));
+  const lean = o.leans[kind], n = o.nudges[name] || [0, 0, 0, 0, 0];
+  const beat = Math.min(1, pulse / 50);
+  const w = lean.map((v, i) => Math.max(0, v + 50 * n[i]) * PRESENT_NOW[i] * (i < 2 ? beat : 1));
+  const tot = w.reduce((a, b) => a + b, 0) || 1;
+  return w.map((v) => v / tot);
+}
+function nowText(w) {
+  const top = w.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v > 0.1).slice(0, 2);
+  return top.map(([v, i]) => `${PARTS[i]} ${Math.round(v * 100)}%`).join(" · ");
+}
+function renderListening(body, d) {
+  const o = S.orch;
+  const g = group(body, "Listening", "moves with the music");
+  g.insertAdjacentHTML("beforeend", `<p class="why" style="font-size:12px">Each light follows a blend of the music's parts. Parts that are playing get more of the room; the blend reshapes at musical moments and comes back when a section returns. Where a light sits is a lean, not a lock.</p>`);
+  // how freely roles move
+  const fr = document.createElement("div"); fr.className = "patrow";
+  fr.innerHTML = `<div>How freely roles move<span>${o.fluid === null ? `the vibe decides (${d.motion}% for ${S.editing || "this vibe"})` : "your setting"}</span></div>`;
+  const fb = document.createElement("button"); fb.className = "cycle"; fb.textContent = o.fluid === null ? "Vibe decides" : "Set by you";
+  fb.onclick = () => { o.fluid = o.fluid === null ? d.motion : null; renderVibe(); };
+  fr.appendChild(fb); g.appendChild(fr);
+  if (o.fluid !== null) dial(g, "Roles move", o.fluid, "Settled", "Free", (v) => { o.fluid = v; renderVibe(); });
+  // each light
+  for (const [name, kind] of ORCH_LIGHTS) {
+    const w = blendFor(name, kind, d.pulse);
+    const row = document.createElement("div"); row.className = "patrow";
+    const pinned = o.pins[name] !== undefined;
+    const nudged = (o.nudges[name] || []).some((v) => v);
+    row.innerHTML = `<div>${name}${pinned ? " · pinned" : nudged ? " · nudged" : ""}<span>now: ${nowText(w)}</span></div>`;
+    const b = document.createElement("button"); b.className = "cycle"; b.textContent = o.open === name ? "Done" : "Adjust";
+    b.onclick = () => { o.open = o.open === name ? null : name; renderVibe(); };
+    row.appendChild(b); g.appendChild(row);
+    if (o.open === name) {
+      const box = document.createElement("div"); box.className = "group"; box.style.background = "#1d2027";
+      box.innerHTML = `<h4>${name}<em>${KINDS[kind].toLowerCase()} lean towards ${PARTS[LEANS[kind].indexOf(Math.max(...LEANS[kind]))].toLowerCase()}</em></h4>`;
+      const n = o.nudges[name] || (o.nudges[name] = [0, 0, 0, 0, 0]);
+      box.insertAdjacentHTML("beforeend", `<div class="nudge"><span></span><span style="display:flex;justify-content:space-between;font-size:11px;color:#8f8b84"><span>less</span><span>more</span></span><em></em></div>`);
+      PARTS.forEach((part, i) => {
+        const v = Math.round((n[i] + 1) * 50);
+        const r = document.createElement("div"); r.className = "nudge";
+        r.innerHTML = `<span>${part}</span><div class="slider"><div class="fill" style="width:${v}%"></div><i class="mid"></i></div><em>${v === 50 ? "even" : v > 50 ? "+" + (v - 50) : v - 50}</em>`;
+        bindDrag(r.querySelector(".slider"), (nv) => { n[i] = nv / 50 - 1; renderVibe(); });
+        box.appendChild(r);
+      });
+      box.insertAdjacentHTML("beforeend", `<div class="dial"><div class="top"><b>Pin</b><span>for a special case: always this part</span></div></div>`);
+      segRow(box, [[-1, "Not pinned"], ...PARTS.map((p2, i) => [i, p2])], pinned ? o.pins[name] : -1, (v) => { if (v === -1) delete o.pins[name]; else o.pins[name] = v; renderVibe(); });
+      const reset = document.createElement("button"); reset.className = "more"; reset.textContent = "Back to how it starts";
+      reset.onclick = () => { delete o.nudges[name]; delete o.pins[name]; renderVibe(); };
+      box.appendChild(reset);
+      g.appendChild(box);
+    }
+  }
+  // what each kind of light leans towards
+  const kb = document.createElement("button"); kb.className = "more"; kb.textContent = o.kindsOpen ? "Hide what each kind of light leans towards" : "What each kind of light leans towards ›";
+  kb.onclick = () => { o.kindsOpen = !o.kindsOpen; renderVibe(); };
+  g.appendChild(kb);
+  if (o.kindsOpen) {
+    for (const [kind, label] of Object.entries(KINDS)) {
+      const box = document.createElement("div"); box.className = "group"; box.style.background = "#1d2027";
+      box.innerHTML = `<h4>${label}<em>a starting lean</em></h4>`;
+      PARTS.forEach((part, i) => dial(box, part, o.leans[kind][i], "None", "Most", (v) => { o.leans[kind][i] = v; renderVibe(); }));
+      g.appendChild(box);
+    }
+  }
+}
+
+function openName() { $("vibeName").value = ""; openSheet("nameSheet"); setTimeout(() => $("vibeName").focus({ preventScroll: true }), 320); }
+$("nameCancel").onclick = closeSheets;
+$("nameSave").onclick = () => {
+  const name = $("vibeName").value.trim().slice(0, 24);
+  if (!name) { $("vibeName").placeholder = "Give it a name first"; $("vibeName").focus(); return; }
+  if (allVibes().includes(name)) { $("vibeName").value = ""; $("vibeName").placeholder = "That name's taken"; return; }
+  S.vibes[name] = clone(S.draft); S.myVibes.push(name); S.vibe = name; S.editing = name; takeOver(false);
+  closeSheets(); toast("New vibe", `${name} is saved and playing.`); renderVibe(); render();
+};
+$("vibeBack").onclick = () => go("mode");
+
+// ---------- hand control for one light ----------
+function openHand(name) { S.hand = name; if (!S.handLights[name]) S.handLights[name] = { kind: "colour", colour: "Warm white", kelvin: 2700, level: 60 }; go("hand"); }
+$("handBackBtn").onclick = () => go("room");
+function renderHand() {
+  const h = S.handLights[S.hand]; if (!h) return;
+  $("hTitle").textContent = S.hand;
+  const body = $("hBody"); body.innerHTML = "";
+  const g = group(body, "Light");
+  segRow(g, [["colour", "Colour"], ["white", "White"]], h.kind, (k) => { h.kind = k; render(); });
+  if (h.kind === "colour") {
+    const grid = document.createElement("div"); grid.className = "cgrid";
+    for (const [name, hex] of NAMED) { const b = document.createElement("button"); b.className = "cbtn" + (h.colour === name ? " on" : ""); b.style.background = hex; b.textContent = name; b.onclick = () => { h.colour = name; render(); }; grid.appendChild(b); }
+    g.appendChild(grid);
+    g.insertAdjacentHTML("beforeend", `<p class="why" style="font-size:12px">Or any colour from the full wheel, with its name shown as you drag.</p>`);
+  } else {
+    dial(g, "White", Math.round((h.kelvin - 2200) / 43), "Candle", "Daylight", (v) => { h.kelvin = 2200 + v * 43; render(); }, () => `${h.kelvin} K · ${h.kelvin < 2500 ? "candle" : h.kelvin < 3200 ? "warm white" : h.kelvin < 4500 ? "neutral" : "daylight"}`);
+  }
+  dial(g, "Brightness", h.level, "Dim", "Bright", (v) => { h.level = v; render(); });
+  const back = document.createElement("button"); back.className = "handback"; back.textContent = `Give ${S.hand} back to the show`;
+  back.onclick = () => { delete S.handLights[S.hand]; toast("Back to the show", `${S.hand} follows ${MODES[S.mode]} again.`); go("room"); };
+  body.appendChild(back);
+}
+
+// palettes in families
+function famRow(boxId, mode, after) {
+  const box = $(boxId); box.innerHTML = "";
+  const fams = [...(mode !== "music" ? [["Whites", "Whites"]] : []), ...FAMS];
+  if (!fams.some(([f]) => f === S.fam)) S.fam = fams[0][0];
+  for (const [f, label] of fams) {
+    const b = document.createElement("button"); b.className = "fam" + (S.fam === f ? " on" : ""); b.textContent = label;
+    b.onclick = () => { S.fam = f; after(); }; box.appendChild(b);
+  }
+}
+function famPalettes(mode) { return ALLP.filter((p) => p.cat === S.fam && (!p.for || p.for === mode)); }
+function renderPalTab() {
+  const m = S.mode;
+  $("palFor").textContent = `for ${MODES[m]}`;
+  famRow("fams", m, renderPalTab);
+  const list = famPalettes(m);
+  $("famNote").textContent = { "Light and colour": "Designed from the colour research: shimmer, coloured shadows, slow fields.", "Barely there": "Neighbouring tones that change almost unnoticed.", Whites: "True white light." }[S.fam] || `${list.length} palettes`;
+  const g = $("palGrid"); g.innerHTML = "";
+  for (const p of list) g.appendChild(swatch(p, p.id === S.palette[m], () => choosePalette(m, p.id)));
+}
+let palSheetMode = "music";
+function openPalSheet(m) { palSheetMode = m; S.fam = P(S.palette[m]).cat; renderPalSheet(); openSheet("palSheet"); }
+function renderPalSheet() {
+  const m = palSheetMode;
+  $("palSheetT").textContent = `Palette for ${MODES[m]}`;
+  famRow("fams2", m, renderPalSheet);
+  const g = $("palGrid2"); g.innerHTML = "";
+  for (const p of famPalettes(m)) g.appendChild(swatch(p, p.id === S.palette[m], () => { choosePalette(m, p.id); closeSheets(); }));
+}
+
+// what you're controlling
+function renderScope() {
+  for (const b of $("scopeSeg").children) b.classList.toggle("on", b.dataset.v === S.scopeTab);
+  const list = $("scopeList"); list.innerHTML = "";
+  const row = (kind, id, name, sub, lvl) => {
+    const b = document.createElement("button"); const on = S.scope.kind === kind && S.scope.id === id;
+    b.className = "srow" + (on ? " on" : "");
+    b.innerHTML = `<b></b><em>${lvl}</em><span></span>`; b.querySelector("b").textContent = name; b.querySelector("span").textContent = sub;
+    b.onclick = () => { S.scope = { kind, id }; closeSheets(); render(); }; list.appendChild(b);
+  };
+  const head = (t) => { const h = document.createElement("div"); h.className = "subhead"; h.textContent = t; list.appendChild(h); };
+  if (S.scopeTab === "rooms") {
+    row("all", "all", "All", "Everything except the rooms on their own", S.bright + "%");
+    for (const [id, name] of ROOMS.filter((r) => !ROOMS_ALONE.includes(r[0]))) row("room", id, name, `${BULBS.filter((b) => b[2] === id).length} lights · part of All`, S.levels[id] + "%");
+    head("On their own");
+    for (const [id, name] of ROOMS.filter((r) => ROOMS_ALONE.includes(r[0]))) row("room", id, name, id === "bed" ? (S.bed ? "Wind down · warm, dimming" : "Off · Wind down at 10:30") : "Focus · bright and neutral", S.levels[id] ? S.levels[id] + "%" : "Off");
+  } else if (S.scopeTab === "groups") {
+    for (const [id, name, ids] of GROUPS) row("group", id, name, ids.map((x) => BULBS.find((b) => b[0] === x)[1]).join(", "), "");
+    const add = document.createElement("button"); add.className = "addgroup"; add.textContent = "+ Make a group from any bulbs";
+    add.onclick = () => toast("Make a group", "In the real app: pick bulbs, name the group. Any bulb can be in more than one."); list.appendChild(add);
+  } else {
+    for (const [id, name, room] of BULBS) row("bulb", id, name, ROOMS.find((r) => r[0] === room)[1], "");
+  }
+}
+for (const b of $("scopeSeg").children) b.onclick = () => { S.scopeTab = b.dataset.v; renderScope(); };
+function openSheet(id) { $(id).classList.add("open"); $("scrim").classList.add("open"); }
+function closeSheets() {
+  for (const id of ["scopeSheet", "palSheet", "nameSheet"]) $(id).classList.remove("open");
+  $("scrim").classList.remove("open");
+  for (const el of [document.querySelector(".device"), document.querySelector(".app"), document.querySelector(".pages")]) { el.scrollTop = 0; el.scrollLeft = 0; }
+}
+$("scopeBtn").onclick = () => { renderScope(); openSheet("scopeSheet"); };
+$("scrim").onclick = closeSheets;
+
+// room tab
+const SPOTS = [["Sconce L", 16, 22], ["Sconce R", 44, 22], ["Light bar", 74, 12], ["Ceiling 1", 66, 46], ["Ceiling 2", 74, 54], ["Island", 26, 76], ["Kitchen 2", 40, 80]];
+function renderRoom() {
+  const pal = P(S.palette[S.mode]); const rv = $("roomview");
+  rv.querySelectorAll(".glow, .lamp").forEach((n) => n.remove());
+  SPOTS.forEach(([name, x, y], i) => {
+    const off = S.mode === "theatre" && S.scene === "movie" && name !== "Light bar";
+    const c = off ? "#000" : S.mode === "theatre" && name === "Light bar" ? "#f4f6ff" : pal.c[i % pal.c.length];
+    const g = document.createElement("div"); g.className = "glow";
+    g.style.cssText = `left:${x}%;top:${y}%;width:140px;height:112px;transform:translate(-50%,-50%);background:${c};opacity:${off ? 0 : 0.25 + 0.6 * S.bright / 100}`;
+    rv.insertBefore(g, rv.firstChild);
+    const l = document.createElement("button"); l.className = "lamp"; l.style.cssText = `left:${x}%;top:${y}%;background:none;border:0;cursor:pointer;padding:6px`;
+    l.onclick = () => openHand(name);
+    l.innerHTML = `<i style="background:${off ? "transparent" : c}"></i>${name}`; rv.appendChild(l);
+  });
+  $("rvMode").textContent = `${MODES[S.mode]} · ${S.bright}%`;
+  $("rvWhat").textContent = modeDetail(S.mode);
+}
+
+let tt;
+function toast(t, s) { $("toastT").textContent = t; $("toastS").textContent = s; $("toast").classList.add("show"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("show"), 3600); }
+
+function sim(kind) {
+  const log = $("log");
+  if (kind === "evening") {
+    S.hearing = "quiet"; S.bed = false;
+    if (S.by === "house") { S.mode = "living"; S.why = "it's evening"; S.bright = 68; }
+    log.textContent = S.by === "house" ? "Evening: the house settles into Living, warm and soft." : "Evening, but you've taken over, so your choice stays.";
+    toast("Evening", S.by === "house" ? "Living, warm and soft." : "Your choice stays.");
+  } else if (kind === "record") {
+    S.hearing = "music"; S.by = "house"; S.mode = "music"; S.why = "a record's playing"; S.vibeNow = "Chill";
+    const r = S.learned.includes("records") ? ` in ${P(S.palette.music).name}, which you picked last time` : "";
+    log.textContent = `A record starts: the house hears a steady beat and harmony and eases into Music${r}.`;
+    toast("Music", `The house heard a record and eased into Music${r}.`);
+  } else if (kind === "stop") {
+    const wasYou = S.by === "you";
+    S.hearing = "quiet"; S.by = "house"; S.mode = "living"; S.why = "the music stopped";
+    log.textContent = (wasYou ? "Your choices were for the music, so they end with it. " : "") + "The house eases back into Living.";
+    toast("Back to Living", "The music stopped, so the house took over again.");
+  } else if (kind === "tv") {
+    S.hearing = "tv"; S.by = "house"; S.mode = "theatre"; S.scene = "casual"; S.why = "the TV is on";
+    log.textContent = "The TV goes on: talk and film sound, no steady beat. Theatre · Casual. Watching a film? One tap on Movie.";
+    toast("Theatre", "The TV is on: Casual, with the bias light.");
+  } else if (kind === "bed") {
+    S.hearing = "quiet"; S.bed = true; S.by = "house"; S.mode = "living"; S.palette.living = "daylight"; S.bright = 22; S.why = "it's late";
+    S.levels = { main: 22, hall: 8, bed: 30, office: 0 };
+    log.textContent = "Bedtime: the home goes low and warm, the hallway becomes a dim path, the bedroom starts winding down, the office turns off.";
+    toast("Bedtime", "Home low, hallway a dim path, bedroom winding down.");
+  }
+  render();
+}
+for (const b of document.querySelectorAll("[data-sim]")) b.onclick = () => sim(b.dataset.sim);
+render();
+</script>

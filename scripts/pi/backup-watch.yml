@@ -1,0 +1,40 @@
+# Goes in the backup project as .github/workflows/backup-watch.yml. It fails, and GitHub emails Peter, when:
+# - no backup has arrived from the Pi for two days (a Pi that's dead, unplugged or offline can't report itself), or
+# - a backup says the Pi saw low power, the first day it says so. The Pi's record lasts until it restarts, so this
+#   compares with the backup from over a day ago: one email each time, not one every day until then.
+name: Backups and Pi power
+on:
+  schedule:
+    - cron: "0 16 * * *"     # 09:00 in BC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The last backup is under two days old
+        run: |
+          last=$(git log -1 --format=%ct)
+          age=$(( ($(date +%s) - last) / 3600 ))
+          echo "Last backup: $(git log -1 --format=%cd) ($age hours ago)"
+          cat LAST_BACKUP.txt
+          if [ "$age" -ge 48 ]; then
+            echo "::error::No backup from the Pi for $age hours"
+            exit 1
+          fi
+      - name: No new low-power warning from the Pi
+        if: ${{ !cancelled() }}
+        run: |
+          grep -q 'LOW-POWER WARNING' LAST_BACKUP.txt || { echo "No low-power warning."; exit 0; }
+          before=$(git rev-list -1 --before="26 hours ago" HEAD)
+          if [ -n "$before" ] && git show "$before:LAST_BACKUP.txt" 2>/dev/null | grep -q 'LOW-POWER WARNING'; then
+            echo "Still the same warning, already reported. A restart clears the Pi's record."
+            exit 0
+          fi
+          echo "::error::The Pi saw low power: time for the 2.5A supply. $(grep 'LOW-POWER' LAST_BACKUP.txt)"
+          exit 1

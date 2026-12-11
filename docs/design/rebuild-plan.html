@@ -1,0 +1,115 @@
+<title>Desk Rebuild Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column. Audit table, then the design as time scales, then the build order. Dark only. */
+:root {
+  --bg: #0d0e12; --panel: #15171d; --line: #262a33; --text: #e9e6df; --muted: #9c9a94;
+  --accent: #f0a24a; --cool: #6fb7c9; --keep: #8fc79a; --rebuild: #f0a24a;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 80px; }
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(34px, 7vw, 52px); }
+h2 { font-size: 26px; }
+h3 { font-size: 19px; font-weight: 500; color: var(--accent); }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.kicker { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 19px; color: var(--muted); }
+ul, ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; background: var(--panel); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+.v { font-weight: 700; white-space: nowrap; }
+.v.keep { color: var(--keep); } .v.build { color: var(--rebuild); }
+.v.keep::before { content: "● "; } .v.build::before { content: "▲ "; }
+.scales { display: grid; gap: 10px; }
+.scale { display: grid; grid-template-columns: 7em 1fr; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.scale b { font-family: var(--display); color: var(--accent); }
+@media (max-width: 460px) { .scale { grid-template-columns: 1fr; gap: 4px; } }
+a { color: var(--cool); }
+</style>
+<p style="max-width:60em;margin:16px auto;padding:10px 14px;border:1px solid currentColor;border-radius:8px;font-size:15px"><strong>Note:</strong> Design record. This is the plan the engine was rebuilt from in October 2026; it has been built. The code in <code>lightdesk/engine.py</code> is the reference now. The Govee and WiZ bulbs were replaced by WLED bulbs in November 2026.</p>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <p class="kicker">Lighting desk · 16 Oct 2026</p>
+    <h1>Desk Rebuild Plan</h1>
+    <p class="lede">Every part audited. What's solid stays and gets better. The part that decides what the lights do is rebuilt as one engine, designed from the research. The current desk keeps running until the new one beats it.</p>
+  </header>
+
+  <section>
+    <h2>The audit</h2>
+    <p>● keep, and improve where we've learned better. ▲ rebuild.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Part</th><th>Verdict</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Light drivers</td><td class="v keep">Keep</td><td>Govee, WiZ and WLED all solid; true whites on bulbs.</td></tr>
+        <tr><td>Finder</td><td class="v keep">Keep</td><td>Follows lights to new addresses by hardware ID.</td></tr>
+        <tr><td>Listener</td><td class="v keep">Keep</td><td>Drums vs held notes, key, chords, stereo, line input. A strong base.</td></tr>
+        <tr><td>Song reader</td><td class="v keep">Improve</td><td>Sections are good. It gains a memory of the song's structure (it knows the chorus when it comes back) and the song's arc.</td></tr>
+        <tr><td>Flash guard</td><td class="v keep">Keep</td><td>Plus the speed limit becomes a rule of the engine, not a patch.</td></tr>
+        <tr><td>Colour maths</td><td class="v keep">Keep</td><td>Oklab blends; Looks fades switch to it too.</td></tr>
+        <tr><td>Bar patterns</td><td class="v keep">Improve</td><td>A good library. Comets go; the research patterns lead.</td></tr>
+        <tr><td>Room plan, Looks, Lights tab</td><td class="v keep">Keep</td><td>Work well.</td></tr>
+        <tr><td>Music engine</td><td class="v build">Rebuild</td><td>Grew by patches. Its good ideas carry over into the new engine.</td></tr>
+        <tr><td>First music engine</td><td class="v build">Retire</td><td>Replaced twice over.</td></tr>
+        <tr><td>Living / Theatre</td><td class="v build">Merge</td><td>Same engine, different settings, instead of a separate one.</td></tr>
+        <tr><td>Effects (49 settings each)</td><td class="v build">Retire</td><td>Three generations of settings and translations between them. Palettes and the engine's modes replace them. You have no saved effects to lose.</td></tr>
+        <tr><td>Phone: Now and Effects tabs</td><td class="v build">Rebuild</td><td>Now becomes Mode → Vibe → Palette → Excitement. Effects becomes Palettes, with your own palettes.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>One engine, three modes</h2>
+    <ul>
+      <li>Living, Theatre and Music are settings of the same engine, not three engines.</li>
+      <li>Its real controls are the ones on the phone: <b>Vibe</b> (Music), <b>Palette</b>, <b>Excitement</b>, <b>Background</b>.</li>
+      <li>Built in from the start: colour moves before brightness, speed limits on every light, equal-lightness bar patterns, coloured shadows, Oklab, music cues only, no strobe.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Pacing: thinking at every time scale</h2>
+    <p>Lighting designers and DJs pace a show like a wave: build, peak, rest, and save the biggest looks for the moments that earn them. The new engine decides different things at different time scales.</p>
+    <div class="scales">
+      <div class="scale"><b>Moment</b><p>Drums and swells, kept as quick swells, never snaps. The bar's colours shimmer.</p></div>
+      <div class="scale"><b>Bar</b><p>Room patterns step. New colours arrive on chord changes.</p></div>
+      <div class="scale"><b>Phrase</b><p>Every 8 bars, a small variation so a long groove never sits still: which palette colour leads, a different bar pattern from the same family.</p></div>
+      <div class="scale"><b>Section</b><p>The look: colours shown, levels, room and bar patterns. <b>When a section returns (the chorus again), its look returns too</b>, so the song's structure is visible. A light show as music theory.</p></div>
+      <div class="scale"><b>Song</b><p>An arc: the intro uses one or two colours, more arrive as the song opens up. The biggest look is held back for the song's biggest moment: early peaks get a little less, a bigger one later gets everything.</p></div>
+      <div class="scale"><b>Evening</b><p>An energy budget. After a long run of peaks, Auto leans a little calmer and big moments a little smaller, so they still mean something. Rest brings it back.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Build order (done 16 Oct)</h2>
+    <ol>
+      <li>The engine, alongside the current one.</li>
+      <li>The desk runs it for all three modes.</li>
+      <li>The phone: new Now tab, Palettes tab with your own palettes.</li>
+      <li>Simulations: the new engine against the current one, for blinkiness, variety, structure and pacing.</li>
+      <li>Switch over. The old engines are removed once the new one is clearly better.</li>
+    </ol>
+    <p><b>Result:</b> against the old engine on the same songs, the new one is livelier in peaks (spread 16.9 vs 11.3
+      brightness points), has fewer flashes (at most 2 a second vs 3), Ambient has no snaps at all, the second drop is
+      recognised and gets the first one's look back, and it uses under 15% of the time it has. Switched over; the
+      three old engines and the effects system are removed (all still in the project's history).</p>
+    <ol hidden>
+    </ol>
+    <p>Research behind this: <a href="https://claude.ai/artifact/EzpkumGrmXyt833gocKjAt">Light and Colour Research</a>, plus pacing sources: SoundSwitch and rekordbox phrase-based shows, DJ energy curves (build, peak, rest; avoiding fatigue), and lighting designers' advice to save the most dramatic looks for the moments with the most impact.</p>
+  </section>
+</main>

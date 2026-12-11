@@ -1,0 +1,264 @@
+<title>Room Rig Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: show notes again (same family as the Room Listening Plan): one reading column, a "before and after"
+   pair, the five dials drawn as real faders, a routing patch sheet like a lighting desk's, and the layer stack.
+   Dark only (Peter's rule). */
+:root {
+  --ground: #121110;
+  --sheet: #1a1917;
+  --rule: #33302b;
+  --ink: #ece6da;
+  --ink-2: #aaa294;
+  --ink-3: #7a7367;
+  --amber: #f5b041;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
+.wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 46px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 44px); letter-spacing: -0.01em; }
+h2 { font-size: 24px; }
+h3 { font-size: 18px; }
+p { margin: 0; max-width: 66ch; }
+.lede { color: var(--ink-2); font-size: 19px; }
+.eyebrow { font: 600 12px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+section { display: flex; flex-direction: column; gap: 16px; }
+ul, ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 66ch; }
+a { color: var(--amber); text-underline-offset: 3px; }
+header { display: flex; flex-direction: column; gap: 14px; border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font: 13px/1.4 var(--mono); color: var(--ink-3); }
+.mono { font-family: var(--mono); }
+
+/* Before / after */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.side { border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; background: var(--sheet); }
+.side.after { border-color: var(--amber); }
+.side ul { font-size: 15px; }
+.tag { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.side.after .tag { color: var(--amber); }
+
+/* Four building blocks */
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.block { border-top: 2px solid var(--amber); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.block b { font-size: 18px; }
+.block span { color: var(--ink-2); font-size: 15px; }
+
+/* Dials as faders */
+.faders { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 12px; }
+.fader { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
+.slot { position: relative; width: 8px; height: 120px; border-radius: 4px; background: #0b0a09; box-shadow: inset 0 0 0 1px var(--rule); }
+.slot i { position: absolute; left: -9px; width: 26px; height: 14px; border-radius: 3px; background: var(--ink); box-shadow: 0 2px 0 #000; }
+.slot i::after { content: ""; position: absolute; left: 4px; right: 4px; top: 6px; height: 2px; background: var(--ground); }
+.fader b { font-size: 15px; }
+.fader small { color: var(--ink-3); font-size: 12px; line-height: 1.3; }
+@media (max-width: 520px) { .faders { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 22px; } }
+
+/* Tables */
+.table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+th { font: 600 12px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Layer stack */
+.stack { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; max-width: none; }
+.stack li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.stack .ln { font: 600 13px/1.4 var(--mono); color: var(--amber); }
+.stack .ln small { display: block; color: var(--ink-3); font-weight: 400; }
+@media (max-width: 520px) { .stack li { grid-template-columns: 1fr; } }
+
+.ask { border-left: 3px solid var(--amber); padding: 4px 0 4px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask ol { gap: 10px; }
+footer { color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+<p style="max-width:60em;margin:16px auto;padding:10px 14px;border:1px solid currentColor;border-radius:8px;font-size:15px"><strong>Note:</strong> Design record: the room rig approved on 16 Oct 2026. Lights have been added since; <code>lights.json</code> and <code>room.json</code> say what is in the room now. The Govee and WiZ bulbs were replaced by WLED bulbs in November 2026.</p>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Lighting Desk · design proposal</div>
+  <h1>Room Rig Design</h1>
+  <p class="lede">A cleaner way to organise your lighting, and a rebuilt show engine that works the way a lighting designer runs a rig, ready for the clean line feed from your receiver.</p>
+  <div class="meta"><span>For Peter's review</span><span>16 Oct 2026</span><span>Builds on the Room Listening Plan and the lighting research</span></div>
+</header>
+
+<section>
+  <h2>Why change it</h2>
+  <div class="pair">
+    <div class="side">
+      <span class="tag">Now</span>
+      <ul>
+        <li>Four overlapping ideas: <b>effects</b>, <b>looks</b>, <b>vibes</b> and <b>characters</b>. An "effect" is really a set of colours, but it's also where movement is set.</li>
+        <li><b>Tune the vibes</b> has 13 controls named after the engine's insides: excitement, depth, smoothness, lock to the beat, bass wobble, lights take turns…</li>
+        <li><b>Adjust effect</b> repeats most of them, plus its own, plus hidden leftovers.</li>
+        <li>Who reacts to what is fixed in code (sconces always carry the bass).</li>
+        <li>Built around a faint microphone, so it guesses a lot.</li>
+      </ul>
+    </div>
+    <div class="side after">
+      <span class="tag">Proposed</span>
+      <ul>
+        <li>Four clear building blocks: <b>Scenes</b>, <b>Modes</b>, <b>Palettes</b> and <b>Styles</b>. Each answers one question.</li>
+        <li>Each style has <b>five dials</b> named for what you'd feel: Contrast, Pulse, Motion, Colour and Darkness.</li>
+        <li>One editor, with the same dials everywhere.</li>
+        <li>A <b>patch sheet</b>, like a real desk: you choose which part of the music each light follows.</li>
+        <li>Built for the line feed: drums, bass, vocals, chords, key and stereo, all heard cleanly.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The four building blocks</h2>
+  <div class="blocks">
+    <div class="block"><b>Scene</b><span>What the room is doing right now: "Friday night", "Records", "Movie: sci-fi", "Evening". It's a mode, a palette and a style together. Your saved favourites are scenes; they replace both looks and saved effects.</span></div>
+    <div class="block"><b>Mode</b><span>What drives the light. <i>Still</i> (a fixed look), <i>Drift</i> (slow living movement, no music), <i>Music</i> (the live show), <i>Film</i> (movies and YouTube) or <i>Daylight</i> (follows the clock).</span></div>
+    <div class="block"><b>Palette</b><span>The colours. Today's 38 presets become palettes, each with named colours and a colour-blind check, so you'll know when two colours will look the same to you.</span></div>
+    <div class="block"><b>Style</b><span>How the light moves with the music or film: Ambient, Chill, Groove, Party, Hype, plus your own. Five dials and a patch sheet.</span></div>
+  </div>
+  <p>One question each: <i>what's on</i> (scene), <i>what drives it</i> (mode), <i>which colours</i> (palette) and <i>how it moves</i> (style). Any palette works with any style, as today, but now that's obvious from the layout.</p>
+</section>
+
+<section>
+  <h2>Five dials instead of thirteen</h2>
+  <p>Each dial is named for something you feel in the room, runs from 0 to 100, and has words at both ends. They map onto the existing engine, so nothing is lost; related controls just merge.</p>
+  <div class="faders" role="img" aria-label="Five faders: Contrast, Pulse, Motion, Colour, Darkness, set as in the Groove style">
+    <div class="fader"><div class="slot"><i style="bottom:68px"></i></div><b>Contrast</b><small>even ↔ huge gap between quiet and big</small></div>
+    <div class="fader"><div class="slot"><i style="bottom:58px"></i></div><b>Pulse</b><small>glides ↔ hits with the drums</small></div>
+    <div class="fader"><div class="slot"><i style="bottom:40px"></i></div><b>Motion</b><small>together ↔ light moves round the room</small></div>
+    <div class="fader"><div class="slot"><i style="bottom:62px"></i></div><b>Colour</b><small>steady and soft ↔ lively and vivid</small></div>
+    <div class="fader"><div class="slot"><i style="bottom:44px"></i></div><b>Darkness</b><small>always a glow ↔ real darkness and blackouts</small></div>
+  </div>
+  <p class="eyebrow">Faders shown as Groove</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Style</th><th>Contrast</th><th>Pulse</th><th>Motion</th><th>Colour</th><th>Darkness</th><th>Feels like</th></tr></thead>
+      <tbody>
+        <tr><td>Ambient</td><td class="num">25</td><td class="num">0</td><td class="num">5</td><td class="num">25</td><td class="num">15</td><td>One slow, breathing field of colour (Turrell)</td></tr>
+        <tr><td>Chill</td><td class="num">45</td><td class="num">25</td><td class="num">15</td><td class="num">40</td><td class="num">30</td><td>Lounge: sconces glow with the bass, washes drift</td></tr>
+        <tr><td>Groove</td><td class="num">65</td><td class="num">55</td><td class="num">35</td><td class="num">60</td><td class="num">40</td><td>The classic rig: bass, snare and wash, each with a job</td></tr>
+        <tr><td>Party</td><td class="num">80</td><td class="num">70</td><td class="num">60</td><td class="num">75</td><td class="num">60</td><td>Sweeps at the peaks, accents on the big bars</td></tr>
+        <tr><td>Hype</td><td class="num">95</td><td class="num">85</td><td class="num">75</td><td class="num">90</td><td class="num">80</td><td>Peak time: everything committed, blackouts before drops</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>What the old controls become: <b>Contrast</b> takes in excitement and section restraint. <b>Pulse</b> takes in depth, lock to the beat and bass wobble. <b>Motion</b> takes in lights take turns and moving patterns. <b>Colour</b> takes in colour speed, colours at once and how vivid peaks get. <b>Darkness</b> takes in the blackout choices and how low quiet parts go. Smoothness is set by the style itself.</p>
+</section>
+
+<section>
+  <h2>The patch sheet: who listens to what</h2>
+  <p>On a real lighting desk you <i>patch</i> fixtures to channels. Here you patch each light to a part of the music. With the line feed, the system can hear these parts separately. Each style comes with a sensible patch, and you can change it.</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Light</th><th>Groove patch</th><th>What you'd see</th></tr></thead>
+      <tbody>
+        <tr><td>Left sconce</td><td>Kick and bass · left channel</td><td>Swells with the bass; follows what's panned left</td></tr>
+        <tr><td>Right sconce</td><td>Kick and bass · right channel</td><td>The same, for the right speaker, so the pair breathes with the stereo mix</td></tr>
+        <tr><td>Light bar</td><td>Snare and hats</td><td>The stage under the TV: crisp hits on the backbeat</td></tr>
+        <tr><td>Ceiling 1 and 2</td><td>Held notes and voice</td><td>Colour and glow follow the singer, pads and chords</td></tr>
+        <tr><td>Kitchen</td><td>Whole mix, slow</td><td>A steady room glow that rises with the song's energy</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Parts you can patch to: <span class="mono">kick and bass · snare and hats · all drums · held notes · voice · whole mix</span>, each with an optional left, right or both.</p>
+</section>
+
+<section>
+  <h2>The engine, rebuilt in layers</h2>
+  <p>Designers build a base look and layer effects on top. The new engine works the same way: each layer is worked out separately and they stack in a fixed order. That makes the show easier to tune and easier to reason about.</p>
+  <ol class="stack">
+    <li><span class="ln">1 · Base<small>the look</small></span><p>The palette laid out round the room. The chords pick which colour leads. <b>Mood</b> (major or minor key) leans the palette lighter and warmer, or deeper and cooler. Energy sets saturation: pale and soft when quiet, vivid at peaks.</p></li>
+    <li><span class="ln">2 · Rhythm<small>the patch</small></span><p>Each light follows its patched part: kick and bass swell, snare and hats hit, held notes glide. <b>Pulse</b> sets how hard. Timing is shifted early to allow for each bulb's delay.</p></li>
+    <li><span class="ln">3 · Space<small>the room</small></span><p>Patterns use your room plan. Sweeps travel across the room, with each light's fade overlapping its neighbour's by roughly 60–150 ms so it reads as real movement. There are also mirrors, centre-out, and stereo left and right. <b>Motion</b> sets how much.</p></li>
+    <li><span class="ln">4 · Moments<small>the song</small></span><p>Sections: quiet, build, drop, breakdown, plus a new <b>reset</b> look after long peaks. Builds hold back and lift bar by bar. Drops hit everything on the downbeat. Blackouts are used on purpose. <b>Contrast</b> and <b>Darkness</b> set how big.</p></li>
+    <li><span class="ln">5 · Safety<small>always on</small></span><p>No more than 3 flashes a second per light, with stricter treatment of saturated red. Fades into darkness are quicker than fades between mid levels. Brightness follows a perceptual curve. Each bulb's limits are respected (the WiZ can't go below 10%; the Govee bulbs always fade).</p></li>
+  </ol>
+</section>
+
+<section>
+  <h2>How the research lands</h2>
+  <div class="table">
+    <table>
+      <thead><tr><th>Finding</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>Base look plus layers</td><td>The layer stack itself</td></tr>
+        <tr><td>Contrast and restraint</td><td>Contrast dial; quiet parts give the peaks room</td></tr>
+        <tr><td>Reset after a peak</td><td>New "reset" moment in layer 4</td></tr>
+        <tr><td>Blackout before the drop</td><td>Darkness dial; exact timing once songs are learned</td></tr>
+        <tr><td>Saturation drives arousal</td><td>Colour dial and energy-to-saturation in layer 1</td></tr>
+        <tr><td>Major lighter, minor darker</td><td>Mood in layer 1, from the new key sensing</td></tr>
+        <tr><td>Apparent motion at ~60 ms</td><td>Overlapping sweep timing in layer 3</td></tr>
+        <tr><td>Reds fade in dim light</td><td>Layer 1 lifts reds slightly when the room is dark</td></tr>
+        <tr><td>Red flashing is riskier</td><td>Already live in the flash guard (layer 5)</td></tr>
+        <tr><td>Warm when dim; evening rhythm</td><td>Daylight mode</td></tr>
+        <tr><td>Bias light behind the screen</td><td>Film mode keeps the light bar as a soft glow</td></tr>
+        <tr><td>Colour-blind pairs</td><td>Palette check on every palette</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>On the phone</h2>
+  <ul>
+    <li><b>Now:</b> the current scene, your room plan with the live light, a row of your scenes to tap, and the five dials for the style that's playing.</li>
+    <li><b>Lights:</b> manual control, as today.</li>
+    <li><b>Scenes:</b> your saved scenes at the top, then palettes by category, then styles. One editor for everything.</li>
+  </ul>
+  <p>Three tabs instead of four, and nothing hidden behind press-and-hold.</p>
+</section>
+
+<section>
+  <h2>How we get there, safely</h2>
+  <ol>
+    <li><b>Adapter day.</b> Switch the listener to the line feed (ready now) and check the levels together.</li>
+    <li><b>Build the layered engine alongside the current one.</b> The current show keeps running while the new one is built and simulated, so nothing breaks in between.</li>
+    <li><b>Listening session.</b> Your reference songs, new engine versus old, one style at a time. You pick.</li>
+    <li><b>Switch over and reorganise the phone</b> into Scenes, Modes, Palettes and Styles. Your existing vibes and effects carry over automatically.</li>
+    <li><b>Film and Daylight modes,</b> then learning your songs.</li>
+  </ol>
+</section>
+
+<section class="ask">
+  <h2>Decided (16 Oct)</h2>
+  <ol>
+    <li><b>The building blocks make sense.</b> Scenes, Modes, Palettes and Styles go ahead.</li>
+    <li><b>Music is the focus.</b> TV and film are a fun bonus for later.</li>
+    <li><b>Automatic first, with full control when wanted.</b> The room runs itself; anything it chooses can be pinned or customised:
+      <ul>
+        <li><b>Auto style</b> (new): the room reads each song (energy, drum and bass drive, tempo, mood) and sets the five dials itself. Folk drifts towards Chill, a bass track towards Party or Hype. Pin a style to override it, or nudge any dial.</li>
+        <li><b>Auto palette:</b> on a new song, it picks a palette that suits the mood (lighter and warmer for major, deeper and cooler for minor), from the palettes you allow. Pin one to keep it.</li>
+        <li><b>Patch:</b> each style brings its own; editing it is there for when you want it.</li>
+      </ul>
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>Progress</h2>
+  <ul>
+    <li><b>Built, 16 Oct:</b> the layered engine, alongside the current show:
+      <ul>
+        <li>five dials and the patch sheet, with left and right;</li>
+        <li>sweeps that travel across the room;</li>
+        <li>a reset look after long peaks;</li>
+        <li><b>Auto</b> that varies around your chosen vibe within a range;</li>
+        <li>palettes that <b>flow into each other one colour at a time</b>, chosen to suit the music's mood and energy.</li>
+      </ul>
+      Tested on a simulated two-song set: Hype drops land 6–8× brighter than quiet parts and Chill stays gentle. Auto climbs to Party in drops and settles to Chill in quiet stretches. Every light stays within 3 flashes a second.</li>
+    <li><b>Fixed along the way:</b> the listener was misreading chords (its frequency detail was too coarse near middle C), which affected colour choices in the current show too. Kick and bass are now measured precisely, and drops are caught the moment they hit, not at the end of the bar.</li>
+    <li><b>Next:</b> the line feed (adapter day), then the phone's new layout (Scenes, Modes, Palettes, Styles, dials, patch, Auto range and palette flow), then a listening session to compare old against new before switching over.</li>
+  </ul>
+</section>
+
+<footer>Kept with the project as docs/design/lighting-design.html. Companion to the Room Listening Plan and docs/research/lighting-knowledge.md (the research). Already done on 16 Oct: the listener is ready for the line input, with stereo, level and distortion watch, drums versus held notes, key and mood, lead line, left/right and song changes, all tested on simulated audio.</footer>
+</div>

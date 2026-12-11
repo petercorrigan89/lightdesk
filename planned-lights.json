@@ -1,0 +1,16 @@
+{
+  "_note": "Lights designed but not installed yet, each marked \"planned\". They are not in lights.json, which mirrors the Pi's live file (scripts/pi/pi-config.ps1 -Pull). The virtual room, tools/pi_bench.py --planned and the tests add them in (lightdesk/space.py with_planned); the desk on the Pi never reads this file. When one is installed its entry goes into the Pi's lights.json (pi-config.ps1 -Push) and leaves this file.",
+  "lights": [
+    {
+      "id": "vine",
+      "name": "Vine",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "0.0.0.0",
+      "map": "vinemap.json",
+      "planned": true,
+      "runs_along": "vine",
+      "placement": "Planned, not installed: the LED vine on the DJ and dining walls (vine/PROJECT_PLAN.html), a BTF FCOB WS2814 RGBW 24 V strip at 16 pixels a metre on a QuinLED Dig-Octa's four outputs, DDP. The desk leaves a planned light out; the virtual room plays it along the vine design. Its pixel count, zones and dark pixels come from its map (lightdesk/vinemap.json, made from the vine design by tools/virtual_room/vinemap.py). Placeholders until it's installed: the address and MAC, the real pixel counts once the strip is cut (set in vinemap.py's WIRING), and the desk sends RGB though the strip is RGBW (not decided)."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Python lint rules: real faults only, not formatting. Run with: ruff check .
+line-length = 120
+target-version = "py313"
+extend-exclude = ["app/build"]
+
+[lint]
+select = [
+    "E9",   # syntax errors
+    "F",    # unused imports and variables, undefined names
+    "B",    # likely bugs
+    "PLE",  # more likely bugs
+    "W6",   # deprecated syntax
+]
+ignore = [
+    "B008",  # FastAPI's own idiom: Body() as a default argument (lightdesk/server.py)
+    "B905",  # zip() without strict=: every zip here pairs a list with its own neighbours or known equal lengths
+]
+
+[lint.per-file-ignores]
+"tools/firelight_table.py" = ["B023"]  # the lambdas are called at once, inside the loop
+"vine/housing/make_pieces.py" = ["B023"]  # tucked() is called inside the same pass of the loop that defines it

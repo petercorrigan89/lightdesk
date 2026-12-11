@@ -1,0 +1,260 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vine tests</title>
+<!-- Run by tests/test_virtual_room_round2b.py in a headless browser: the results go in #out as JSON and are POSTed back to the test. -->
+<pre id="out">not run</pre>
+<script>
+// Anything that stops the checks before they report (a module that won't load or has a syntax error, a throw or a
+// failed fetch at the top level) is reported straight away as a failed check, not left for the test to wait out.
+window.report = (results) => {
+  if (window.reported) return;
+  window.reported = true;
+  document.getElementById('out').textContent = JSON.stringify(results);
+  // The test reads the results from this POST: newer Edge no longer prints --dump-dom to the console.
+  if (location.protocol.startsWith('http')) fetch('/results', { method: 'POST', body: JSON.stringify(results) });
+};
+window.broke = (what) => window.report([{ name: 'the test page runs', ok: false, detail: String(what) }]);
+addEventListener('error', (e) => broke(e.error ? e.error.stack || e.error : `${e.message} (${e.filename}:${e.lineno})`));
+addEventListener('unhandledrejection', (e) => broke((e.reason && e.reason.stack) || e.reason));
+</script>
+<script type="module" onerror="broke('the checks or a module they import could not be loaded')">
+import { fitStroke, curve, deviation, cutRuns, tightest, wallRun, LEGACY_RUN, sameRun, carryPoint, carryDesign, reflowDesign } from '../../tools/virtual_room/web/vinekit.js';
+import { grow, growRoom, tendrils, bendOfPoints } from '../../tools/virtual_room/web/vinegrow.js';
+
+const results = [];
+const test = (name, fn) => { try { const r = fn(); results.push({ name, ok: r === true, detail: r === true ? '' : String(r) }); } catch (e) { results.push({ name, ok: false, detail: e.stack || String(e) }); } };
+const rnd = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+
+// A wavy stroke as a hand would draw it: 300 samples with a few millimetres of jitter and uneven speed.
+const clean = (f) => [0.3 + 2.4 * f, 1.2 + 0.25 * Math.sin(f * Math.PI * 3)];
+function handStroke() {
+  const j = rnd(42), out = [];
+  for (let i = 0; i <= 300; i++) { const f = Math.pow(i / 300, 1.3); const [s, h] = clean(f); out.push([s + j() * 0.006, h + j() * 0.006]); }
+  return out;
+}
+
+test('a freehand stroke becomes a few points whose curve follows it', () => {
+  const pts = fitStroke(handStroke());
+  if (pts.length > 40) return `too many points: ${pts.length}`;
+  if (pts.length < 6) return `too few points: ${pts.length}`;
+  const truth = Array.from({ length: 200 }, (_, i) => clean(i / 199));
+  const dev = deviation(truth, pts);
+  return dev < 0.02 || `strays ${dev.toFixed(3)} m from the drawn wave`;
+});
+test('a stroke never has more points than the path has room for', () => {
+  const j = rnd(3), raw = Array.from({ length: 2000 }, (_, i) => [i * 0.004, 1.2 + 0.3 * Math.sin(i * 0.2) + j() * 0.01]);
+  for (const max of [3, 10, 400]) { const n = fitStroke(raw, { maxPoints: max }).length; if (n > max) return `${n} points for room for ${max}`; }
+  return true;
+});
+test('a stroke keeps its ends where they were drawn', () => {
+  const raw = handStroke(), pts = fitStroke(raw);
+  const d0 = Math.hypot(pts[0][0] - raw[0][0], pts[0][1] - raw[0][1]), d1 = Math.hypot(pts.at(-1)[0] - raw.at(-1)[0], pts.at(-1)[1] - raw.at(-1)[1]);
+  return (d0 < 0.002 && d1 < 0.002) || `ends moved ${d0.toFixed(4)}, ${d1.toFixed(4)}`;
+});
+test('a shaky straight line is a couple of points', () => {
+  const j = rnd(7), raw = Array.from({ length: 120 }, (_, i) => [1 + i * 0.01, 1.5 + j() * 0.004]);
+  const pts = fitStroke(raw);
+  return pts.length <= 4 || `${pts.length} points`;
+});
+test('a stroke has no kinks tighter than the jitter makes', () => {
+  const r = tightest(curve(fitStroke(handStroke()), true)).r;
+  return r > 0.08 || `tightest bend ${r.toFixed(3)} m`;
+});
+test('erasing through the middle leaves two pieces, keeping the points outside it', () => {
+  const pts = [[0, 1], [0.5, 1.2], [1, 1], [1.5, 1.2], [2, 1]], c = curve(pts, true);
+  const gone = c.map(([s]) => s > 0.9 && s < 1.1);
+  const runs = cutRuns(pts, c, gone);
+  if (runs.length !== 2) return `${runs.length} pieces`;
+  const kept = (p) => runs.some(r => r.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6));
+  return (kept(pts[0]) && kept(pts[1]) && kept(pts[3]) && kept(pts[4]) && !kept(pts[2])) || JSON.stringify(runs);
+});
+test('erasing an end leaves one piece; erasing it all leaves none', () => {
+  const pts = [[0, 1], [1, 1], [2, 1]], c = curve(pts, true);
+  const one = cutRuns(pts, c, c.map(([s]) => s > 1.7));
+  const none = cutRuns(pts, c, c.map(() => true));
+  return (one.length === 1 && none.length === 0 && Math.abs(one[0].at(-1)[0] - 1.7) < 0.02) || JSON.stringify([one, none]);
+});
+
+// A room like Peter's DJ and dining walls: two walls at a corner, a column of frames, a big painting, a cabinet.
+const run = {
+  H: 1.96, P: 20,
+  segs: [{ id: 'dj', name: 'DJ wall', s0: 4.5, len: 4.2, a: [4.5, 0], b: [4.5, 4.2], dir: [0, 1], n: [-1, 0] },
+         { id: 'dining', name: 'Dining wall', s0: 8.7, len: 2.9, a: [4.5, 4.2], b: [1.6, 4.2], dir: [-1, 0], n: [0, -1] }],
+  art: [{ id: 'murge', what: 'MURGE print', s0: 5.2, s1: 5.6, h0: 1.48, h1: 1.81 },
+        { id: 'hand', what: 'hand print', s0: 6.1, s1: 6.4, h0: 1.23, h1: 1.57 },
+        { id: 'small', what: 'small frame', s0: 6.15, s1: 6.35, h0: 0.97, h1: 1.18 },
+        { id: 'eye', what: 'large painting (eye)', s0: 7.0, s1: 8.05, h0: 0.77, h1: 1.78 },
+        { id: 'forest', what: 'forest photo', s0: 9.9, s1: 10.4, h0: 1.22, h1: 1.64 }],
+};
+run.byId = Object.fromEntries(run.segs.map(g => [g.id, g]));
+const extras = [{ what: 'cabinet', x: 4.33, y: 0.4, w: 0.34, d: 0.8, h: 1.12, from: 0 }];
+
+test('the same seed grows the same vine', () => {
+  const room = growRoom(run, 'dj', extras);
+  const a = grow(room, { seed: 1234, wild: 0.6 }), b = grow(room, { seed: 1234, wild: 0.6 });
+  return (JSON.stringify(a.points) === JSON.stringify(b.points) && a.words === b.words) || 'two different vines';
+});
+test('different seeds grow different vines', () => {
+  const room = growRoom(run, 'gallery', extras);
+  const vines = [11, 12, 13, 14, 15].map(seed => grow(room, { seed, wild: 0.5 }));
+  for (let i = 0; i < vines.length; i++) for (let j = i + 1; j < vines.length; j++) {
+    const A = curve(vines[i].points, true), B = curve(vines[j].points, true);
+    const mean = A.reduce((acc, p) => acc + Math.min(...B.filter((_, k) => k % 3 === 0).map(q => Math.hypot(q[0] - p[0], q[1] - p[1]))), 0) / A.length;
+    if (mean < 0.05) return `seeds ${vines[i].seed} and ${vines[j].seed} are alike (${mean.toFixed(3)} m apart)`;
+  }
+  return new Set(vines.map(v => v.words)).size >= 3 || 'the same ideas every time';
+});
+test('a vine runs the whole stretch, under the ceiling, above the floor and the cabinet', () => {
+  const room = growRoom(run, 'gallery', extras);
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const v = grow(room, { seed, wild: seed / 8 }), c = curve(v.points, true);
+    if (Math.abs(v.points[0][0] - room.from) > 0.02 || v.points.at(-1)[0] < room.to - 0.02) return `seed ${seed} doesn't reach both ends`;
+    for (const [s, h] of c) {
+      if (h > run.H - 0.04 || h < 0.45) return `seed ${seed} at ${h.toFixed(2)} m high`;
+      if (s < 4.5 + 0.83 && s > 4.5 && h < 1.12) return `seed ${seed} runs into the cabinet at ${s.toFixed(2)}`;
+    }
+  }
+  return true;
+});
+test('no bend tighter than the LED type takes (pixel strip 5 cm, wire 3 cm)', () => {
+  for (const where of ['dj', 'gallery']) for (const bend of [0.03, 0.05]) {
+    const room = growRoom(run, where, extras);
+    for (let seed = 1; seed <= 12; seed++) {
+      const r = bendOfPoints(grow(room, { seed, wild: (seed % 4) / 3, bend }).points);
+      if (r < bend * 0.95) return `${where}, seed ${seed}: ${(r * 100).toFixed(1)} cm round, takes ${bend * 100} cm`;
+    }
+  }
+  return true;
+});
+test('neon flex bends more gently than a pixel strip, and never kinks', () => {
+  const room = growRoom(run, 'dj', extras);
+  let neon = 0, pixel = 0, kinks = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const n = bendOfPoints(grow(room, { seed, bend: 0.1 }).points), p = bendOfPoints(grow(room, { seed, bend: 0.05 }).points);
+    neon += Math.min(n, 1); pixel += Math.min(p, 1);
+    if (n < 0.05) kinks++;
+  }
+  return (neon > pixel && kinks === 0) || `neon ${neon.toFixed(2)}, pixel ${pixel.toFixed(2)}, kinks ${kinks}`;
+});
+test('no straight vertical runs', () => {
+  const room = growRoom(run, 'gallery', extras);
+  for (let seed = 1; seed <= 10; seed++) {
+    const c = curve(grow(room, { seed, wild: 1 }).points, true);
+    let runLen = 0;
+    // Straight: steeper than 80 degrees and bending less than a 1 m radius over 8 cm either way (the side of a soft
+    // loop round a tall frame is steep for a moment but curved, which is fine).
+    const radius = (i) => {
+      const a = c[Math.max(0, i - 8)], b = c[i], d = c[Math.min(c.length - 1, i + 8)];
+      const cross = Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]));
+      return cross < 1e-9 ? Infinity : Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.hypot(d[0] - b[0], d[1] - b[1]) * Math.hypot(d[0] - a[0], d[1] - a[1]) / (2 * cross);
+    };
+    for (let i = 1; i < c.length; i++) {
+      const ds = c[i][0] - c[i - 1][0], dh = c[i][1] - c[i - 1][1], L = Math.hypot(ds, dh);
+      const straightUp = Math.abs(dh) > 0.985 * L && radius(i) > 1.0;
+      runLen = straightUp ? runLen + L : 0;
+      if (runLen > 0.15) return `seed ${seed}: ${runLen.toFixed(2)} m straight up or down at ${c[i][0].toFixed(2)}`;
+    }
+  }
+  return true;
+});
+test('each suggestion says what it is good at, in words', () => {
+  const room = growRoom(run, 'dj', extras);
+  const v = grow(room, { seed: 99 });
+  return (v.words.length > 30 && /:/.test(v.words) && v.patterns.length >= 1) || v.words;
+});
+test('between two clicks: starts and ends where clicked, either way round', () => {
+  const room = growRoom(run, 'pick', extras, [[8.2, 1.0], [5.0, 1.6]]);
+  const v = grow(room, { seed: 5 });
+  const a = v.points[0], b = v.points.at(-1);
+  return (Math.abs(a[0] - 8.2) < 0.03 && Math.abs(a[1] - 1.0) < 0.12 && Math.abs(b[0] - 5.0) < 0.03 && Math.abs(b[1] - 1.6) < 0.12)
+    || JSON.stringify([a, b]);
+});
+test('tendrils follow the vine and repeat for the same seed', () => {
+  const c = curve(grow(growRoom(run, 'dj', extras), { seed: 3 }).points, true);
+  const a = tendrils(c, 8), b = tendrils(c, 8), d = tendrils(c, 9);
+  return (a.length > 5 && JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(d)) || `${a.length} tendrils`;
+});
+
+// --- carrying a design onto the walls redrawn from Peter's tape (17 Nov) ---
+const model = await (await fetch('../../tools/virtual_room/room_model.json')).json();
+const room = wallRun({ model });
+const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
+const at = (from, id, u) => { let s = 0; for (const [i, len] of from) { if (i === id) return s + u; s += len; } throw id; };
+test('the old walls are main\'s wall maths before the redraw', () => {
+  // main's wallRun (745d083): W 4.5, D 4.216, dining 2.946, kitchen {depth 1.15, from 0.9}
+  const W = 4.5, D = 4.216, dw = 2.946, kd = 1.15, kf = 0.9;
+  const old = [['tv', W], ['dj', D], ['dining', dw], ['kitchenback', W - dw + kd], ['kitchen', D - kf], ['kitchenend', kd], ['left', kf]];
+  return (old.length === LEGACY_RUN.length && old.every(([id, len], i) => LEGACY_RUN[i][0] === id && near(LEGACY_RUN[i][1], len, 1e-9)))
+    || JSON.stringify(LEGACY_RUN);
+});
+test('points on the DJ and dining walls stay where they were on those walls', () => {
+  for (const [id, u] of [['dj', 0.007], ['dj', 2.1], ['dj', 4.2], ['dining', 0.3], ['dining', 2.9]]) {
+    const q = carryPoint(LEGACY_RUN, room, at(LEGACY_RUN, id, u));
+    if (room.segs[q.seg].id !== id || !near(q.s - room.byId[id].s0, u) || q.lost) return `${id} ${u} -> ${room.segs[q.seg].id} ${q.s}`;
+  }
+  const d = carryDesign(undefined, room, [{ name: 'V', wall_points: [[4.6, 1.3], [8.8, 1.2]] }]);
+  return (near(d.paths[0].wall_points[0][0], room.byId.dj.s0 + 0.1) && near(d.paths[0].wall_points[1][0], room.byId.dining.s0 + 0.084)
+          && d.notes.length === 0) || JSON.stringify(d);
+});
+test('loading what was just saved moves nothing', () => {
+  const saved = room.segs.map(g => [g.id, Math.round(g.len * 10000) / 10000]);   // as VineStore.save writes it
+  const paths = [{ name: 'V', wall_points: [[0.3, 1], [5, 1.2], [room.P - 0.2, 1.1], [room.P + 0.4, 1]] }];
+  const d = carryDesign(saved, room, paths);
+  return (sameRun(saved, room) && d.paths === paths && d.notes.length === 0) || JSON.stringify(d.notes);
+});
+test('a path round the old kitchen\'s end wall into the left wall: the end wall\'s part has no wall now and is left out, said in words; the rest is on the tiger wall', () => {
+  const end = at(LEGACY_RUN, 'kitchenend', 0), left = at(LEGACY_RUN, 'left', 0);
+  const paths = [{ name: 'V', settings: { per_metre: 30 }, wall_points: [[end + 0.4, 1], [end + 1.0, 1.1], [left + 0.3, 1.2], [left + 0.7, 1.1]] }];
+  const d = carryDesign(undefined, room, paths);
+  if (d.paths.length !== 1) return `${d.paths.length} paths: ${JSON.stringify(d.paths)}`;
+  const ids = d.paths[0].wall_points.map(([s]) => room.segs.find(g => ((s % room.P) + room.P) % room.P < g.s0 + g.len).id);
+  return (ids.length === 2 && ids.every(i => i === 'tiger') && d.paths[0].name === 'V' && d.paths[0].settings.per_metre === 30
+          && /2 points on a wall the room no longer has \(kitchenend\) had no wall to go to and are left out/.test(d.notes.join(' '))
+          && !/moved to the nearest wall/.test(d.notes.join(' ')))
+    || JSON.stringify({ ids, notes: d.notes });
+});
+test('a design saved round the 17 Nov walls (the step-in by the hallway) keeps its points on the walls that stay', () => {
+  const nov17 = [['tv', 3.785], ['dj', 4.216], ['dining', 2.946], ['kitchenback', 3.937], ['kitchen', 5.322], ['kitchenend', 0.834],
+                 ['hallfar', 3.988], ['hallend', 0.965], ['hallnear', 3.988], ['tiger', 1.5], ['jog', 0.356]];
+  for (const [id, u] of [['dj', 1.2], ['dining', 2.5], ['kitchen', 2.0], ['hallfar', 1.0], ['tiger', 0.7]]) {
+    const q = carryPoint(nov17, room, at(nov17, id, u));
+    if (room.segs[q.seg].id !== id || !near(q.s - room.byId[id].s0, u) || q.lost) return `${id} ${u} -> ${room.segs[q.seg].id} ${q.s}`;
+  }
+  const q = carryPoint(nov17, room, at(nov17, 'kitchenend', 0.4));
+  return (q.lost && near(q.s, room.byId.hallfar.s0)) || JSON.stringify(q);
+});
+test('a point on a wall the room no longer has goes to the nearest wall, said in words', () => {
+  const saved = [['tv', 3.785], ['dj', 4.216], ['loft', 2.0], ['dining', 2.946]];
+  const near0 = carryPoint(saved, room, 3.785 + 4.216 + 0.3), far = carryPoint(saved, room, 3.785 + 4.216 + 1.8);
+  const d = carryDesign(saved, room, [{ name: 'V', wall_points: [[8.3, 1], [9.8, 1]] }]);
+  return (near0.lost && room.segs[near0.seg].id === 'dj' && near(near0.s, room.byId.dj.s0 + room.byId.dj.len)
+          && room.segs[far.seg].id === 'dining' && near(far.s, room.byId.dining.s0)
+          && /2 points were on a wall the room no longer has \(loft\)/.test(d.notes.join(' '))) || JSON.stringify({ near0, far, notes: d.notes });
+});
+
+test('reflow: photos that have not moved move nothing', () => {
+  const pl = { dj: { left: -0.1, width: 4.3, bottom: 0, height: 2.14 } };
+  const paths = [{ name: 'V', wall_points: [[room.byId.dj.s0 + 1, 1]] }];
+  const r = reflowDesign(room, paths, pl, { dj: { ...pl.dj, width: 4.3 + 5e-5 } });
+  return (r.paths === paths && r.moved.length === 0) || JSON.stringify(r);
+});
+test('reflow: a point moves with its photo, along and up the wall; other walls stay put', () => {
+  const g = room.byId.dj, H = room.H;
+  const from = { dj: { left: 0, width: g.len, bottom: 0, height: H } }, now = { dj: { left: 0.1, width: g.len, bottom: 0.05, height: H } };
+  const r = reflowDesign(room, [{ name: 'V', wall_points: [[g.s0 + 2, 1]] }, { name: 'W', wall_points: [[room.byId.tv.s0 + 1, 1]] }], from, now);
+  const [s, h] = r.paths[0].wall_points[0], [s2, h2] = r.paths[1].wall_points[0];
+  return (near(s, g.s0 + 2.1) && near(h, 1.05) && near(s2, room.byId.tv.s0 + 1) && near(h2, 1)
+          && r.moved.join() === 'dj') || JSON.stringify(r);
+});
+test('reflow: towards a corner the path turns, the move along the wall fades to nothing; up the wall it does not', () => {
+  const g = room.byId.dj, H = room.H, hi = 3;
+  const from = { dj: { left: 0, width: g.len, bottom: 0, height: H } }, now = { dj: { left: 0.1, width: g.len, bottom: 0.05, height: H } };
+  const mid = (hi + g.len) / 2;
+  const paths = [{ name: 'V', wall_points: [[g.s0 + 1.5, 1], [g.s0 + mid, 1], [g.s0 + g.len, 1], [room.byId.dining.s0 + 0.5, 1]] }];
+  const w = reflowDesign(room, paths, from, now, { dj: [[1, hi]] }).paths[0].wall_points;
+  return (near(w[0][0], g.s0 + 1.6) && near(w[1][0], g.s0 + mid + 0.05) && near(w[2][0], g.s0 + g.len)
+          && near(w[1][1], 1.05) && near(w[3][0], room.byId.dining.s0 + 0.5) && near(w[3][1], 1)) || JSON.stringify(w);
+});
+
+window.report(results);
+</script>

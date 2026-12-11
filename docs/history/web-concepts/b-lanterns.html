@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B · Night garden</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; min-height:100vh; color:#f3ecff; font-family:"Fredoka", sans-serif; max-width:520px; margin:auto; overflow-x:hidden;
+  background: radial-gradient(120% 60% at 50% 0%, #2a1f4d 0%, #120f26 55%, #08070f 100%); }
+.sky { position:relative; height:330px; }
+.star { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; animation:tw 3s infinite ease-in-out; }
+@keyframes tw { 50% { opacity:.2; transform:scale(.6);} }
+.moon { position:absolute; right:26px; top:22px; width:46px; height:46px; border-radius:50%; background:#fff4d6; box-shadow: -10px 4px 0 0 #120f26 inset, 0 0 30px rgba(255,240,200,.35); }
+h1 { position:absolute; left:18px; top:18px; margin:0; font-family:"Caveat"; font-size:34px; color:#ffe9b8; transform:rotate(-3deg); }
+.hint { position:absolute; left:20px; top:58px; font-size:13px; color:#b9a9e0; }
+.string { position:absolute; left:-10%; width:120%; top:110px; height:80px; border-top:2px dashed rgba(255,255,255,.18); border-radius:50%; }
+.lantern { position:absolute; display:flex; flex-direction:column; align-items:center; gap:6px; transform-origin:top center; animation:sway 4s infinite ease-in-out; cursor:pointer; }
+.lantern:nth-child(odd) { animation-delay:-2s; }
+@keyframes sway { 50% { transform:rotate(4deg);} }
+.wire { width:2px; height:var(--h,30px); background:rgba(255,255,255,.3); }
+.glow { width:58px; height:70px; border-radius:46% 46% 40% 40%; background:radial-gradient(circle at 50% 40%, #fff 0 12%, var(--c) 45%, rgba(0,0,0,.25) 100%);
+  box-shadow:0 0 30px 6px var(--c); border:3px solid rgba(255,255,255,.25); position:relative; }
+.glow:before { content:""; position:absolute; top:-8px; left:16px; width:20px; height:8px; border-radius:4px 4px 0 0; background:#3a2f55; }
+.lantern.sel .glow { outline:3px solid #ffe9b8; outline-offset:6px; }
+.lname { font-size:13px; font-weight:600; background:rgba(10,8,20,.6); padding:2px 8px; border-radius:10px; white-space:nowrap; }
+.lname small { display:block; font-weight:400; color:#cbbdf0; font-size:11px; text-align:center; }
+.sheet { background:#1a1533; border-radius:28px 28px 0 0; padding:18px 16px 30px; box-shadow:0 -10px 30px rgba(0,0,0,.4); }
+.who { font-size:14px; color:#b9a9e0; } .who b { color:#fff; }
+.colourname { display:flex; align-items:center; gap:12px; font-size:24px; font-weight:600; margin:10px 0 14px; }
+.orb { width:44px; height:44px; border-radius:50%; background:#ffb347; box-shadow:0 0 22px #ffb347; }
+.pebbles { display:flex; flex-wrap:wrap; gap:10px; }
+.pebble { height:48px; padding:0 16px 0 10px; border-radius:24px 20px 26px 18px; border:0; background:#2a2350; color:#f3ecff; font:600 15px "Fredoka"; display:flex; align-items:center; gap:8px; }
+.pebble i { width:22px; height:22px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c); }
+.vine { margin:20px 0 6px; font-size:14px; color:#b9a9e0; display:flex; justify-content:space-between; }
+input[type=range] { -webkit-appearance:none; width:100%; height:40px; background:transparent; }
+input[type=range]::-webkit-slider-runnable-track { height:12px; border-radius:6px; background:linear-gradient(90deg,#2a2350,#ffd27a); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:34px; height:34px; margin-top:-11px; border-radius:50%; background:#ffe9b8; box-shadow:0 0 14px #ffd27a; }
+.bigbtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.bigbtns button { height:54px; border-radius:18px; border:0; font:600 16px "Fredoka"; }
+.sleep { background:#2a2350; color:#d9ccff; } .wake { background:#ffd27a; color:#3b2600; }
+.note { text-align:center; font-size:12px; color:#8f80b8; margin-top:16px; }
+</style></head><body>
+<div class="sky" id="sky">
+  <h1>evening lights</h1><div class="hint">tap a lantern</div><div class="moon"></div>
+  <div class="string"></div>
+  <div class="lantern sel" style="left:6%; top:96px; --h:20px"><div class="wire"></div><div class="glow" style="--c:#ffb347"></div><div class="lname">Ceiling<small>Amber · 85%</small></div></div>
+  <div class="lantern" style="left:28%; top:110px; --h:44px"><div class="wire"></div><div class="glow" style="--c:#ff6a3d"></div><div class="lname">Sconce L<small>Orange · 60%</small></div></div>
+  <div class="lantern" style="left:51%; top:110px; --h:44px"><div class="wire"></div><div class="glow" style="--c:#ff6a3d"></div><div class="lname">Sconce R<small>Orange · 60%</small></div></div>
+  <div class="lantern" style="left:74%; top:96px; --h:20px"><div class="wire"></div><div class="glow" style="--c:#c86bff"></div><div class="lname">Light bar<small>Purple · 35%</small></div></div>
+</div>
+<div class="sheet">
+  <div class="who">Painting: <b>Ceiling</b></div>
+  <div class="colourname"><span class="orb"></span>Amber · 40°</div>
+  <div class="pebbles">
+    <button class="pebble"><i style="--c:#ff4d4d"></i>Red</button><button class="pebble"><i style="--c:#ffb347"></i>Amber</button>
+    <button class="pebble"><i style="--c:#7dff9a"></i>Green</button><button class="pebble"><i style="--c:#5aa9ff"></i>Blue</button>
+    <button class="pebble"><i style="--c:#c86bff"></i>Purple</button><button class="pebble"><i style="--c:#fff1d6"></i>Candle</button>
+  </div>
+  <div class="vine"><span>Glow</span><span>85%</span></div>
+  <input type="range" value="85">
+  <div class="bigbtns"><button class="sleep">Lights to sleep</button><button class="wake">Wake them up</button></div>
+  <p class="note">Concept B · tap the lanterns</p>
+</div>
+<script>
+const sky = document.getElementById("sky");
+for (let i = 0; i < 40; i++) { const s = document.createElement("i"); s.className = "star";
+  s.style.left = Math.random() * 100 + "%"; s.style.top = Math.random() * 90 + "px"; s.style.animationDelay = -Math.random() * 3 + "s"; sky.prepend(s); }
+document.querySelectorAll(".lantern").forEach(l => l.onclick = () => {
+  document.querySelectorAll(".lantern").forEach(x => x.classList.remove("sel")); l.classList.add("sel");
+  document.querySelector(".who b").textContent = l.querySelector(".lname").firstChild.textContent;
+});
+</script>
+</body></html>

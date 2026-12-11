@@ -1,0 +1,46 @@
+# The phone app's checks. They need no Firebase file or key: nothing here builds the app.
+name: App checks
+
+on:
+  push:                    # main only: a branch's commits run once, through its pull request below
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app-checks.yml"
+  pull_request:            # the same, for a pull request into main that touches the app
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app-checks.yml"
+  schedule:
+    - cron: "37 11 * * 1"  # every Monday, 04:37 on the Pi's clock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.47.7"  # what the laptop in C:\dev builds with
+          channel: stable
+          cache: true
+      - name: Get the app's packages, exactly as locked
+        run: flutter pub get --enforce-lockfile
+      - name: Code checker
+        run: flutter analyze
+      - name: App tests
+        if: ${{ !cancelled() }}    # still reports when the code checker found something
+        run: flutter test --dart-define-from-file=../house.example.json

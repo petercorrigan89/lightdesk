@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "deny": ["mcp__visualize", "mcp__claude-in-chrome", "mcp__mcp-registry"]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.githooks/quick-tests\" --stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "skillOverrides": {
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:docs": "name-only",
+    "anthropic-skills:docx": "name-only",
+    "anthropic-skills:pptx": "name-only",
+    "anthropic-skills:xlsx": "name-only",
+    "anthropic-skills:pdf": "name-only",
+    "dataviz": "name-only",
+    "claude-api": "name-only",
+    "plugin-authoring": "name-only"
+  }
+}

@@ -1,0 +1,39 @@
+#!/bin/sh
+# The quick checks (about 10 s): the one-writer, one-director, one-clock, one-palette and output-stage structure tests,
+# and the server guard. Run by the pre-commit hook and by Claude Code's Stop hook (.claude/settings.json).
+# Quiet: prints nothing when they pass, only the failures when they don't.
+#   sh .githooks/quick-tests            (exit 1 on a failure)
+#   sh .githooks/quick-tests --stop     (the Stop hook: a failure exits 2, so Claude sees it and fixes it; it runs only
+#                                        when the checkout has uncommitted changes, so a chat that changed nothing,
+#                                        a manager's say, waits for nothing, and it's quiet where there's no .venv)
+QUICK="tests.test_single_writer tests.test_one_director_guard tests.test_one_clock tests.test_one_palette
+       tests.test_output_stage tests.test_server_guard"
+
+top=$(git rev-parse --show-toplevel) || exit 1
+cd "$top" || exit 1
+if [ "$1" = "--stop" ] && [ -z "$(git status --porcelain --untracked-files=normal -- '*.py')" ]; then
+    exit 0                                 # no Python changed since the last commit (which the pre-commit hook checked)
+fi
+# The venv lives in the main checkout (worktrees share it): the folder holding the shared .git.
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+for py in "$main/.venv/Scripts/python.exe" "$main/.venv/bin/python" "$top/.venv/Scripts/python.exe" "$top/.venv/bin/python"; do
+    [ -x "$py" ] && break
+done
+if [ ! -x "$py" ]; then
+    [ "$1" = "--stop" ] && exit 0      # a fresh clone or cloud session: nothing to run with
+    echo "quick-tests: no .venv found in $main" >&2
+    exit 1
+fi
+
+# shellcheck disable=SC2086  # the list splits into module names on purpose
+out=$("$py" -m unittest -q $QUICK 2>&1) && exit 0
+
+if [ "$1" = "--stop" ]; then
+    # Claude Code's Stop hook: exit 2 shows this to Claude. Once only: if it is already answering a failure, let it stop.
+    input=$(cat)
+    case "$input" in *'"stop_hook_active":true'* | *'"stop_hook_active": true'*) exit 0 ;; esac
+    { echo "The quick structure tests failed:"; echo "$out"; } >&2
+    exit 2
+fi
+{ echo "The quick structure tests failed:"; echo "$out"; } >&2
+exit 1

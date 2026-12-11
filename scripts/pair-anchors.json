@@ -1,0 +1,82 @@
+[
+ {
+  "id": "candle-2200k",
+  "name": "Candle 2200K",
+  "kelvin": 2200
+ },
+ {
+  "id": "soft-white-2500k",
+  "name": "Soft white 2500K",
+  "kelvin": 2500
+ },
+ {
+  "id": "warm-white-2700k",
+  "name": "Warm white 2700K",
+  "kelvin": 2700
+ },
+ {
+  "id": "neutral-white-4000k",
+  "name": "Neutral white 4000K",
+  "kelvin": 4000
+ },
+ {
+  "id": "cool-white-5000k",
+  "name": "Cool white 5000K",
+  "kelvin": 5000
+ },
+ {
+  "id": "daylight-6500k",
+  "name": "Daylight 6500K",
+  "kelvin": 6500
+ },
+ {
+  "id": "fire-1850k",
+  "name": "Fire 1850K",
+  "kelvin": 1850
+ },
+ {
+  "id": "embers",
+  "name": "Embers",
+  "rgb": [
+   255,
+   49,
+   0
+  ]
+ },
+ {
+  "id": "red",
+  "name": "Red",
+  "rgb": [
+   255,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "amber",
+  "name": "Amber",
+  "rgb": [
+   255,
+   170,
+   0
+  ]
+ },
+ {
+  "id": "green",
+  "name": "Green",
+  "rgb": [
+   0,
+   255,
+   0
+  ]
+ },
+ {
+  "id": "blue",
+  "name": "Blue",
+  "rgb": [
+   0,
+   64,
+   255
+  ]
+ }
+]

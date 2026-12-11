@@ -1,0 +1,462 @@
+{
+  "_note": "The virtual room's Demo reels (the Demo button). Each reel plays one stretch of one song straight through (no jumping about, so the desk keeps its beat), from 'from' to 'to' seconds, after the 'setup' controls (the app's own messages). Each scene starts at 'at' seconds into the song: its caption shows then, and its optional 'cue' (a demo_cue: a movement mode, or a drop) is sent half a bar ahead so it lands on the bar line at 'at'. Times come from rekordbox's phrases for the song. To show off a later feature, add a scene (or a reel) here; the player needs no change.",
+  "reels": [
+    {
+      "id": "look-calls-rotten-bones",
+      "title": "Three look calls on trial: desk A as shipped, desk B with them (Rotten Bones)",
+      "_note": "Director plan step C (27 Nov): python -m tools.virtual_room --a here --b here, then Demo. Desk B alone gets the look_trials message (\"to\": \"B\"): drop_hold, build_under and busier_peak (lightdesk/director.TRIALS). Desk A plays the shipped looks. Options to judge, not shipped changes. Times from renders of this reel (tools/reel_render.py --reel look-calls-rotten-bones --pane A|B).",
+      "song": "DUPLOCLP001 - 8. BunZer0 - Rotten Bones [MASTER].wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 140,
+      "from": 160.0,
+      "to": 250.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        },
+        {
+          "type": "look_trials",
+          "on": [
+            "drop_hold",
+            "build_under",
+            "busier_peak"
+          ],
+          "to": "B"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 160.5,
+          "caption": "2:40 Desk A plays the looks as shipped; desk B plays the same song with three look calls on trial. Same palette on both: Pink, Red, Magenta and Purple."
+        },
+        {
+          "at": 180.0,
+          "caption": "3:00 The build starts. Look call one: desk B's build climbs only to about 70 percent, so it stays a little dimmer than desk A and leaves the drop more room."
+        },
+        {
+          "at": 205.0,
+          "caption": "3:25 Late in the build the gap is clearest: desk B's long bar and bulbs sit lower than desk A's. Is that headroom worth it, or does B's build feel flat?"
+        },
+        {
+          "at": 219.5,
+          "caption": "3:39 Look call two, the drop: desk A's lift fades after half a beat; desk B holds the room at full brightness for two bars before easing back."
+        },
+        {
+          "at": 228.0,
+          "caption": "3:48 Back to the groove: both desks play the same again."
+        },
+        {
+          "at": 240.0,
+          "caption": "4:00 Look call three, halfway through the peak: where the long bar's pattern barely moves, desk B swaps it for a busier one. Watch the long bar for the next few bars."
+        }
+      ]
+    },
+    {
+      "id": "vine-cove",
+      "title": "The vine: hidden strip, glowing wall",
+      "_note": "The vine as it would be built: four outputs, a top runner along both walls with two shoots down through the art, the 5 mm COB strip in the dark stem (vine/housing/stem.scad), behind every frame except the flower panel and the forest photo. Captions only, no cues; the vine plays the bar's effects along it (Vine panel, Play: one). Look at the DJ wall (19 Nov).",
+      "song": "DUPLOCLP001 - 8. BunZer0 - Rotten Bones [MASTER].wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 140,
+      "from": 144.0,
+      "to": 270.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 144.0,
+          "caption": "The vine on the DJ wall: a slim dark stem about 20 mm wide. The strip faces the wall inside it, so you never see the LEDs, only soft light on the wall either side."
+        },
+        {
+          "at": 162.0,
+          "caption": "Where the vine meets a frame it goes behind it, and those LEDs are off, as if they weren't there. The strip itself stays whole; only the mapping turns them off."
+        },
+        {
+          "at": 180.0,
+          "caption": "Two places go over a frame and stay lit, like a real vine sometimes climbing in front: the flower panel here and the forest photo on the dining wall."
+        },
+        {
+          "at": 198.0,
+          "caption": "A top runner goes along both walls near the ceiling, round the corner, from four outputs: a climber up from the desk, the runner, and a shoot down through the art on each wall."
+        },
+        {
+          "at": 216.0,
+          "caption": "The glow lights the wall paint and the photos the way a lamp would, fading out softly with no hard edge, and it follows the stem round bends and corners."
+        },
+        {
+          "at": 234.0,
+          "caption": "The stem is a dark shape against the glow, like a real stem in silhouette. Where it crosses a frame, its screw tabs fix to the wall either side, never to the art."
+        },
+        {
+          "at": 252.0,
+          "caption": "A sketch, not a measurement: how bright and soft the wall glow really is depends on your paint and how far the stem sits off the wall. The test print settles it."
+        }
+      ]
+    },
+    {
+      "id": "every-hit",
+      "title": "Every hit on the bar",
+      "_note": "The same stretch as 'A build and a drop, heard live' (round 2), so the two compare moment for moment: run the room with desk A on round 2 and desk B on this (python -m tools.virtual_room --a git:52029c7 --b here). No cues. Hit counts per stretch from tools/listening_check/hits.py (18 Nov).",
+      "song": "DUPLOCLP001 - 8. BunZer0 - Rotten Bones [MASTER].wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 140,
+      "from": 144.0,
+      "to": 290.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 144.0,
+          "caption": "2:24 Nothing cued: the desk only listens. Watch the long bar: each kick punches out from its middle, each snare whips a slash end to end, each stab swells one half then the other."
+        },
+        {
+          "at": 166.0,
+          "caption": "2:46 The breakdown: hardly a hit (6 kicks in 8 bars), so the bar goes quiet with the music, a glow under it."
+        },
+        {
+          "at": 192.0,
+          "caption": "3:12 The hi-hats come in: every one a spark, a couple of LEDs flicking on somewhere new on the bar (77 in these 8 bars)."
+        },
+        {
+          "at": 198.0,
+          "caption": "3:18 The build: the bar fills in from both ends, its front ticking on the beat, then twice a beat, then four times as the drop nears."
+        },
+        {
+          "at": 219.6,
+          "caption": "3:40 The drop: a white-hot front sweeps from the middle to both ends in a sixth of a second, the whole bar lit behind it."
+        },
+        {
+          "at": 221.1,
+          "caption": "3:41 The wobble: the bar is carved by a wave that runs as fast as the bass swings and tightens as it swells, never black. Kicks and snares still hit over it."
+        },
+        {
+          "at": 250.0,
+          "caption": "4:10 Every other phrase the shapes turn round: kicks punch in from both ends, snares split from the middle outwards."
+        }
+      ]
+    },
+    {
+      "id": "every-hit-house",
+      "title": "Every hit, a house tune",
+      "song": "Huck Jorris - Promise (Saturna Remix) .wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 124,
+      "from": 60.0,
+      "to": 180.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "_note": "A second song in a different style (124 bpm melodic house, not dubstep), for the same hit layer. No cues. Counts per 8 bars from tools/listening_check/hits.py (18 Nov).",
+      "scenes": [
+        {
+          "at": 60.0,
+          "caption": "1:00 A house groove: hats spark across the bar (36 in 8 bars), kicks punch from the middle, claps slash end to end."
+        },
+        {
+          "at": 75.5,
+          "caption": "1:15 The breakdown: the drums fall away (4 kicks in 8 bars) and the bar settles to its pattern, a spark only where a hat is."
+        },
+        {
+          "at": 106.0,
+          "caption": "1:46 The drums come back: snares and stabs answer each other across the two halves of the bar."
+        },
+        {
+          "at": 121.0,
+          "caption": "2:01 Full groove: the busiest stretch (18 kicks, 21 claps, 41 hats in 8 bars), every one its own shape on the bar."
+        },
+        {
+          "at": 168.0,
+          "caption": "2:48 Thinning out: fewer hits, and the bar follows them down."
+        }
+      ]
+    },
+    {
+      "id": "tension-and-drops",
+      "title": "A build and a drop, heard live",
+      "_note": "No cues: everything here the desk finds itself from the music, live. Times from listening checks of this stretch (17 Nov, round 2).",
+      "song": "DUPLOCLP001 - 8. BunZer0 - Rotten Bones [MASTER].wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 140,
+      "from": 144.0,
+      "to": 290.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 144.0,
+          "caption": "Nothing cued from here: the desk is only listening. The groove before the breakdown, the beat on the lights."
+        },
+        {
+          "at": 166.0,
+          "caption": "The breakdown: the bass drops out and the room settles low, every light keeping a glow."
+        },
+        {
+          "at": 192.0,
+          "caption": "The hi-hats come in and tick round the room, one light after the next. It hears a build coming: the room pulls together, a hit every second beat, the colours narrowing to one."
+        },
+        {
+          "at": 198.0,
+          "caption": "Climbing: the more drums, the more tension. Hits every beat, then half beats near the top, the whole room lifting as it goes."
+        },
+        {
+          "at": 217.7,
+          "caption": "The breath before the drop: the lights dip deep and hold it (never black)."
+        },
+        {
+          "at": 219.6,
+          "caption": "The drop, found by the desk itself: every light in the room jumps up together, with a colour turn. An arrival."
+        },
+        {
+          "at": 221.1,
+          "caption": "Then the lights ride the sub-bass wobble, swelling and dipping with it but never going black, and open out into the drop's own move."
+        },
+        {
+          "at": 233.0,
+          "caption": "The drop carries on: the wobble in every light, the hats ticking round on top, the move changing on the phrase."
+        }
+      ]
+    },
+    {
+      "id": "beat-you-can-see",
+      "title": "A beat you can see",
+      "song": "DUPLOCLP001 - 8. BunZer0 - Rotten Bones [MASTER].wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 140,
+      "from": 114.0,
+      "to": 232.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 114.0,
+          "caption": "The beat you can see: the bar, the sconces and the island pulse on every beat, beat 1 hardest. The ceiling washes.",
+          "cue": {
+            "mode": "together",
+            "why": "Peak"
+          }
+        },
+        {
+          "at": 123.4,
+          "caption": "A new phrase, so a new move, landing on the bar line: a chase round the room, one light a beat.",
+          "cue": {
+            "mode": "chase",
+            "why": "Peak"
+          }
+        },
+        {
+          "at": 137.1,
+          "caption": "Call and response: the front wall carries a bar, the kitchen answers the next.",
+          "cue": {
+            "mode": "call",
+            "why": "Peak"
+          }
+        },
+        {
+          "at": 150.9,
+          "caption": "Mirrored pairs: the sconces on 1 and 3, the island on 2 and 4, the bar on every beat. It changed on the phrase.",
+          "cue": {
+            "mode": "mirror",
+            "why": "Peak"
+          }
+        },
+        {
+          "at": 164.6,
+          "caption": "The breakdown: everything pulls back to a slow wash. No beat, just colour.",
+          "cue": {
+            "mode": "wash",
+            "why": "Breakdown"
+          }
+        },
+        {
+          "at": 198.9,
+          "caption": "The build: the lights pull together as it climbs.",
+          "cue": {
+            "mode": "together",
+            "why": "Building"
+          }
+        },
+        {
+          "at": 219.4,
+          "caption": "The drop: every light together on beat 1, the ceiling joining in on the hits.",
+          "cue": {
+            "mode": "together",
+            "why": "Drop",
+            "drop": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "director-rotten-bones",
+      "title": "The director: one lead at a time (Rotten Bones)",
+      "_note": "Director step 1 (18 Nov): the same stretch side by side, desk A before the director and desk B with it (python -m tools.virtual_room --a git:fcfd0cb --b here, then Demo). No cues: the director hears it all. Times from tools/listening_check/phrase_lines.py. Re-captioned for step 3 chunk C (24 Nov): club moves, the ramp, the breath and the drop on beat one; times from a render of this reel. Step 3 chunk E (25 Nov): the vine scene at 272.5 needs the vine light with its zones in the state (render with --state pointing at a copy that has it); the page does not draw the desk's vine yet, so check it in the rendered frames.",
+      "song": "DUPLOCLP001 - 8. BunZer0 - Rotten Bones [MASTER].wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 140,
+      "from": 144.0,
+      "to": 290.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 144.0,
+          "caption": "The peak: the kick leads and the wobble carves the bar."
+        },
+        {
+          "at": 166.0,
+          "caption": "The build starts: a fill climbs the bar, and a runner shoots toward the middle on every beat."
+        },
+        {
+          "at": 199.0,
+          "caption": "The ramp: the whole room slowly gets brighter toward the drop, and the hits drop to half."
+        },
+        {
+          "at": 207.0,
+          "caption": "A breath: the room thins out, then the last push into the drop."
+        },
+        {
+          "at": 220.0,
+          "caption": "The drop on beat one: one bright blinder flash, then the whole room lands."
+        },
+        {
+          "at": 233.0,
+          "caption": "A short strobe on the beat; the bar's own hits step back while it runs."
+        },
+        {
+          "at": 248.0,
+          "caption": "Sparkle: quick single points of light flick around the room."
+        },
+        {
+          "at": 261.0,
+          "caption": "A chase runs round the room, one light after another."
+        },
+        {
+          "at": 272.5,
+          "caption": "The vine: one bright spot runs up the climber, along the top runner and out down both shoots, in under a second."
+        }
+      ]
+    },
+    {
+      "id": "director-house",
+      "title": "The director: one lead at a time (Promise, Saturna remix)",
+      "_note": "Director step 1 (18 Nov): the same stretch side by side, desk A before the director and desk B with it (python -m tools.virtual_room --a git:fcfd0cb --b here, then Demo). No cues: the director hears it all. Times from tools/listening_check/phrase_lines.py.",
+      "song": "Huck Jorris - Promise (Saturna Remix) .wav",
+      "folder": "~/Music/PioneerDJ/Collection",
+      "bpm": 124,
+      "from": 60.0,
+      "to": 180.0,
+      "setup": [
+        {
+          "type": "mode_set",
+          "mode": "music"
+        },
+        {
+          "type": "mode_tune",
+          "mode": "music",
+          "vibe": "hype",
+          "palette": "mine-deep-favez"
+        }
+      ],
+      "scenes": [
+        {
+          "at": 60.0,
+          "caption": "Kick first, then a fill runs along the bar."
+        },
+        {
+          "at": 69.8,
+          "caption": "Groove with no steady kick: the hats lead, the stabs support."
+        },
+        {
+          "at": 77.6,
+          "caption": "The breakdown: a slow glow, no hits."
+        },
+        {
+          "at": 87.2,
+          "caption": "The build: a fill runs along the bar."
+        },
+        {
+          "at": 115.0,
+          "caption": "A long build: the fill keeps running along the bar."
+        },
+        {
+          "at": 149.6,
+          "caption": "Back in: the kick leads, the stabs support. Not a drop, so no lift."
+        },
+        {
+          "at": 151.2,
+          "caption": "It falls away again: the pad glows, then the kick comes back with the hats."
+        },
+        {
+          "at": 167.3,
+          "caption": "Another fill along the bar before the kick returns."
+        }
+      ]
+    }
+  ]
+}

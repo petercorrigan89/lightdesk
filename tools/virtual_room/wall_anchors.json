@@ -1,0 +1,58 @@
+{
+  "_about": "Where each wall photo sits on its wall: points picked in the photo (px across from its left edge, py down from its top row, full-size pixels) and where they really are (u: metres along the wall from its start, as the room's wall run goes; h: metres above the floor). source 'tape' is Peter's tape measure; 'assumed' is a guess, used only where the tape can't fix that axis on its own. wallfit.py fits a scale and offset per axis (no perspective) and checks every tape point against it. Change a point here and run: python tools/virtual_room/wallfit.py",
+  "tolerance_m": 0.015,
+  "misread_px": 1,
+  "walls": {
+    "dj": {
+      "photo": "design/walls/dj.jpg",
+      "size_px": [2108, 980],
+      "anchors": [
+        {"what": "MURGE frame, top-left corner (its left edge)", "px": 345, "u": 0.572, "source": "tape", "note": "22 1/2 in from the TV-wall corner, Peter 25 Nov"},
+        {"what": "big painting, top-left corner (its left edge)", "px": 1244.5, "u": 2.390, "source": "tape", "note": "71 7/8 in from the dining-wall corner, Peter 25 Nov: 4.216 - 1.826"},
+        {"what": "ceiling line", "py": 11.4, "h": 2.108, "source": "tape", "note": "83 in floor to ceiling, Peter 27 Nov; the row is where the ceiling meets the wall in the photo"},
+        {"what": "big painting, top edge", "py": 88.5, "h": 1.956, "source": "tape", "note": "77 in floor to the frame's top, Peter 27 Nov"},
+        {"what": "big painting, bottom edge", "py": 598, "h": 0.870, "source": "tape", "note": "34 1/4 in from the floor, Peter 27 Nov; replaces the assumed floor row (the floor is painted out of the photo)"}
+      ]
+    },
+    "dining": {
+      "photo": "design/walls/dining.jpg",
+      "size_px": [1473, 980],
+      "anchors": [
+        {"what": "forest photo frame, left edge", "px": 619.5, "u": 1.210, "source": "tape", "note": "47 5/8 in from the DJ-wall corner, Peter 25 Nov"},
+        {"what": "forest photo frame, right edge", "px": 884.5, "u": 1.737, "source": "tape", "note": "its left edge plus its taped width, 52.7 cm (Peter 26 Nov)"},
+        {"what": "eye and roses frame, right edge", "px": 1376.5, "u": 2.705, "source": "tape", "note": "106 1/2 in from the DJ-wall corner, Peter 25 Nov"},
+        {"what": "forest photo frame, top edge", "py": 160.5, "h": 1.778, "source": "tape", "note": "70 in from the floor, Peter 27 Nov"},
+        {"what": "forest photo frame, bottom edge", "py": 369.5, "h": 1.3526, "source": "tape", "note": "53 1/4 in from the floor, Peter 27 Nov"},
+        {"what": "eye and roses frame, top edge", "py": 159.5, "h": 1.7844, "source": "tape", "note": "70 1/4 in from the floor, Peter 27 Nov"},
+        {"what": "eye and roses frame, bottom edge", "py": 342.5, "h": 1.4097, "source": "tape", "note": "55 1/2 in from the floor, Peter 27 Nov"},
+        {"what": "photo's top row is the ceiling", "py": 0, "h": 2.108, "source": "assumed", "note": "the old placement; shown for comparison, the tape decides this axis"},
+        {"what": "photo's bottom row is the floor", "py": 980, "h": 0, "source": "assumed", "note": "the old placement; shown for comparison, the tape decides this axis"}
+      ]
+    },
+    "kitchenback": {
+      "photo": "design/walls/kitchenback.jpg",
+      "size_px": [1352, 980],
+      "anchors": [
+        {"what": "photo's left edge is the dining wall's end", "px": 0, "u": 0, "source": "assumed", "note": "the upper cabinets by the peninsula"},
+        {"what": "photo's right edge, at the photo's own scale", "px": 1352, "u": 2.973, "source": "assumed", "note": "square pixels: the height's 2.199 mm a pixel carried across"},
+        {"what": "photo's top row is the ceiling", "py": 0, "h": 2.108, "source": "assumed", "note": "no tape on this wall's upper half"},
+        {"what": "back of the worktop", "py": 522.5, "h": 0.959, "source": "tape", "note": "37 3/4 in, the island's height, Peter 27 Nov"}
+      ]
+    },
+    "tv": {
+      "photo": "design/walls/tv.jpg",
+      "size_px": [1834, 980],
+      "anchors": [
+        {"what": "photo's left edge is the wall's left corner", "px": 0, "u": 0, "source": "assumed", "note": "the old placement; shown for comparison, the tape decides this axis. The old right-edge anchor (px 1834 at 3.445 m, the wall less the record cabinet) was wrong: the TV tapes put the photo's right edge at the DJ corner"},
+        {"what": "bookshelf moulding, outside edge", "px": 197, "u": 0.3683, "source": "tape", "note": "14 1/2 in from the tiger-wall corner, Peter 27 Nov"},
+        {"what": "bookshelf moulding, inside edge", "px": 226, "u": 0.4318, "source": "tape", "note": "17 in from the tiger-wall corner, Peter 27 Nov"},
+        {"what": "right sconce, centre", "px": 1003, "u": 2.0447, "source": "tape", "note": "80 1/2 in from the tiger-wall corner, Peter 27 Nov; the left sconce (7 1/2 in) is hidden behind the mirror in this photo"},
+        {"what": "TV, centre between its edges", "px": 1494.5, "u": 3.08295, "source": "tape", "note": "edges taped at 97 and 145 3/4 in, Peter 27 Nov; seen at px 1190.5 and 1798.5. The TV hangs a few cm off the wall, nearer the camera, so it looks about 1.7% wider than the wall behind it (its edges sit 2.0 and 1.1 cm off a wall fit); its centre is what lines up with the wall"},
+        {"what": "TV, top edge", "py": 161, "h": 1.7844, "source": "tape", "note": "70 1/4 in from the floor, Peter 27 Nov"},
+        {"what": "TV, bottom edge", "py": 499, "h": 1.0668, "source": "tape", "note": "42 in from the floor, Peter 27 Nov"},
+        {"what": "photo's top row is the ceiling", "py": 0, "h": 2.108, "source": "assumed", "note": "the old placement; shown for comparison, the tape decides this axis"},
+        {"what": "photo's bottom row is the floor", "py": 980, "h": 0, "source": "assumed", "note": "the old placement; shown for comparison, the tape decides this axis"}
+      ]
+    }
+  }
+}

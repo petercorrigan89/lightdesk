@@ -1,0 +1,1408 @@
+{
+ "_about": "How the virtual room draws Peter's lights. Floor plan positions come from room.json (the desk's own plan); this file adds what the plan doesn't hold: heights, fixture shapes, how bright each kind of light is, how quickly it shows a change, and where the lights off the plan (lamps, hallway) are. Values marked guess are guesses to be corrected by Peter; the rest are from the lights' data or the desk's own measurements. Metres, from the TV wall's left corner, as room.json. Shapes and furniture follow Peter's photos and walk-through video of 9 Nov 2026 (side-session notes, room-photos).",
+ "ceiling": {
+  "height": 2.108,
+  "_note": "Peter measured floor to ceiling, 27 Nov 2026: 83 in (2.108 m), the same everywhere in the basement. The 16 Nov figure, 77 in (1.96 m), turned out to be floor to the top of the big eye painting's frame on the DJ wall (Peter, 27 Nov), not the ceiling; the wall photos are scaled from these facts (walls)."
+ },
+ "outline": {
+  "_note": "The room as Peter's tape has it (sketch and tape, 16 Nov 2026), metres from the TV wall's left corner: x along the TV wall, y into the room (negative: beyond the TV wall's line). Each wall runs from its corner to the next, round the room with the room on its left. Measured: TV wall 149 in (3.785), DJ wall 166 in (4.216), dining wall 116 in (2.946) to the peninsula, kitchen back wall 155 in on (so its far corner is at x = 3.785 - 6.883 = -3.098), the tiger wall 59 in (1.50), the hallway 157 in long on its panel-box side (3.988) and 38 in wide (0.965), and the jog by the TV wall's left corner 14 in (0.356; Peter, 17 Nov 2026), straight out from the TV wall's line (the TV-wall photo shows the TV wall ending in an outside corner with the jog's face hidden behind it; the hall-entry photo shows that face between the tiger wall and the TV wall). The far wall, the tiger wall and the hallway from Peter's tape (27 Nov 2026): the far wall crosses the TV wall's line 90 7/8 in (2.308) from the TV wall's left corner (re-taped: the 167 in of the same day went to the dining/kitchen wall by mistake) and runs from the kitchen's far corner (the back wall's 116 + 155 in), so it leans 10.61 degrees off square to the back wall. Peter, 17 Nov: the kitchen's far wall runs straight on as the hallway's kitchen-side wall, no step. The hallway is 38 in wide square to that line, so the tiger wall's far corner (by the panel box), 66.5 in (1.689) from the TV wall's left corner, sits 38 in off it: the tiger wall heads 40.94 degrees below the TV wall's line (49.1 off straight out; the sketch drew about 64, the photo estimate was 60) and comes out 56.5 in long, 2.5 in short of its 59 in tape. That 2.5 in is the misclosure, left on the tiger wall: the 66.5 in and the 59 in can't both hold with the 90 7/8 and the 38, and the 66.5 is the one named for the fit. Across the room the back wall's 271 in (6.883) against the TV wall's 149 + the tiger wall's 42.7 across (1.084) + the hallway's 38 (0.965) leaves 41.4 in (1.052), taken up by the far wall's lean. The photos back each tape figure: the dining wall's 116 by the futon and an outlet plate in the dining photo, the 155 by the kitchen photo's cabinets (24 in dishwasher, 33 in sink base, 28 in base, filler, the far wall's run 25 deep: 119 in past the 36 in peninsula), the tiger wall's 59 by the 4-gang switch plate in the hall-entry photo. The hallway's mouth is the tiger wall's far end, 1.296 beyond the TV wall's line; the hallway runs on along that line. floor and hall_floor: four-cornered pieces that tile the outline (tests check their area).",
+  "walls": [
+   [
+    "tv",
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    "dj",
+    [
+     3.785,
+     0
+    ]
+   ],
+   [
+    "dining",
+    [
+     3.785,
+     4.216
+    ]
+   ],
+   [
+    "kitchenback",
+    [
+     0.839,
+     4.216
+    ]
+   ],
+   [
+    "kitchen",
+    [
+     -3.098,
+     4.216
+    ]
+   ],
+   [
+    "hallfar",
+    [
+     -2.0655,
+     -1.2958
+    ]
+   ],
+   [
+    "hallend",
+    [
+     -1.2979,
+     -5.3931
+    ]
+   ],
+   [
+    "hallnear",
+    [
+     -0.3492,
+     -5.2154
+    ]
+   ],
+   [
+    "tiger",
+    [
+     -1.0835,
+     -1.2958
+    ]
+   ],
+   [
+    "jog",
+    [
+     0.0,
+     -0.356
+    ]
+   ]
+  ],
+  "hall_walls": [
+   "hallfar",
+   "hallend",
+   "hallnear"
+  ],
+  "hallway": {
+   "y": -1.2958,
+   "from": -2.0655,
+   "to": -1.0835,
+   "top": 1.9495,
+   "_note": "the hallway's mouth: its line (plan y), from x to x, and the bulkhead's bottom (MEASURED: 76.75 in, 1.9495 m, Peter's tape 27 Nov 2026)"
+  },
+  "floor": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     3.785,
+     0
+    ],
+    [
+     3.785,
+     4.216
+    ],
+    [
+     0,
+     4.216
+    ]
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     4.216
+    ],
+    [
+     -3.098,
+     4.216
+    ],
+    [
+     -2.0655,
+     -1.2958
+    ]
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    [
+     -2.0655,
+     -1.2958
+    ],
+    [
+     -1.0835,
+     -1.2958
+    ],
+    [
+     0.0,
+     -0.356
+    ]
+   ]
+  ],
+  "hall_floor": [
+   [
+    [
+     -2.0655,
+     -1.2958
+    ],
+    [
+     -1.0835,
+     -1.2958
+    ],
+    [
+     -0.3492,
+     -5.2154
+    ],
+    [
+     -1.2979,
+     -5.3931
+    ]
+   ]
+  ]
+ },
+ "surfaces": {
+  "_note": "Share of light each surface reflects (albedo, linear). Guesses for a room with pale walls and a mid floor.",
+  "wall": [
+   0.7,
+   0.68,
+   0.64
+  ],
+  "ceiling": [
+   0.78,
+   0.77,
+   0.75
+  ],
+  "floor": [
+   0.42,
+   0.29,
+   0.18
+  ],
+  "sofa": [
+   0.22,
+   0.22,
+   0.24
+  ],
+  "island": [
+   0.55,
+   0.53,
+   0.5
+  ],
+  "island_top": [
+   0.3,
+   0.3,
+   0.31
+  ],
+  "tv": [
+   0.02,
+   0.02,
+   0.02
+  ],
+  "fixture": [
+   0.12,
+   0.12,
+   0.12
+  ],
+  "lamp_base": [
+   0.15,
+   0.14,
+   0.13
+  ],
+  "hallway": [
+   0.58,
+   0.56,
+   0.52
+  ],
+  "rug": [
+   0.55,
+   0.54,
+   0.52
+  ],
+  "shelf": [
+   0.72,
+   0.71,
+   0.68
+  ],
+  "books": [
+   0.3,
+   0.26,
+   0.22
+  ],
+  "speaker": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "wood_dark": [
+   0.12,
+   0.08,
+   0.06
+  ],
+  "painting_yellow": [
+   0.7,
+   0.48,
+   0.08
+  ],
+  "painting_dark": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "frame": [
+   0.2,
+   0.15,
+   0.1
+  ],
+  "dj": [
+   0.1,
+   0.1,
+   0.11
+  ],
+  "table": [
+   0.1,
+   0.07,
+   0.06
+  ],
+  "cabinet": [
+   0.72,
+   0.71,
+   0.68
+  ],
+  "fridge": [
+   0.75,
+   0.75,
+   0.74
+  ],
+  "plant": [
+   0.06,
+   0.13,
+   0.05
+  ],
+  "futon": [
+   0.6,
+   0.59,
+   0.57
+  ],
+  "appliance": [
+   0.74,
+   0.73,
+   0.7
+  ],
+  "doorway": [
+   0.03,
+   0.03,
+   0.03
+  ]
+ },
+ "kinds": {
+  "_note": "lumens: light at full (white LEDs for whites, the colour LEDs for colours; the colour figure is for (255,255,255) mixed). delay: seconds from the desk sending to the light showing it; fade: the light's own smoothing (seconds to get most of the way). From the drivers' own figures (lightdesk/drivers.py) and the WLED data; the colour lumens are estimates.",
+  "wled_bulb": {
+   "lumens_white": 1000,
+   "lumens_colour": 300,
+   "delay": 0.03,
+   "fade": 0.0,
+   "_source": "Athom LB01 WLED bulb: about 1000 lm from the warm + cool white LEDs; the colour figure is an estimate. WLED shows each frame at once (driver latency 0.03 s)."
+  },
+  "wled": {
+   "lumens_per_led": 6.0,
+   "delay": 0.03,
+   "fade": 0.0,
+   "_source": "WS2812-style LEDs, about 6 lm each at full white; WLED shows each frame at once (driver latency 0.03 s, Wi-Fi)."
+  },
+  "wisp": {
+   "lumens": 150,
+   "delay": 0.5,
+   "fade": 1.5,
+   "_source": "Lamp OS lamps: the mesh eases between palettes over about 1.5 s; the driver allows 0.5 s. Lumens a guess. Peter's photos show two fabric-shade table lamps either side of the speakers; whether these are Lamp OS lamps is not confirmed."
+  }
+ },
+ "lights": {
+  "sconceL": {
+   "fixture": "sconce",
+   "_note": "photo: up/down wall washer beside the built-in bookshelf"
+  },
+  "sconceR": {
+   "fixture": "sconce",
+   "_note": "photo: up/down wall washer beside the built-in bookshelf"
+  },
+  "bar": {
+   "fixture": "bar",
+   "aim": [
+    0,
+    1,
+    -0.35
+   ],
+   "_note": "108 LEDs on the floor under the TV, behind the speakers and sub, washing the wall up (photo). MEASURED 60.25 in long (1.5304 m, Peter 27 Nov 2026), centred under the TV."
+  },
+  "ceiling1": {
+   "fixture": "dome",
+   "_note": "photo: the sofa light is a round flush dome, about 45 cm across (its bulbs at 2.07 m, measured 27 Nov, under the 2.108 m ceiling)"
+  },
+  "ceiling2": {
+   "fixture": "dome",
+   "_note": "photo: the sofa light is a round flush dome, about 45 cm across (its bulbs at 2.07 m, measured 27 Nov, under the 2.108 m ceiling)"
+  },
+  "ceiling3": {
+   "fixture": "dome",
+   "_note": "photo: the sofa light is a round flush dome, about 45 cm across (its bulbs at 2.07 m, measured 27 Nov, under the 2.108 m ceiling)"
+  },
+  "island": {
+   "fixture": "lantern",
+   "_note": "photo: one square paper lattice lantern over the kitchen peninsula, both bulbs inside it; place taped (27 Nov 2026, plan_fix newer_than_pi), height (its bottom) a guess"
+  },
+  "island2": {
+   "fixture": "lantern",
+   "_note": "photo: one square paper lattice lantern over the kitchen peninsula, both bulbs inside it; place taped (27 Nov 2026, plan_fix newer_than_pi), height (its bottom) a guess"
+  },
+  "hall1": {
+   "fixture": "sconce",
+   "x": -1.01,
+   "y": -2.07,
+   "height": 1.7145,
+   "facing": [
+    -0.983,
+    -0.184
+   ],
+   "_note": "a glass sconce on the hallway's panel-box side. MEASURED (Peter's tape, 27 Nov 2026): 30.5 in (0.775 m) along that wall from the hallway's mouth (the tiger wall's end); x, y are that point on the outline's panel-box wall, moved 0.07 m out from it into the hallway (the sconce's depth, a guess), facing straight out from it. MEASURED: centred 67.5 in (1.7145 m) off the floor (Peter's tape, 27 Nov 2026, the same as the living room's). ASSUMED: which bulb is which. The hallway is off the desk's plan (lights.json rooms: on_plan false), so this is its height's one source."
+  },
+  "hall2": {
+   "fixture": "sconce",
+   "x": -0.537,
+   "y": -4.592,
+   "height": 1.7145,
+   "facing": [
+    -0.983,
+    -0.184
+   ],
+   "_note": "a glass sconce on the hallway's panel-box side. MEASURED (Peter's tape, 27 Nov 2026): 131.5 in (3.340 m) along that wall from the hallway's mouth (the tiger wall's end); x, y are that point on the outline's panel-box wall, moved 0.07 m out from it into the hallway (the sconce's depth, a guess), facing straight out from it. MEASURED: centred 67.5 in (1.7145 m) off the floor (Peter's tape, 27 Nov 2026, the same as the living room's). ASSUMED: which bulb is which. The hallway is off the desk's plan (lights.json rooms: on_plan false), so this is its height's one source."
+  }
+ },
+ "lamps": {
+  "_note": "Peter has six Lamp OS lamps (bounty, geenie, foxglove, striated, strange, gatsby), one light to the desk (lamps, through the wisp). Where they stand is Peter's plan (room.json: Bounty below the right sconce, Geenie on the stereo cabinet), matched by name (x, y here are the plan's own, 10 Nov, for a plan copy from before they were on it). Added here: height, floor to the bulb (27 Nov 2026: Bounty 41 in and Geenie 75 in ESTIMATED by Peter from memory with the lamps away; Striated 45 in = 1.143 m MEASURED with his tape), and at, 0-1 along the wisp's palette where each is drawn. A lamp off the plan (Striated, in the hallway) has its x, y here, with its own _note on what is measured.",
+  "list": [
+   {
+    "name": "Bounty",
+    "x": 1.98,
+    "y": 0.25,
+    "height": 1.041,
+    "at": 0.08
+   },
+   {
+    "name": "Geenie",
+    "x": 3.615,
+    "y": 0.25,
+    "height": 1.905,
+    "at": 0.58
+   },
+   {
+    "name": "Striated",
+    "x": -0.518,
+    "y": -5.144,
+    "height": 1.143,
+    "at": 0.33,
+    "_note": "On a table by the front door, in the hallway (off the desk's plan). MEASURED (Peter's tape, 27 Nov 2026): the table's centre 153 in (3.886 m) along the panel-box wall from the hallway's mouth, the lamp 6 in (0.152 m) out from that wall; x, y are that point from the outline's panel-box wall. MEASURED: the bulb 45 in (1.143 m) off the floor (Peter's tape, 27 Nov 2026). ASSUMED: at 0.33, a spot of its own between Bounty's and Geenie's (Lamp OS picks its spots from the lamp's own address, not seen for Striated)."
+   }
+  ]
+ },
+ "furniture": {
+  "tv_height": [
+   1.0668,
+   1.7844
+  ],
+  "sofa": {
+   "seat": 0.45,
+   "back": 0.85,
+   "arm": 0.62,
+   "back_depth": 0.2
+  },
+  "island_height": 0.959
+ },
+ "views": {
+  "_note": "Camera places: eye position and where it looks. The sofa view is from Peter's seat.",
+  "sofa": {
+   "label": "From the sofa",
+   "eye": [
+    2.235,
+    1.15,
+    3.8
+   ],
+   "look": [
+    2.05,
+    1.0,
+    0.0
+   ],
+   "fov": 76
+  },
+  "kitchen": {
+   "label": "From the kitchen",
+   "eye": [
+    -1.2,
+    1.6,
+    2.9
+   ],
+   "look": [
+    2.9,
+    0.95,
+    0.9
+   ],
+   "fov": 74
+  },
+  "corner": {
+   "label": "Whole room",
+   "eye": [
+    3.585,
+    1.82,
+    4.05
+   ],
+   "look": [
+    0.4,
+    0.6,
+    0.4
+   ],
+   "fov": 80
+  },
+  "above": {
+   "label": "From above",
+   "eye": [
+    0.34,
+    13.5,
+    -0.37
+   ],
+   "look": [
+    0.34,
+    0.0,
+    -0.49
+   ],
+   "fov": 50
+  },
+  "tokitchen": {
+   "label": "Towards the kitchen",
+   "eye": [
+    3.185,
+    1.55,
+    2.3
+   ],
+   "look": [
+    -1.6,
+    0.9,
+    2.4
+   ],
+   "fov": 74
+  },
+  "djwall": {
+   "label": "DJ wall, straight on",
+   "eye": [
+    0.965,
+    0.98,
+    2.108
+   ],
+   "look": [
+    3.785,
+    0.98,
+    2.108
+   ],
+   "fov": 47
+  },
+  "diningwall": {
+   "label": "Dining wall, straight on",
+   "eye": [
+    2.312,
+    1.0,
+    0.3
+   ],
+   "look": [
+    2.312,
+    1.0,
+    4.216
+   ],
+   "fov": 36
+  },
+  "hallway": {
+   "label": "Towards the hallway",
+   "eye": [
+    -0.6,
+    1.5,
+    3.2
+   ],
+   "look": [
+    -1.57,
+    1.0,
+    -2.5
+   ],
+   "fov": 70
+  }
+ },
+ "extras": {
+  "_note": "Boxes from the photos and walk-through video: x, y (floor plan, centre), w (across), d (deep), h (tall), from (height of the bottom), surface. Re-anchored to Peter's tape (17 Nov 2026): things measured from the DJ wall (its art, the record cabinet, the DJ stand, the dining wall's art, the futon, the stools, the upper cabinets by the peninsula) keep their distance from it; things on the TV wall sit where its photo has them at the tape's scale (x = (photo x - 0.488) x 0.939, as room-json-corrections); the kitchen's far-wall pieces stand against its far wall, turned with it (turn: degrees the box is turned, its w side from along x towards along y). shape plant: drawn as a pot, trunk and leaves inside the box, not as a box. Kitchen positions marked ESTIMATED are worked out from the kitchen photo and the tape, not measured. Rebuilt from the photos and walk-through video (17 Nov 2026): the kitchen's far wall reads, from the back wall's corner, corner base, stove under the microwave, a narrow base, the fridge, about 0.5 m of wall (thermostat), the bedroom door, then framed prints up to the hallway; its pieces are placed by their distance along that wall (photo proportions at standard sizes: 30 in stove and fridge, 15 in base), ESTIMATED within about 0.2 m. The fridge had been left across the hallway's mouth when the step-in wall went.",
+  "list": [
+   {
+    "what": "built-in bookshelf (white, recessed)",
+    "x": 1.051,
+    "y": 0.12,
+    "w": 1.345,
+    "d": 0.24,
+    "h": 1.667,
+    "from": 0.376,
+    "surface": "shelf",
+    "in_photo": true
+   },
+   {
+    "what": "books",
+    "x": 1.051,
+    "y": 0.18,
+    "w": 1.249,
+    "d": 0.12,
+    "h": 1.484,
+    "from": 0.484,
+    "surface": "books",
+    "in_photo": true
+   },
+   {
+    "what": "side table, under Bounty (plan)",
+    "x": 1.978,
+    "y": 0.3,
+    "w": 0.45,
+    "d": 0.4,
+    "h": 0.65,
+    "from": 0,
+    "surface": "table"
+   },
+   {
+    "what": "left speaker",
+    "x": 2.349,
+    "y": 0.25,
+    "w": 0.24,
+    "d": 0.26,
+    "h": 0.4,
+    "from": 0.62,
+    "surface": "speaker"
+   },
+   {
+    "what": "left speaker stand",
+    "x": 2.349,
+    "y": 0.25,
+    "w": 0.18,
+    "d": 0.2,
+    "h": 0.62,
+    "from": 0,
+    "surface": "speaker"
+   },
+   {
+    "what": "right speaker",
+    "x": 3.298,
+    "y": 0.25,
+    "w": 0.24,
+    "d": 0.26,
+    "h": 0.4,
+    "from": 0.62,
+    "surface": "wood_dark"
+   },
+   {
+    "what": "right speaker stand",
+    "x": 3.298,
+    "y": 0.25,
+    "w": 0.18,
+    "d": 0.2,
+    "h": 0.62,
+    "from": 0,
+    "surface": "speaker"
+   },
+   {
+    "what": "subwoofer",
+    "x": 2.809,
+    "y": 0.3,
+    "w": 0.36,
+    "d": 0.36,
+    "h": 0.36,
+    "from": 0,
+    "surface": "speaker"
+   },
+   {
+    "what": "rug",
+    "x": 2.734,
+    "y": 1.3,
+    "w": 1.8,
+    "d": 1.4,
+    "h": 0.015,
+    "from": 0,
+    "surface": "rug"
+   },
+   {
+    "what": "record cabinet, against the DJ wall at the TV wall's corner (photo)",
+    "x": 3.615,
+    "y": 0.415,
+    "w": 0.34,
+    "d": 0.83,
+    "h": 1.12,
+    "from": 0,
+    "surface": "wood_dark"
+   },
+   {
+    "what": "DJ stand, against the DJ wall (photo: 0.8 to 2.0 m along it)",
+    "x": 3.485,
+    "y": 1.4,
+    "w": 0.55,
+    "d": 1.0,
+    "h": 0.95,
+    "from": 0,
+    "surface": "dj"
+   },
+   {
+    "what": "futon mattress and pillows",
+    "x": 2.18,
+    "y": 3.926,
+    "w": 1.25,
+    "d": 0.5,
+    "h": 0.12,
+    "from": 0.45,
+    "surface": "futon"
+   },
+   {
+    "what": "kitchen far wall: corner base cabinets, to 0.965 m along the far wall from the back wall's corner (photos; ESTIMATED: 25 in corner plus a 12 in base; starting 0.125 m along, where the back wall meets it off square)",
+    "x": -2.7024,
+    "y": 3.7354,
+    "w": 0.6,
+    "d": 0.84,
+    "h": 0.919,
+    "from": 0,
+    "surface": "cabinet",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: worktop over the corner base",
+    "x": -2.6854,
+    "y": 3.7394,
+    "w": 0.635,
+    "d": 0.84,
+    "h": 0.04,
+    "from": 0.919,
+    "surface": "island_top",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: stove, white, 30 in, 0.94 to 1.70 m along the far wall from the back wall's corner (photos: under the microwave)",
+    "x": -2.53,
+    "y": 2.979,
+    "w": 0.66,
+    "d": 0.76,
+    "h": 0.91,
+    "from": 0,
+    "surface": "appliance",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: narrow base cabinet, 15 in, 1.70 to 2.08 m along the far wall from the back wall's corner (photos: between the stove and the fridge)",
+    "x": -2.455,
+    "y": 2.413,
+    "w": 0.6,
+    "d": 0.38,
+    "h": 0.919,
+    "from": 0,
+    "surface": "cabinet",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: worktop over the narrow base",
+    "x": -2.438,
+    "y": 2.417,
+    "w": 0.635,
+    "d": 0.38,
+    "h": 0.04,
+    "from": 0.919,
+    "surface": "island_top",
+    "turn": 10.61
+   },
+   {
+    "what": "fridge, top freezer, 30 in, 2.12 to 2.88 m along the far wall from the back wall's corner: right of the narrow base, then 0.5 m of wall (thermostat) and the bedroom door (dining photo 174745; walk-through video 0:21; ESTIMATED along the wall within about 0.2 m)",
+    "x": -2.274,
+    "y": 1.827,
+    "w": 0.74,
+    "d": 0.76,
+    "h": 1.7,
+    "from": 0,
+    "surface": "fridge",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: upper cabinets from the corner to the microwave",
+    "x": -2.839,
+    "y": 3.756,
+    "w": 0.34,
+    "d": 0.88,
+    "h": 0.72,
+    "from": 1.22,
+    "surface": "cabinet",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: microwave over the stove",
+    "x": -2.668,
+    "y": 2.954,
+    "w": 0.38,
+    "d": 0.76,
+    "h": 0.42,
+    "from": 1.45,
+    "surface": "appliance",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: cabinet over the microwave",
+    "x": -2.687,
+    "y": 2.949,
+    "w": 0.34,
+    "d": 0.76,
+    "h": 0.07,
+    "from": 1.87,
+    "surface": "cabinet",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen far wall: upper cabinet over the narrow base",
+    "x": -2.582,
+    "y": 2.39,
+    "w": 0.34,
+    "d": 0.38,
+    "h": 0.72,
+    "from": 1.22,
+    "surface": "cabinet",
+    "turn": 10.61
+   },
+   {
+    "what": "bedroom door in the kitchen's far wall, 3.40 to 4.25 m along the far wall from the back wall's corner (walk-through video 0:21: the bedroom's lamp through it; ESTIMATED), drawn as the dark opening",
+    "x": -2.384,
+    "y": 0.458,
+    "w": 0.02,
+    "d": 0.85,
+    "h": 1.88,
+    "from": 0,
+    "surface": "doorway",
+    "turn": 10.61
+   },
+   {
+    "what": "far wall by the hallway: large wood-framed print, 4.45 to 5.05 m along the far wall from the back wall's corner (video 0:21, hall-entry photo; ESTIMATED)",
+    "x": -2.209,
+    "y": -0.45,
+    "w": 0.03,
+    "d": 0.6,
+    "h": 0.75,
+    "from": 0.95,
+    "surface": "frame",
+    "turn": 10.61
+   },
+   {
+    "what": "far wall by the hallway: small frame, between the bedroom door and the large print (video 0:21: two stacked left of it; ESTIMATED)",
+    "x": -2.282,
+    "y": -0.057,
+    "w": 0.03,
+    "d": 0.16,
+    "h": 0.25,
+    "from": 1.45,
+    "surface": "frame",
+    "turn": 10.61
+   },
+   {
+    "what": "far wall by the hallway: small frame, between the bedroom door and the large print (video 0:21: two stacked left of it; ESTIMATED)",
+    "x": -2.282,
+    "y": -0.057,
+    "w": 0.03,
+    "d": 0.16,
+    "h": 0.25,
+    "from": 0.95,
+    "surface": "frame",
+    "turn": 10.61
+   },
+   {
+    "what": "kitchen lower cabinets, back wall: dishwasher and sink, from the peninsula to the far wall's run",
+    "x": -1.286,
+    "y": 3.916,
+    "w": 2.423,
+    "d": 0.6,
+    "h": 0.919,
+    "from": 0,
+    "surface": "cabinet"
+   },
+   {
+    "what": "kitchen worktop, back wall (the island's height, Peter 27 Nov 2026: furniture.island_height)",
+    "x": -1.286,
+    "y": 3.916,
+    "w": 2.423,
+    "d": 0.62,
+    "h": 0.04,
+    "from": 0.919,
+    "surface": "island_top"
+   },
+   {
+    "what": "kitchen upper cabinets, back wall, by the peninsula (photo)",
+    "x": 0.168,
+    "y": 4.046,
+    "w": 1.342,
+    "d": 0.34,
+    "h": 0.792,
+    "from": 1.294,
+    "surface": "cabinet"
+   },
+   {
+    "what": "kitchen upper cabinets, back wall, past the window (kitchen photo; ESTIMATED from it at the tape's length)",
+    "x": -2.36,
+    "y": 4.046,
+    "w": 0.9,
+    "d": 0.34,
+    "h": 0.792,
+    "from": 1.294,
+    "surface": "cabinet"
+   },
+   {
+    "what": "kitchen ceiling dome over the sink (not one of the desk's lights; kitchen photo; ESTIMATED)",
+    "x": -1.3,
+    "y": 3.2,
+    "w": 0.3,
+    "d": 0.3,
+    "h": 0.07,
+    "from": 2.038,
+    "surface": "fixture"
+   },
+   {
+    "what": "bar stool",
+    "x": 1.105,
+    "y": 2.996,
+    "w": 0.38,
+    "d": 0.38,
+    "h": 0.75,
+    "from": 0,
+    "surface": "table"
+   },
+   {
+    "what": "bar stool",
+    "x": 1.105,
+    "y": 3.596,
+    "w": 0.38,
+    "d": 0.38,
+    "h": 0.75,
+    "from": 0,
+    "surface": "table"
+   },
+   {
+    "what": "money tree in front of the tiger wall, by the TV wall's corner: a pot, a braided trunk and leaf clusters, drawn as a plant (photos; ESTIMATED size)",
+    "x": -0.45,
+    "y": 0.05,
+    "w": 0.8,
+    "d": 0.8,
+    "h": 1.35,
+    "from": 0,
+    "surface": "plant",
+    "shape": "plant"
+   },
+   {
+    "what": "large painting (eye, DID), yellow top (photo)",
+    "wall": "dj",
+    "px": [
+     1244.5,
+     88.5,
+     1771.5,
+     355.1
+    ],
+    "off": 0.02,
+    "t": 0.04,
+    "surface": "painting_yellow"
+   },
+   {
+    "what": "large painting, black bottom (photo)",
+    "wall": "dj",
+    "px": [
+     1244.5,
+     355.1,
+     1771.5,
+     595.5
+    ],
+    "off": 0.02,
+    "t": 0.04,
+    "surface": "painting_dark"
+   },
+   {
+    "what": "DJ wall: MURGE print (photo)",
+    "wall": "dj",
+    "px": [
+     345.0,
+     75.1,
+     535.0,
+     240.1
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: black frame, gold drawing (photo)",
+    "wall": "dj",
+    "px": [
+     575.0,
+     140.2,
+     770.0,
+     290.0
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: fox and bear (photo)",
+    "wall": "dj",
+    "px": [
+     850.0,
+     85.2,
+     950.0,
+     159.9
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: hand print (photo)",
+    "wall": "dj",
+    "px": [
+     825.0,
+     195.2,
+     980.0,
+     365.2
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: owl print (photo)",
+    "wall": "dj",
+    "px": [
+     1035.0,
+     154.9,
+     1170.0,
+     264.8
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: small bird frame (photo)",
+    "wall": "dj",
+    "px": [
+     570.0,
+     319.8,
+     650.0,
+     394.9
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: flower panel (photo)",
+    "wall": "dj",
+    "px": [
+     710.0,
+     329.9,
+     805.0,
+     475.1
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: small gold frame (photo)",
+    "wall": "dj",
+    "px": [
+     860.0,
+     389.9,
+     965.0,
+     494.8
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: small frame (photo)",
+    "wall": "dj",
+    "px": [
+     1030.0,
+     350.0,
+     1090.0,
+     430.2
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: small frame (photo)",
+    "wall": "dj",
+    "px": [
+     1130.0,
+     305.1,
+     1190.0,
+     384.9
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: gold frame by the corner (photo)",
+    "wall": "dj",
+    "px": [
+     1880.0,
+     125.1,
+     2005.0,
+     279.9
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "DJ wall: 'safe space' sign (photo)",
+    "wall": "dj",
+    "px": [
+     1895.0,
+     379.8,
+     1975.0,
+     480.1
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: eye and snail print (photo)",
+    "wall": "dining",
+    "px": [
+     120.0,
+     150.2,
+     310.0,
+     370.1
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: rabbit print (photo)",
+    "wall": "dining",
+    "px": [
+     410.0,
+     114.8,
+     525.0,
+     255.2
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: moon triangle (photo)",
+    "wall": "dining",
+    "px": [
+     415.0,
+     325.0,
+     530.0,
+     424.9
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: forest photo (photo)",
+    "wall": "dining",
+    "px": [
+     619.5,
+     160.5,
+     884.5,
+     369.5
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: full moon triangle (photo)",
+    "wall": "dining",
+    "px": [
+     990.0,
+     105.1,
+     1110.0,
+     205.0
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: pink figure frame (photo)",
+    "wall": "dining",
+    "px": [
+     980.0,
+     310.1,
+     1100.0,
+     444.9
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "dining wall: eye and roses print (photo)",
+    "wall": "dining",
+    "px": [
+     1216.5,
+     159.5,
+     1376.5,
+     342.5
+    ],
+    "off": 0.015,
+    "t": 0.03,
+    "surface": "frame"
+   },
+   {
+    "what": "half-moon console table against the tiger wall, salt lamp and candle figures on it (hall-entry photo; ESTIMATED place along the wall)",
+    "x": -0.7595,
+    "y": -0.8165,
+    "w": 0.6,
+    "d": 0.3,
+    "h": 0.78,
+    "from": 0,
+    "surface": "table",
+    "turn": 40.94
+   },
+   {
+    "what": "air purifier, between the money tree and the bookshelf (photos)",
+    "x": 0.2,
+    "y": 0.2,
+    "w": 0.24,
+    "d": 0.24,
+    "h": 0.6,
+    "from": 0,
+    "surface": "appliance"
+   },
+   {
+    "what": "dog bowl stand in front of the bookshelf (photos)",
+    "x": 0.75,
+    "y": 0.28,
+    "w": 0.45,
+    "d": 0.3,
+    "h": 0.32,
+    "from": 0,
+    "surface": "table"
+   },
+   {
+    "what": "round dog bed in the DJ wall's corner by the futon's end (DJ-wall and dining-wall photos; ESTIMATED size)",
+    "x": 3.33,
+    "y": 3.84,
+    "w": 0.8,
+    "d": 0.65,
+    "h": 0.2,
+    "from": 0,
+    "surface": "futon"
+   }
+  ]
+ },
+ "walls": {
+  "_note": "The walls the vine is drawn on. Where each wall's photo sits on it (photo_left, width, bottom, height) isn't kept here: tools/virtual_room/wallfit.py fits it to the points measured in wall_anchors.json, and the frames on these walls (extras) are kept as boxes in their wall's photo (wall; px: left, top, right, bottom in its full-size pixels; off: how far out from the wall; t: thickness), so they move with the photo. dj: the right wall with the DID painting, DJ stand and gallery frames; dining: the back wall from the DJ corner to the peninsula; kitchenback: the same wall on from there (the kitchen's upper cabinets, window and track light); tv: the TV wall. The other walls of the outline (kitchen, hallway, tiger wall, jog) have no photo yet.",
+  "dj": {
+   "name": "DJ wall",
+   "side": "right",
+   "_note": "Peter's tape: 166 in wide (16 Nov 2026), corner to corner. Photo: design\\walls\\dj.jpg, cropped and straightened from dj-original.jpg; lamp, record cabinet, DJ stand, jacket and dog bed painted out (the room draws its own). Its place (wall_anchors.json): along the wall from the MURGE frame's and the big painting's left edges (taped 25 Nov); up it from the big painting's top edge (77 in) and bottom edge (34.25 in, 0.870 m), both taped 27 Nov."
+  },
+  "dining": {
+   "name": "Dining wall",
+   "side": "back",
+   "_note": "Peter's tape: 116 in (16 Nov 2026), from the DJ wall's corner to the counter and cabinets (where the peninsula meets the back wall). Photo: design\\walls\\dining.jpg, cropped and straightened from dining-original.jpg; futon, pillows and dog bed painted out. Its place (wall_anchors.json): both ways from the forest photo's and the eye and roses print's edges (taped 25-27 Nov); its bottom row is about 11 cm above the floor."
+  },
+  "tv": {
+   "name": "TV wall",
+   "side": "front",
+   "_note": "From Peter's two sweep photos (tv-bookshelf-original.jpg, tv-original.jpg, 16 Nov 2026), straightened column by column between the floor and the ceiling line and joined at the TV's left edge; floor things, lamp, side table, speakers and candles painted out (the room draws its own). Its place (wall_anchors.json): along it from the bookshelf moulding's outside and inside edges (14.5 in, 17 in), the right sconce's centre (80.5 in) and the TV's centre (121.4 in), up it from the TV's bottom and top edges (42 in, 70.25 in), all Peter's tape 27 Nov 2026 (an earlier anchor at the record cabinet's side, 3.445 m, was wrong and is gone)."
+  },
+  "kitchenback": {
+   "name": "Kitchen back wall",
+   "side": "back",
+   "_note": "From kitchen-original.jpg (16 Nov 2026), straightened. Its place (wall_anchors.json): up from the back of the worktop (the island's height, 0.959 m, Peter 27 Nov) to the ceiling line at the top row (assumed), and along from the dining wall's end at the photo's own scale (square pixels). The wall itself is 3.937 m (155 in) to the kitchen's far corner; the photo stops short of it."
+  }
+ },
+ "plan_fix": {
+  "_note": "Peter's tape (16 Nov 2026): the TV wall is 149 in (3.785 m), the DJ wall 166 in (4.216 m: the depth). The Pi's room.json has these since 17 Nov (side-session notes, room-json-corrections-17nov.md); a copy of the plan from before (one of the depths in when_depth, 4.5 m wide) is drawn with the same corrected values, so the picture matches the walls. A plan already at 4.216 m is used as it is. Items by kind, by kind and name (lamp:Bounty), or by kind and place among that kind on the plan (speaker#0 is the plan's first speaker). For the picture only: the desk itself keeps the Pi's plan.",
+  "when_depth": [
+   3.57,
+   4.24
+  ],
+  "depth": 4.216,
+  "items": {
+   "tv": {
+    "x": 2.81,
+    "w": 1.15
+   },
+   "island": {
+    "x": 0.38,
+    "y": 3.143,
+    "w": 0.91,
+    "h": 2.146
+   },
+   "sofa": {
+    "x": 2.18,
+    "y": 3.926,
+    "w": 1.39
+   },
+   "speaker#0": {
+    "x": 2.35
+   },
+   "speaker#1": {
+    "x": 3.3
+   },
+   "lamp:Bounty": {
+    "x": 1.98
+   },
+   "lamp:Geenie": {
+    "x": 3.615
+   }
+  },
+  "lights": {
+   "sconceL": {
+    "x": 0.04
+   },
+   "sconceR": {
+    "x": 1.87
+   },
+   "bar": {
+    "x": 2.81
+   },
+   "island": {
+    "x": 0.38,
+    "y": 3.091
+   },
+   "island2": {
+    "x": 0.38,
+    "y": 2.971
+   },
+   "ceiling1": {
+    "x": 2.83
+   },
+   "ceiling2": {
+    "x": 2.79
+   },
+   "ceiling3": {
+    "x": 2.89
+   }
+  },
+  "width": 3.785,
+  "newer_than_pi": {
+   "_note": "Tape newer than the Pi's room.json, by item kind (items) and light id (lights). Peter, 17 Nov 2026: the kitchen peninsula is 84.5 in (2.146 m) from the back wall into the room. Peter, 27 Nov 2026: the TV from 97 in to 145.75 in along the TV wall (2.4638 to 3.7021 m: centre 3.083, 1.2383 wide) with the LED bar (60.25 in, 1.5304 m long) under it, centred on it; the sconces' centres at 7.5 in and 80.5 in (0.1905, 2.0447); the lantern over the peninsula 135 in from the DJ wall and 62.5 in from the kitchen wall (x 0.356, y 2.6285; its two bulbs keep the Pi's 0.12 m apart); the sofa's ceiling dome 54 in from the DJ wall and 82.5 in from the TV wall (x 2.4134, y 2.0955: 84 in on to the dining wall agrees, 166.5 against 166; its three bulbs keep their spread round that centre). Drawn only over a plan that still has the old value (was); once the Pi's plan says anything else (this tape, or a later re-measure), the Pi's wins.",
+   "items": {
+    "island": {
+     "was": {
+      "y": 3.381,
+      "h": 1.67
+     },
+     "set": {
+      "y": 3.143,
+      "h": 2.146
+     }
+    },
+    "tv": {
+     "was": {
+      "x": 2.81,
+      "w": 1.15
+     },
+     "set": {
+      "x": 3.083,
+      "w": 1.2383
+     }
+    }
+   },
+   "lights": {
+    "sconceL": {
+     "was": {
+      "x": 0.04
+     },
+     "set": {
+      "x": 0.1905
+     }
+    },
+    "sconceR": {
+     "was": {
+      "x": 1.87
+     },
+     "set": {
+      "x": 2.0447
+     }
+    },
+    "bar": {
+     "was": {
+      "x": 2.81
+     },
+     "set": {
+      "x": 3.083,
+      "length": 1.5304
+     }
+    },
+    "island": {
+     "was": {
+      "x": 0.38,
+      "y": 3.091
+     },
+     "set": {
+      "x": 0.356,
+      "y": 2.6885
+     }
+    },
+    "island2": {
+     "was": {
+      "x": 0.38,
+      "y": 2.971
+     },
+     "set": {
+      "x": 0.356,
+      "y": 2.5685
+     }
+    },
+    "ceiling1": {
+     "was": {
+      "x": 2.83,
+      "y": 1.25
+     },
+     "set": {
+      "x": 2.4067,
+      "y": 2.0322
+     }
+    },
+    "ceiling2": {
+     "was": {
+      "x": 2.79,
+      "y": 1.36
+     },
+     "set": {
+      "x": 2.3667,
+      "y": 2.1422
+     }
+    },
+    "ceiling3": {
+     "was": {
+      "x": 2.89,
+      "y": 1.33
+     },
+     "set": {
+      "x": 2.4667,
+      "y": 2.1122
+     }
+    }
+   }
+  }
+ }
+}

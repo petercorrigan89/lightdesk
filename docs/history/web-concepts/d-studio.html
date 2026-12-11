@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Concept D · Studio desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* A calmer, grown-up take on the stage console: matte graphite, engraved labels, LED status, real fader. */
+:root { --bg:#0b0b0c; --deck:#151517; --deck2:#1c1c1f; --line:#2a2a2e; --engrave:#7d7f86; --text:#ececea; --amber:#ffb23f; --amber-dim:#5a3a0c; --red:#d8574c; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0 auto; max-width:520px; background:var(--bg); color:var(--text); font:15px/1.4 Inter, system-ui, sans-serif; padding:14px 14px 100px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+.mono { font-family:"JetBrains Mono", monospace; }
+.label { font:700 10.5px "JetBrains Mono", monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--engrave); }
+.top { display:flex; justify-content:space-between; align-items:center; padding:4px 2px 14px; }
+.top h1 { margin:0; font-size:17px; font-weight:800; letter-spacing:.02em; }
+.link { display:flex; align-items:center; gap:7px; }
+.led { width:8px; height:8px; border-radius:50%; background:#2a2a2a; display:inline-block; }
+.led.on { background:var(--amber); box-shadow:0 0 6px var(--amber); }
+.led.ok { background:#6fd08c; box-shadow:0 0 6px #6fd08c; }
+.deck { background:var(--deck); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+.deck-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.small-btn { border:1px solid var(--line); background:var(--deck2); border-radius:8px; padding:8px 12px; font:700 11px "JetBrains Mono"; letter-spacing:.12em; text-transform:uppercase; color:var(--text); }
+
+/* Now playing */
+.playing { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.playing h2 { margin:4px 0 2px; font-size:24px; font-weight:800; letter-spacing:-.01em; }
+.playing .sub { color:var(--engrave); font-size:13px; }
+.section { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:14px 0 6px; }
+.section span { text-align:center; padding:6px 0; border-radius:6px; background:var(--deck2); font:700 10px "JetBrains Mono"; letter-spacing:.1em; color:#55575d; text-transform:uppercase; }
+.section span.on { color:#1b1205; background:var(--amber); }
+.vu { display:flex; gap:3px; height:14px; margin-top:10px; }
+.vu i { flex:1; background:#232326; border-radius:2px; }
+.vu i.on { background:var(--amber); } .vu i.hot { background:#ffd27f; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.key { min-height:50px; border-radius:9px; border:1px solid #000; background:linear-gradient(#26262a,#1d1d20); font-weight:700; box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 2px 0 #000; }
+.key:active { transform:translateY(1px); }
+.key.stop { color:#ffcdc7; background:linear-gradient(#3a1a17,#2a1210); }
+
+/* Master fader with a scale */
+.fader { position:relative; height:46px; margin:6px 2px 0; }
+.track { position:absolute; left:0; right:0; top:20px; height:6px; border-radius:3px; background:#0a0a0b; box-shadow:inset 0 1px 2px #000; }
+.fill { position:absolute; left:0; top:20px; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--amber-dim),var(--amber)); }
+.cap { position:absolute; top:6px; width:26px; height:34px; margin-left:-13px; border-radius:5px; background:linear-gradient(#5b5c61,#2c2d31); border:1px solid #000; box-shadow:0 3px 6px rgba(0,0,0,.6); }
+.cap:after { content:""; position:absolute; left:4px; right:4px; top:16px; height:2px; background:#fff; }
+.ticks { display:flex; justify-content:space-between; font:10px "JetBrains Mono"; color:#55575d; padding:0 2px; }
+.big { font:700 28px "JetBrains Mono"; }
+
+/* Vibes as a row of illuminated keys */
+.vibes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.vibe { min-height:52px; border-radius:9px; border:1px solid #000; background:linear-gradient(#232326,#1a1a1d); display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:14px; color:#b9bbc0; }
+.vibe.on { color:var(--text); border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber); }
+.hint { color:var(--engrave); font-size:13px; margin:10px 0 0; }
+
+/* The room: six channel strips in room order */
+.room { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+.ch { background:var(--deck2); border:1px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center; }
+.ch .lvl { height:54px; width:8px; margin:6px auto; background:#0a0a0b; border-radius:4px; position:relative; overflow:hidden; }
+.ch .lvl i { position:absolute; left:0; right:0; bottom:0; background:var(--amber); }
+.ch b { display:block; font:700 12px "JetBrains Mono"; }
+.ch small { display:block; font:9px "JetBrains Mono"; letter-spacing:.06em; color:var(--engrave); text-transform:uppercase; }
+.ch .dot { display:block; width:14px; height:14px; border-radius:50%; margin:0 auto; border:1px solid rgba(255,255,255,.25); }
+
+/* Cards in a swipe row */
+.hrow { display:grid; grid-auto-flow:column; grid-auto-columns:44%; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px 2px; }
+.card { text-align:left; min-height:78px; border-radius:10px; border:1px solid var(--line); background:var(--deck2); padding:10px; display:flex; flex-direction:column; justify-content:space-between; }
+.card b { font-size:14px; }
+.card.on { border-color:var(--amber); }
+.card .meta { font:10px "JetBrains Mono"; letter-spacing:.06em; color:var(--engrave); text-transform:uppercase; display:flex; gap:6px; align-items:center; }
+.dots { display:flex; gap:3px; } .dots i { width:9px; height:9px; border-radius:50%; border:1px solid rgba(255,255,255,.2); }
+
+/* Bottom bar */
+.tabbar { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,1fr); background:#0e0e10; border-top:1px solid var(--line); padding:6px 8px 10px; }
+.tabbar button { border:0; background:none; padding:6px 0; display:flex; flex-direction:column; align-items:center; gap:4px; color:#6d6f75; font:700 10px "JetBrains Mono"; letter-spacing:.14em; text-transform:uppercase; }
+.tabbar button .led { width:22px; height:3px; border-radius:2px; }
+.tabbar button.on { color:var(--text); }
+.note { text-align:center; color:#55575d; font-size:12px; margin-top:16px; }
+</style></head><body>
+<div class="top">
+  <h1>Lighting Desk</h1>
+  <span class="link label"><span class="led ok"></span>Linked</span>
+</div>
+
+<div class="deck">
+  <div class="deck-head"><span class="label">Now playing</span><span class="label"><span class="led on"></span> Running</span></div>
+  <div class="playing">
+    <div><h2>Velvet bloom</h2><div class="sub">Groove vibe · all 6 lights · hearing the laptop</div></div>
+    <div style="text-align:right"><div class="big">124</div><div class="label">BPM</div></div>
+  </div>
+  <div class="section"><span>Calm</span><span class="on">Groove</span><span>Build</span><span>Peak</span></div>
+  <div class="label" style="margin-top:4px">Song energy 72%</div>
+  <div class="vu"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="hot"></i><i></i><i></i></div>
+  <div class="row2"><button class="key">Adjust</button><button class="key stop">Stop</button></div>
+</div>
+
+<div class="deck">
+  <div class="deck-head"><span class="label">Master</span><span class="big">92<span style="font-size:14px">%</span></span></div>
+  <div class="fader"><div class="track"></div><div class="fill" style="width:92%"></div><div class="cap" style="left:92%"></div></div>
+  <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  <div class="row2"><button class="key">All on</button><button class="key stop">All off</button></div>
+</div>
+
+<div class="deck">
+  <div class="deck-head"><span class="label">React to music</span><button class="small-btn">Tune</button></div>
+  <div class="vibes" id="vibes">
+    <button class="vibe">Off</button><button class="vibe">Ambient</button><button class="vibe">Chill</button>
+    <button class="vibe on"><span class="led on"></span>Groove</button><button class="vibe">Party</button><button class="vibe">Hype</button>
+  </div>
+  <p class="hint">Groove: sconces wobble with the bass, the bar hits the snare, the ceiling holds the colour.</p>
+</div>
+
+<div class="deck">
+  <div class="deck-head"><span class="label">The room</span><span class="label">Left → right</span></div>
+  <div class="room">
+    <div class="ch"><span class="dot" style="background:#c2185b"></span><div class="lvl"><i style="height:80%"></i></div><b>80</b><small>Left</small></div>
+    <div class="ch"><span class="dot" style="background:#c2185b"></span><div class="lvl"><i style="height:64%"></i></div><b>64</b><small>Right</small></div>
+    <div class="ch"><span class="dot" style="background:#ff7043"></span><div class="lvl"><i style="height:35%"></i></div><b>35</b><small>Bar</small></div>
+    <div class="ch"><span class="dot" style="background:#7e57c2"></span><div class="lvl"><i style="height:55%"></i></div><b>55</b><small>Ceil 1</small></div>
+    <div class="ch"><span class="dot" style="background:#7e57c2"></span><div class="lvl"><i style="height:50%"></i></div><b>50</b><small>Ceil 2</small></div>
+    <div class="ch"><span class="dot" style="background:#ffb74d"></span><div class="lvl"><i style="height:42%"></i></div><b>42</b><small>Kitchen</small></div>
+  </div>
+</div>
+
+<div class="deck">
+  <div class="deck-head"><span class="label">Recent effects</span><button class="small-btn">All</button></div>
+  <div class="hrow">
+    <button class="card on"><b>Velvet bloom</b><span class="meta"><span class="dots"><i style="background:#c2185b"></i><i style="background:#7e57c2"></i><i style="background:#ff7043"></i></span>Running</span></button>
+    <button class="card"><b>Club pulse</b><span class="meta"><span class="dots"><i style="background:#2979ff"></i><i style="background:#d500f9"></i></span>Party</span></button>
+    <button class="card"><b>Ocean swell</b><span class="meta"><span class="dots"><i style="background:#00838f"></i><i style="background:#1565c0"></i></span>Calm</span></button>
+  </div>
+</div>
+
+<div class="deck">
+  <div class="deck-head"><span class="label">Looks</span><button class="small-btn">All</button></div>
+  <div class="hrow">
+    <button class="card"><b>Movie night</b><span class="meta"><span class="dots"><i style="background:#3949ab"></i><i style="background:#222"></i></span>2 lights</span></button>
+    <button class="card"><b>Dinner</b><span class="meta"><span class="dots"><i style="background:#ffb74d"></i><i style="background:#ffcc80"></i></span>6 lights</span></button>
+    <button class="card"><b>Reading</b><span class="meta"><span class="dots"><i style="background:#fff3e0"></i></span>3 lights</span></button>
+  </div>
+</div>
+<p class="note">Concept D · a preview only. Nothing here touches the lights.</p>
+
+<nav class="tabbar" id="tabs">
+  <button class="on"><span class="led on"></span>Now</button>
+  <button><span class="led"></span>Lights</button>
+  <button><span class="led"></span>Effects</button>
+  <button><span class="led"></span>Looks</button>
+</nav>
+<script>
+// Preview only: tapping changes what's highlighted on this page, nothing else.
+for (const b of document.querySelectorAll("#vibes .vibe")) b.onclick = () => {
+  document.querySelectorAll("#vibes .vibe").forEach((x) => { x.classList.remove("on"); x.querySelector(".led")?.remove(); });
+  b.classList.add("on"); b.insertAdjacentHTML("afterbegin", '<span class="led on"></span>');
+};
+for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach((x) => { x.classList.remove("on"); x.querySelector(".led").classList.remove("on"); });
+  b.classList.add("on"); b.querySelector(".led").classList.add("on");
+};
+</script>
+</body></html>

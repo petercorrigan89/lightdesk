@@ -1,0 +1,266 @@
+{
+  "lights": [
+    {
+      "id": "ceiling1",
+      "name": "Ceiling 1",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "192.168.1.30",
+      "mac": "020000000002",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "ceiling2",
+      "name": "Ceiling 2",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "192.168.1.28",
+      "mac": "020000000003",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "sconceL",
+      "name": "Left sconce",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "192.168.1.29",
+      "mac": "020000000004",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "sconceR",
+      "name": "Right sconce",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "192.168.1.27",
+      "mac": "020000000005",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "bar",
+      "name": "Light bar",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "192.168.1.23",
+      "pixels": 108,
+      "reverse": false,
+      "placement": "On the floor under the TV. ESP32 with WLED; LED 0 at the cable end.",
+      "mac": "020000000006",
+      "colour_profile": "ws2812-bar"
+    },
+    {
+      "id": "lamps",
+      "name": "Lamps",
+      "room": "Lamps",
+      "driver": "wisp",
+      "port": "auto",
+      "role": "primary",
+      "placement": "Peter's Lamp OS lamps, painted through a wisp (XIAO ESP32-C6 or a classic ESP32 with the classic build; firmware 1.2.8 or later) on the desk computer's USB. Port 'auto' tries USB ESP32 boards and uses the one that answers like a wisp."
+    },
+    {
+      "id": "island",
+      "name": "Kitchen island",
+      "room": "Kitchen",
+      "driver": "wled",
+      "ip": "192.168.1.24",
+      "mac": "020000000007",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "hall1",
+      "name": "Hallway 1",
+      "room": "Hallway",
+      "driver": "wled",
+      "ip": "192.168.1.31",
+      "mac": "020000000008",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "hall2",
+      "name": "Hallway 2",
+      "room": "Hallway",
+      "driver": "wled",
+      "ip": "192.168.1.25",
+      "mac": "020000000009",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "ceiling3",
+      "name": "Ceiling 3",
+      "room": "Living room",
+      "driver": "wled",
+      "ip": "192.168.1.26",
+      "mac": "02000000000a",
+      "colour_profile": "athom-rgbcct"
+    },
+    {
+      "id": "island2",
+      "name": "Island 2",
+      "room": "Kitchen",
+      "driver": "wled",
+      "ip": "192.168.1.32",
+      "mac": "02000000000b",
+      "colour_profile": "athom-rgbcct"
+    }
+  ],
+  "groups": [
+    {
+      "id": "all",
+      "name": "Everything",
+      "lights": [
+        "ceiling1",
+        "ceiling2",
+        "sconceL",
+        "sconceR",
+        "bar",
+        "lamps",
+        "island",
+        "hall1",
+        "hall2",
+        "ceiling3",
+        "island2"
+      ]
+    },
+    {
+      "id": "living",
+      "name": "Living room",
+      "lights": [
+        "ceiling1",
+        "ceiling2",
+        "sconceL",
+        "sconceR",
+        "bar",
+        "lamps",
+        "ceiling3"
+      ]
+    },
+    {
+      "id": "ceiling",
+      "name": "Ceiling",
+      "lights": [
+        "ceiling1",
+        "ceiling2",
+        "ceiling3"
+      ]
+    },
+    {
+      "id": "sconces",
+      "name": "Sconces",
+      "lights": [
+        "sconceL",
+        "sconceR"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "lights": [
+        "island",
+        "island2"
+      ]
+    },
+    {
+      "id": "hallway",
+      "name": "Hallway",
+      "lights": [
+        "hall1",
+        "hall2"
+      ]
+    }
+  ],
+  "_order_note": "The path a sweep follows round the room (Peter's numbers on Layout.png). Lights not listed, like the hallway, join the first stop.",
+  "order": [
+    [
+      "sconceL"
+    ],
+    [
+      "sconceR"
+    ],
+    [
+      "bar"
+    ],
+    [
+      "ceiling1"
+    ],
+    [
+      "ceiling3"
+    ],
+    [
+      "ceiling2"
+    ],
+    [
+      "island"
+    ],
+    [
+      "island2"
+    ]
+  ],
+  "_bar_bluetooth_backup": {
+    "id": "bar",
+    "name": "Light bar",
+    "room": "Living room",
+    "driver": "melk",
+    "ble": "02:00:00:00:00:01",
+    "model": "MELK-OA21",
+    "channel_order": "GBR",
+    "placement": "On the floor under the TV. Effects run along it left to right (as you face the TV). Which physical end is left is still to be checked."
+  },
+  "rooms": [
+    {
+      "name": "Living room",
+      "in_all": true,
+      "on_plan": true
+    },
+    {
+      "name": "Kitchen",
+      "in_all": true,
+      "on_plan": true
+    },
+    {
+      "name": "Hallway",
+      "in_all": true,
+      "on_plan": false,
+      "follows": "Living room",
+      "level": 0.6,
+      "night_path": true
+    },
+    {
+      "name": "Lamps",
+      "in_all": true,
+      "on_plan": false
+    },
+    {
+      "name": "Bedroom",
+      "in_all": false,
+      "on_plan": false
+    },
+    {
+      "name": "Office",
+      "in_all": false,
+      "on_plan": false
+    }
+  ],
+  "_rooms_note": "in_all: part of All (the show runs on these). on_plan: drawn on the room plan. follows: a room off the plan that echoes another, at `level` of its brightness; night_path: very dim late at night in Living.",
+  "fixtures": [
+    {
+      "id": "sofa",
+      "name": "Sofa light",
+      "bulbs": [
+        "ceiling1",
+        "ceiling3",
+        "ceiling2"
+      ],
+      "shape": "ring"
+    },
+    {
+      "id": "islandlight",
+      "name": "Island light",
+      "bulbs": [
+        "island",
+        "island2"
+      ],
+      "shape": "line"
+    }
+  ],
+  "_fixtures_note": "Bulbs in one fixture, in Peter's order (Layout.png): treated as pixels of one light. ring: round in a circle; line: end to end."
+}

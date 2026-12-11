@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A · Stage console</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --metal:#1b1c1f; --metal2:#26282c; --edge:#0a0a0b; --engrave:#8d929b; --tape:#e9e2cf; --ink:#1d1b18; --amber:#ffb340; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; background:#0d0d0f; color:#e7e4dc; font-family:"Space Mono", monospace; padding:14px; max-width:520px; margin:auto;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); }
+.tag { font-size:11px; letter-spacing:.2em; color:var(--engrave); text-transform:uppercase; }
+.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.brand { font-family:"Permanent Marker"; font-size:24px; color:var(--amber); transform:rotate(-2deg); }
+.leds { display:flex; gap:6px; } .leds i { width:10px; height:10px; border-radius:50%; background:#3a1f00; box-shadow:inset 0 0 2px #000; }
+.leds i.on { background:var(--amber); box-shadow:0 0 8px var(--amber); }
+.deck { background:linear-gradient(#232428,#18191c); border:1px solid #000; border-radius:10px; padding:14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.6); margin-bottom:14px; }
+.screws { position:relative; } .screws:before, .screws:after { content:""; position:absolute; top:-6px; width:8px; height:8px; border-radius:50%; background:radial-gradient(#666,#222); }
+.screws:before { left:-6px; } .screws:after { right:-6px; }
+.btnrow { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.key { height:56px; border-radius:6px; border:1px solid #000; background:linear-gradient(#3a3c42,#26282c); color:#ddd; font:700 13px "Space Mono"; letter-spacing:.08em;
+  box-shadow:0 4px 0 #0b0b0c, inset 0 1px 0 rgba(255,255,255,.12); }
+.key:active { transform:translateY(3px); box-shadow:0 1px 0 #0b0b0c; }
+.key.black { background:linear-gradient(#5a1b18,#3b0f0d); color:#ffd7d2; }
+.key.lit { background:linear-gradient(#ffcf7a,#ffa726); color:#3a2300; box-shadow:0 4px 0 #8a5600, 0 0 16px rgba(255,170,50,.5); }
+.strips { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.strip { background:#141518; border:1px solid #000; border-radius:8px; padding:10px 6px 8px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.jewel { width:26px; height:26px; border-radius:50%; border:3px solid #444; box-shadow:0 0 14px var(--c), inset 0 0 6px rgba(255,255,255,.6); background:var(--c); }
+.slot { position:relative; width:14px; height:150px; background:#050506; border-radius:7px; box-shadow:inset 0 0 4px #000; }
+.slot:before { content:""; position:absolute; left:-12px; right:-12px; top:0; bottom:0;
+  background:repeating-linear-gradient(#555 0 1px, transparent 1px 15px); opacity:.5; -webkit-mask:linear-gradient(90deg,#000 6px,transparent 6px calc(100% - 6px),#000 calc(100% - 6px)); }
+.cap { position:absolute; left:50%; width:44px; height:28px; margin-left:-22px; border-radius:4px; background:linear-gradient(#f2f2f2,#9b9b9b); border:1px solid #000;
+  box-shadow:0 3px 6px rgba(0,0,0,.6); touch-action:none; cursor:grab; }
+.cap:after { content:""; position:absolute; left:6px; right:6px; top:13px; height:2px; background:#222; }
+.tape { background:var(--tape); color:var(--ink); font-family:"Permanent Marker"; font-size:14px; padding:3px 6px; transform:rotate(var(--r,-2deg)); width:100%; text-align:center;
+  box-shadow:0 1px 2px rgba(0,0,0,.4); clip-path:polygon(2% 0,98% 4%,100% 96%,0 100%); }
+.read { font-size:11px; color:var(--engrave); text-align:center; line-height:1.3; }
+.lcd { background:#0f1a10; border:2px solid #000; border-radius:4px; padding:10px 12px; font:700 18px "Space Mono"; color:#9dff9d; text-shadow:0 0 6px rgba(120,255,120,.5); letter-spacing:.04em; }
+.lcd small { display:block; font-size:11px; color:#5fae5f; font-weight:400; }
+.groups { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px; }
+.groups button { flex:none; height:44px; padding:0 14px; border-radius:22px; border:2px solid #444; background:#18191c; color:#cfcfcf; font:700 12px "Space Mono"; letter-spacing:.1em; }
+.groups button.on { border-color:var(--amber); color:var(--amber); box-shadow:0 0 10px rgba(255,180,60,.35); }
+.note { font-size:12px; color:var(--engrave); text-align:center; margin:18px 0 0; }
+</style></head><body>
+<div class="top"><div class="brand">Peter's Desk</div><div class="leds"><i class="on"></i><i class="on"></i><i></i></div></div>
+
+<div class="deck screws">
+  <div class="tag" style="margin-bottom:10px">Master section</div>
+  <div class="btnrow"><button class="key lit">All on</button><button class="key black">Blackout</button><button class="key">Flash</button></div>
+</div>
+
+<div class="deck">
+  <div class="groups"><button class="on">EVERYTHING</button><button>LIVING ROOM</button><button>CEILING</button><button>SCONCES</button></div>
+  <div class="lcd"><small>NOW SHOWING · 6 LIGHTS</small>AMBER · 40° · 80%</div>
+</div>
+
+<div class="deck">
+  <div class="tag" style="margin-bottom:10px">Channels</div>
+  <div class="strips">
+    <div class="strip"><div class="jewel" style="--c:#ffb347"></div><div class="slot"><div class="cap" style="top:20px"></div></div><div class="tape">Ceiling</div><div class="read">Amber<br>85%</div></div>
+    <div class="strip"><div class="jewel" style="--c:#ff6a3d"></div><div class="slot"><div class="cap" style="top:60px"></div></div><div class="tape" style="--r:2deg">Sconce L</div><div class="read">Orange<br>60%</div></div>
+    <div class="strip"><div class="jewel" style="--c:#ff6a3d"></div><div class="slot"><div class="cap" style="top:60px"></div></div><div class="tape" style="--r:-1deg">Sconce R</div><div class="read">Orange<br>60%</div></div>
+    <div class="strip"><div class="jewel" style="--c:#c86bff"></div><div class="slot"><div class="cap" style="top:100px"></div></div><div class="tape" style="--r:3deg">Bar</div><div class="read">Purple<br>35%</div></div>
+  </div>
+</div>
+<p class="note">Concept A · drag the fader caps</p>
+<script>
+document.querySelectorAll(".cap").forEach(cap => {
+  const slot = cap.parentElement, read = slot.parentElement.querySelector(".read");
+  cap.addEventListener("pointerdown", e => { cap.setPointerCapture(e.pointerId); cap.dragging = true; });
+  cap.addEventListener("pointerup", () => cap.dragging = false);
+  cap.addEventListener("pointermove", e => {
+    if (!cap.dragging) return;
+    const r = slot.getBoundingClientRect(); let y = Math.max(0, Math.min(r.height - 28, e.clientY - r.top - 14));
+    cap.style.top = y + "px"; const pct = Math.round(100 - y / (r.height - 28) * 99);
+    read.innerHTML = read.innerHTML.split("<br>")[0] + "<br>" + pct + "%";
+  });
+});
+</script>
+</body></html>

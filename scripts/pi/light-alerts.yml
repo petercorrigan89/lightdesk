@@ -1,0 +1,44 @@
+# Goes in the backup project (lighting-desk-backup) on its "alerts" branch as .github/workflows/light-alerts.yml.
+# The Pi's pi-alert.sh pushes ALERT.md to that branch when a light starts dropping off the network, goes missing, or
+# is fine again (lightdesk/health.py decides when, and keeps it to a few a day). Each push opens an issue here, and
+# GitHub emails Peter the issue: the title is the email's subject, the body says which lights and why.
+# Issues for problems stay open until an all-clear closes them; the all-clear itself is opened and closed.
+name: Light health
+run-name: ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [alerts]
+    paths: [ALERT.md]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: light-health
+  cancel-in-progress: false
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open an issue (GitHub emails it to Peter)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          kind=$(sed -n '1s/^kind: //p' ALERT.md)
+          subject=$(sed -n '2s/^subject: //p' ALERT.md)
+          [ -n "$subject" ] || subject="Lights: a health note from the desk"
+          { tail -n +4 ALERT.md; printf '\n---\nFrom the light desk on the Pi. cc @%s\n' "$OWNER"; } > body.md
+          gh label create light-health --color 5319e7 --description "From the light desk's health watch" 2>/dev/null || true
+          if [ "$kind" = clear ]; then
+            # All clear: the open problem issues are done with (closed quietly, without a comment).
+            for n in $(gh issue list --label light-health --state open --json number --jq '.[].number'); do
+              gh issue close "$n" --reason completed
+            done
+            url=$(gh issue create --title "$subject" --body-file body.md --label light-health)
+            gh issue close "$url" --reason completed
+          else
+            gh issue create --title "$subject" --body-file body.md --label light-health
+          fi

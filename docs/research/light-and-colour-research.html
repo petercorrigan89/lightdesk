@@ -1,0 +1,292 @@
+<title>Light and Colour Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column; each finding is "what they found" then "what it means for the room". Dark only, like the desk. */
+:root {
+  --bg: #0d0e12;
+  --panel: #15171d;
+  --line: #262a33;
+  --text: #e9e6df;
+  --muted: #9c9a94;
+  --accent: #f0a24a;      /* the desk's warm amber */
+  --cool: #6fb7c9;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text); font: 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(34px, 7vw, 52px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 26px; font-weight: 700; }
+h3 { font-size: 19px; font-weight: 500; color: var(--accent); }
+p { margin: 0; }
+.lede { font-size: 19px; color: var(--muted); max-width: 62ch; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); }
+.finding { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.means { border-top: 1px solid var(--line); padding-top: 10px; }
+.means b { color: var(--cool); }
+.means b::before { content: "→ "; }
+.rules { display: grid; gap: 10px; }
+.rule { display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; align-items: baseline; }
+.rule .num { font-family: var(--display); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.demo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.demo div { aspect-ratio: 3 / 2; max-width: 100%; border-radius: 10px; display: grid; place-items: center; }
+.demo span { width: 34%; aspect-ratio: 1; background: #8a8478; border-radius: 4px; }
+.demo .a { background: #3a1c0c; }
+.demo .b { background: #d9c9a8; }
+.caption { font-size: 14px; color: var(--muted); }
+.plan li b { color: var(--text); }
+.sources { font-size: 14px; color: var(--muted); }
+.sources a { color: var(--muted); }
+a { color: var(--cool); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <p class="kicker">Lighting desk · research for Peter · 16 Oct 2026</p>
+    <h1>Light and Colour Research</h1>
+    <p class="lede">What lighting pros, light artists and vision scientists already know, and what each finding should change in your room. The wheel exists; this is about fitting it to your house.</p>
+  </header>
+
+  <section>
+    <h2>The short version</h2>
+    <ul>
+      <li>Pros give their systems one main feel control, often called <b>Excitement</b>: low means slower, smoother, calmer. Everything else follows from it.</li>
+      <li>Strobing is punctuation, not language. Most of the time nothing should blink.</li>
+      <li>The most beautiful movement comes from <b>changing colour while keeping brightness steady</b>. The eye sees that as shimmer, not flicker.</li>
+      <li>Two or three colours at a time. Slow changes. Hold the big moments back.</li>
+      <li>Every mode can react to sound. What changes between Living, Theatre and Music is <b>how much</b> it reacts.</li>
+      <li>You should be able to pick a palette in every mode.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Part 1</p>
+    <h2>What the pros do</h2>
+
+    <div class="finding">
+      <h3>MaestroDMX (the closest thing to what we're building)</h3>
+      <ul>
+        <li><b>Excitement</b> (default 50%): the overall energy. Higher is faster and flashier, lower is slower, smoother and calmer. The music moves it a little behind the scenes.</li>
+        <li><b>Background</b> (default 50%): a floor under the brightness. When it's up, the lights never go fully black and the show feels less flashy.</li>
+        <li>Every pattern has <b>Attack</b> (how fast things start) and <b>Decay</b> (how long they take to fade).</li>
+        <li>Patterns run from calm to wild: Still, Ambient, Chill (melody-led, no drums), Energetic, Dance, Party. Their own manual says "use at your own risk" for Party.</li>
+        <li>Palettes are <b>gradients</b>, and palettes come in <b>groups</b>. The controller moves between the palettes in a group as the music changes.</li>
+        <li>Blackouts from the music are <b>off by default</b>, and only recommended when another group of lights stays lit.</li>
+      </ul>
+      <p class="means"><b>For us:</b> one Excitement control per mode, a Background floor, slow Attack by default, and palette groups you choose from.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Concert and festival lighting designers</h3>
+      <ul>
+        <li>"Strobes should be the punctuation, not the language." Use them as accents, not a beat counter.</li>
+        <li>Keep to two or three colours at a time. Twenty colours in one song is a common beginner mistake.</li>
+        <li>Save the big looks. Strobing or moving everything all the time wears people out and kills the big moments.</li>
+        <li>For a new part of a song, a slight hue shift (blue to a touch of cyan for the bridge) is often enough.</li>
+      </ul>
+      <p class="means"><b>For us:</b> no strobing at all, two or three colours in play, and small shifts between song sections instead of big changes.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Pro consoles (grandMA "phasers")</h3>
+      <ul>
+        <li>A wave across lights has a <b>width</b> (time between steps) and a <b>transition</b> (how much of that time is spent fading).</li>
+        <li>Transition near 10% is a hit that holds. Near 90% is a continuous slide.</li>
+      </ul>
+      <p class="means"><b>For us:</b> waves across the room and along the bar use transitions near 90% in every calm mode: slides, never hits.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Home sync products (Hue Sync, Ambilight) and WLED sound reactive</h3>
+      <ul>
+        <li>Hue Sync offers Subtle, Moderate, High and Intense, which set the brightness range and how fast colours change. It suggests softer pastels for mellow music.</li>
+        <li>Ambilight has three ways of working: follow the picture, follow the sound, or a steady "lounge" light.</li>
+        <li>WLED's sound settings: <b>Squelch</b> is a noise floor (typically 4 to 20) so the room's own noise doesn't flicker the lights. A <b>limiter</b> stops sudden spikes. A slower <b>Rise</b> gives softer reactions.</li>
+      </ul>
+      <p class="means"><b>For us:</b> a noise floor so typing and talking don't count as music, a spike limiter, and a gentle rise. The line input tomorrow removes most room noise anyway.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Part 2</p>
+    <h2>Comfort numbers</h2>
+    <div class="rules">
+      <div class="rule"><span class="num">~15 Hz</span><p>Where the eye notices flicker most.</p></div>
+      <div class="rule"><span class="num">5–20 Hz</span><p>Flicker in this range can bring on migraines and, at 5–10 Hz, seizures in people who are sensitive.</p></div>
+      <div class="rule"><span class="num">&lt; 3 Hz</span><p>Visible as movement, with no health concerns found.</p></div>
+      <div class="rule"><span class="num">Depth</span><p>A shallow change is far less noticeable than a deep one at the same speed.</p></div>
+    </div>
+    <p class="means"><b style="color:var(--cool)">→ For us:</b> deep brightness changes only happen slowly (well under 1 a second in calm modes). Anything quicker is shallow, or happens in colour instead of brightness.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Part 3</p>
+    <h2>Colour that plays with the eye</h2>
+
+    <div class="finding">
+      <h3>Colour is relative (Josef Albers)</h3>
+      <div class="demo" aria-hidden="true"><div class="a"><span></span></div><div class="b"><span></span></div></div>
+      <p class="caption">The two small squares are exactly the same colour. The background changes what you see.</p>
+      <ul>
+        <li>A colour changes with what's around it. Albers spent a career showing it.</li>
+        <li>Two strong opposite colours of the same lightness side by side make the edge between them <b>vibrate</b>. Two colours of equal light intensity make the edge <b>vanish</b>.</li>
+      </ul>
+      <p class="means"><b>For us:</b> the bar and the walls are each other's backgrounds. A warm room makes a neutral bar look cooler and fresher, and the other way round. We can choose pairs on purpose.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Shimmer without flicker (Margaret Livingstone)</h3>
+      <ul>
+        <li>Colours of <b>equal brightness</b> seem to shimmer and move. The part of the brain that sees motion runs on brightness, so when brightness is equal, it loses its grip.</li>
+        <li>She links this to Monet's rippling water.</li>
+      </ul>
+      <p class="means"><b>For us:</b> the bar can move by shifting colours of equal brightness along its LEDs. The eye sees living, rippling light, and the brightness hardly changes, so nothing blinks. This is the answer to "beautiful but never strobey".</p>
+    </div>
+
+    <div class="finding">
+      <h3>Saturated light looks brighter (Helmholtz–Kohlrausch)</h3>
+      <ul>
+        <li>At the same output, a saturated colour looks brighter than a pale one or white.</li>
+      </ul>
+      <p class="means"><b>For us:</b> in calm modes, a lift can come from more colour instead of more brightness. It feels like a swell, with no flash.</p>
+    </div>
+
+    <div class="finding">
+      <h3>In dim light, the eye shifts (Purkinje)</h3>
+      <ul>
+        <li>As light drops, reds fade first and blues and greens hold on.</li>
+      </ul>
+      <p class="means"><b>For us:</b> when the room goes dim, reds need a little more output to stay present. Blue-greens are the natural colour of a dark room.</p>
+    </div>
+
+    <div class="finding">
+      <h3>The eye adapts (Turrell, Cruz-Diez)</h3>
+      <ul>
+        <li>After a while in one strong colour, the eye adjusts to it. White afterwards looks tinted with the opposite colour.</li>
+        <li>Cruz-Diez's colour rooms suggest about two minutes in each colour to feel the change.</li>
+        <li>Turrell's rooms change colour very slowly, and the effect comes from the eye adjusting.</li>
+      </ul>
+      <p class="means"><b>For us:</b> after a long warm stretch, moving to cooler colours looks extra vivid because the eye is primed for them. Palette changes can be timed to that, still cued by the music.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Coloured shadows (Goethe)</h3>
+      <ul>
+        <li>Two lights of different colours from different directions throw shadows in each other's colour.</li>
+        <li>With one white light, the shadow of the coloured one looks like its opposite colour, even though no such light exists.</li>
+      </ul>
+      <p class="means"><b>For us:</b> your sconces and ceiling lights come from different directions. Giving them different colours fills the room with coloured shadows for free, on the sofa, the plants and you.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Slow change goes unnoticed (Simons, 2000)</h3>
+      <ul>
+        <li>When a change is gradual enough, it doesn't draw attention, even a big one.</li>
+      </ul>
+      <p class="means"><b>For us:</b> in Living and Theatre, colour can drift a long way without ever pulling you out of what you're doing.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Colour and feeling (Valdez &amp; Mehrabian, 1994)</h3>
+      <ul>
+        <li>Brightness and saturation affect feeling more than hue does.</li>
+        <li>Brighter feels more pleasant. More saturated feels more energetic.</li>
+      </ul>
+      <p class="means"><b>For us:</b> calm modes use softer, less saturated colours. Energy comes from saturation, not from flashing.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Blending colours cleanly (Oklab)</h3>
+      <ul>
+        <li>Blending two colours the usual way (RGB) passes through muddy grey or brown in the middle. Blue to yellow goes grey; red to green goes brown.</li>
+        <li>Blending in a perceptual colour space (Oklab) keeps the middle clean.</li>
+      </ul>
+      <p class="means"><b>For us:</b> every crossfade between colours, on bulbs and on the bar, goes through Oklab.</p>
+    </div>
+
+    <div class="finding">
+      <h3>Your eyes</h3>
+      <ul>
+        <li>You can't tell blue from purple, so palettes shouldn't depend on that difference.</li>
+        <li>Contrast you can see: light against dark, and warm against cool.</li>
+      </ul>
+      <p class="means"><b>For us:</b> palettes are built on lightness and warm/cool contrast, and never on blue next to purple.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Part 4</p>
+    <h2>TV and everyday light</h2>
+    <ul>
+      <li><b>Bias light:</b> neutral white (6500 K, called D65), at about 10% of the screen's brightest white (up to 15%), hidden behind the TV so you only see it on the wall.</li>
+      <li><b>Ambilight</b> can follow the sound, so sound-reactive TV light is a known, liked idea when kept gentle.</li>
+      <li><b>The Kruithof curve</b> (warm when dim, cool when bright) is widely quoted but poorly supported. The solid finding is simply: don't make a room too dim for what you're doing in it.</li>
+    </ul>
+  </section>
+
+  <section class="plan">
+    <p class="kicker">Part 5</p>
+    <h2>What I'd change</h2>
+    <ul>
+      <li><b>Every mode reacts to sound, with its own ceiling.</b> Living: very low, slow swells. Theatre: low, following the film's loudness and calm in dialogue. Music: the full range.</li>
+      <li><b>Pick a palette in every mode.</b> Palettes become gradients in groups, like MaestroDMX. Living and Theatre get palettes that suit them, and you can choose any.</li>
+      <li><b>One Excitement control per mode,</b> plus a Background floor so it never drops to black unless you want it to.</li>
+      <li><b>Movement through colour, not brightness.</b> The bar shimmers with equal-brightness colours. Deep brightness changes are slow.</li>
+      <li><b>No strobing, anywhere.</b> Hard limit: no deep change faster than about once a second in calm modes, and nothing deep above 3 a second ever.</li>
+      <li><b>Two or three colours at a time,</b> blended through Oklab, with small hue shifts between song sections.</li>
+      <li><b>Coloured shadows on purpose:</b> sconces and ceilings in different colours from the palette.</li>
+      <li><b>Dim-light care:</b> reds get a little extra when the room is low.</li>
+      <li><b>Noise floor and spike limiter</b> on the listener, so typing and talking don't count as music.</li>
+    </ul>
+  </section>
+
+  <section class="sources">
+    <p class="kicker">Sources</p>
+    <ul>
+      <li><a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000070516-patterns-overview">MaestroDMX: Patterns overview</a></li>
+      <li><a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000070521-maestro-pattern-parameters">MaestroDMX: Maestro pattern parameters</a></li>
+      <li><a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000144504-advanced-parameters">MaestroDMX: Advanced parameters</a></li>
+      <li><a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000070530-color-palettes-overview">MaestroDMX: Colour palettes overview</a></li>
+      <li><a href="https://maestrodmx.freshdesk.com/support/solutions/articles/153000241002-creating-and-using-colour-palettes">MaestroDMX: Creating and using colour palettes</a></li>
+      <li><a href="https://www.ticketfairy.com/blog/kinetic-festival-lighting-without-chaos-movement-cues-for-drops">Ticket Fairy: Kinetic festival lighting without chaos</a></li>
+      <li><a href="https://plsn.com/?p=279968">PLSN column on strobes as accents</a></li>
+      <li><a href="https://www.controlbooth.com/threads/concert-lighting.2670/page-2">ControlBooth: Concert lighting thread</a></li>
+      <li><a href="https://www.blue-room.org.uk/topic/62226-concert-color-combinations/">Blue Room: Concert colour combinations</a></li>
+      <li><a href="https://help.malighting.com/grandMA3/2.5/HTML/phaser.html">grandMA3 manual: Phasers</a></li>
+      <li><a href="https://www.signify.com/en-us/about/news/press-releases/2018/20180531-create-surround-sound-for-your-eyes-with-philips-hue-sync">Signify: Philips Hue Sync launch</a></li>
+      <li><a href="https://www.coolblue.de/en/advice/how-do-you-set-up-philips-ambilight.html">Coolblue: Setting up Philips Ambilight</a></li>
+      <li><a href="https://mm.kno.wled.ge/WLEDSR/Squelch-and-Gain">WLED sound reactive: Squelch and gain</a></li>
+      <li><a href="https://learn.adafruit.com/starlight-groove-tutu-sound-reactive-led-skirt/wled-audioreactive-settings">Adafruit: WLED audioreactive settings</a></li>
+      <li><a href="https://www.dxomark.com/decodes-temporal-light-modulation-and-its-artifacts/">DXOMARK: Light modulation and visual comfort</a></li>
+      <li><a href="https://www.energy.gov/eere/ssl/understanding-flicker">US DOE: Understanding flicker</a></li>
+      <li><a href="https://news.harvard.edu/gazette/story/2012/11/ways-of-seeing">Harvard Gazette: Livingstone, Ways of seeing</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Helmholtz%E2%80%93Kohlrausch_effect">Helmholtz–Kohlrausch effect</a></li>
+      <li><a href="https://chromaphobe.com/?p=987">The Purkinje effect</a></li>
+      <li><a href="https://www.popsci.com/science/article/2013-07/james-turrell-psychology/">Popular Science: The science of James Turrell's art</a></li>
+      <li><a href="https://emuseum.mfah.org/objects/60406">MFAH: Cruz-Diez, Chromosaturation</a></li>
+      <li><a href="https://optica-opn.org/home/articles/volume_3/issue_5/features/colored_shadows_and_retinex_vision">Optica: Coloured shadows and retinex vision</a></li>
+      <li><a href="https://visualcognition.psych.northwestern.edu/publications/Simons_etal_gradual.pdf">Simons et al. 2000: Change blindness without disruption</a></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/7996122/">Valdez &amp; Mehrabian 1994: Effects of colour on emotions</a></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/28612080/">Wilms &amp; Oberfeld 2018: Hue, saturation and brightness</a></li>
+      <li><a href="https://hexdocs.pm/color/Color.Mix.html">Colour mixing in Oklab vs sRGB</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Kruithof_curve">Kruithof curve</a></li>
+      <li><a href="https://cinemaquestinc.com/blb.htm">CinemaQuest: D65 bias lighting</a></li>
+      <li><a href="https://hometheaterhifi.com/reviews/video-accessory/video-accessories-misc/medialight-6500k-bias-lighting-system-review/">HomeTheaterHifi: MediaLight bias lighting review</a></li>
+    </ul>
+  </section>
+</main>

@@ -1,0 +1,10 @@
+{
+  "_note": "This house's network, made up here: copy to house.json (kept out of git) and fill in your own. Read by lightdesk/housefiles.py, scripts/house.ps1, the Pi's scripts and the app's build (scripts/install-app.ps1).",
+  "desk_cable": "192.168.1.15",
+  "desk_wifi": "192.168.1.21",
+  "desk_tailscale": "lightpi.example.ts.net",
+  "gateway": "192.168.1.1",
+  "phone_home": "192.168.1.8",
+  "phone_tailscale": "100.64.0.8",
+  "backup_repo": "example-user/lighting-desk-backup"
+}

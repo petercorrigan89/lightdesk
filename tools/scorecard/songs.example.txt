@@ -1,0 +1,5 @@
+# The scorecard's test songs, one full path per line (quotes are fine; lines starting with # are skipped).
+# Copy this file to songs.txt beside it (gitignored: the list is this computer's own) and put your songs in.
+# Pick a spread: a few genres and tempos, one with a long quiet intro, one with a hard drop.
+C:\Users\<you>\Music\Collection\First song.mp3
+C:\Users\<you>\Music\Collection\Second song.wav
