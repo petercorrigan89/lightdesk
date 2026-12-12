@@ -82,7 +82,7 @@ class PatternsFromTheCentre(unittest.TestCase):
 class EngineCentre(unittest.TestCase):
     def engine(self, centre=None):
         ids = list(PatternsFromTheCentre.LAYOUT)
-        e = Engine({i: k for k, i in enumerate(ids)}, PatternsFromTheCentre.LAYOUT, {i: "wall" for i in ids}, None,
+        e = Engine({i: k for k, i in enumerate(ids)}, PatternsFromTheCentre.LAYOUT, {i: "wall" for i in ids},
                    lambda: 20.0, 0.0)
         if centre is not None:
             e.set_layout(PatternsFromTheCentre.LAYOUT, centre=centre)
@@ -106,7 +106,7 @@ class EngineCentre(unittest.TestCase):
         w, d = 3.785, 4.216
         layout = {"island": (0.38 / w, 3.091 / d), "geenie": (3.615 / w, 0.25 / d), "bar": (2.81 / w, 0.09 / d),
                   "ceiling1": (2.83 / w, 1.25 / d), "hall1": (0.5, 1.2)}
-        e = Engine({i: k for k, i in enumerate(layout)}, layout, {i: "ceiling" for i in layout}, None,
+        e = Engine({i: k for k, i in enumerate(layout)}, layout, {i: "ceiling" for i in layout},
                    lambda: 20.0, 0.0)
         e.set_layout(layout, centre=(2.35 + 3.3) / 2 / w)
         def far_lights():

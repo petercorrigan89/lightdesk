@@ -37,7 +37,7 @@ class OverTheLook(unittest.TestCase):
         self.addCleanup(sun.set_place, None)
         self.hour = sun.sun_times()[1] + 3.0                       # an evening, firelit
         layout = {i: (k / 6, 0.5) for k, i in enumerate(IDS)}
-        self.e = {m: Engine({i: k for k, i in enumerate(IDS)}, layout, MOUNTS, None, lambda: self.hour, 0.0, seed=1)
+        self.e = {m: Engine({i: k for k, i in enumerate(IDS)}, layout, MOUNTS, lambda: self.hour, 0.0, seed=1)
                   for m in ("living", "music")}
         for m, e in self.e.items():
             e.configure(mode=m, whites=True, white_look="white-fire", fine=["bar"], deep=["bar"], slow=["lamps"], fixtures=fixture_zones(FIXTURES, IDS),

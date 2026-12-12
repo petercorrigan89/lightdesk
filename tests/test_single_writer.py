@@ -32,7 +32,7 @@ NET_MODULES = ("socket", "requests", "serial", "urllib.request", "http.client", 
 # Modules that use the network for something that isn't a light. Never add a light's traffic here.
 NOT_LIGHTS = {
     "finder.py": "finds WLED lights by asking each address for /json/info (read only, sends them nothing to show)",
-    "tv.py": "asks the TV (Chromecast) what it's playing, for the theatre mode",
+    "tv.py": "asks the TV (Chromecast) what it's playing, for the TV-sound gate: TV sound never starts Music",
     "push.py": "sends phone notifications through Firebase",
     "systemd.py": "tells systemd the desk is up and alive (READY/WATCHDOG/STOPPING on its notify socket), not a light",
 }

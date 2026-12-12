@@ -47,7 +47,7 @@ class HintedHearing(HouseCase):
             self.t += 0.1
             self.house.tick(self.t, f, self.desk, tv_state)
 
-    def test_a_paused_film_stays_theatre(self):
+    def test_a_paused_film_stays_the_screen(self):
         self.settle_quiet()
         self.play_tv(TALK, 25, state("video", True))
         self.play_tv(QUIET, 300, state("video", False))      # paused for five minutes
@@ -72,7 +72,7 @@ class HintedHearing(HouseCase):
         self.play_tv(QUIET, 20, state("video", True))
         self.assertEqual(self.house.hearing.situation, "screen")
 
-    def test_youtube_open_but_idle_doesnt_hold_theatre(self):
+    def test_youtube_open_but_idle_doesnt_hold_the_screen(self):
         self.settle_quiet()
         self.play_tv(TALK, 25, state("video", True))
         self.play_tv(QUIET, 135, state("video", None))       # the app open, nothing playing or paused

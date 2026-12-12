@@ -31,7 +31,7 @@ It speaks the same WebSocket messages as `web/app.js` (see `lightdesk/server.py`
 
 - Vibes (snapshot `vibes`; `vibe_try`, `vibe_save`, `vibe_reset`, `vibe_delete`): Shape this vibe's dials,
   patterns, colours at once, Save / Save as new / Reset / Delete.
-- Living's day curve (`mode.day`, `day_set`) and Theatre's levels (`mode.theatreLevels`, `theatre_levels`).
+- Living's day curve (`mode.day`, `day_set`).
 - Hall dimmer (snapshot `hallDimmer`, `hall_dimmer`) on the house page.
 - The house deciding (snapshot `house`; `house_auto`, `house_release`, `habit_forget`).
 

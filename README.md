@@ -16,8 +16,7 @@ for one room, so addresses and light names are specific to it, and it isn't pack
 
 - **Follows music, not a clock.** Beats, key, sections and song changes are tracked live, and the show's changes are
   cued in bars and phrases.
-- **Three modes, one engine.** Living follows the day. Theatre lights the room around the TV, with a bias light at the
-  screen. Music is the show. The house's own changes of mode glide over eight bars.
+- **Two modes, one engine.** Living follows the day, and stays on while the TV is on. Music is the show. The house's own changes of mode glide over eight bars.
 - **Runs itself.** It hears music, TV or quiet, and asks the TV what is playing. It learns habits from what is chosen by
   hand, and a hand choice holds until the situation changes.
 - **Follows the sun.** Brightness and colour follow the sun's real position for the house, then burn down through

@@ -59,7 +59,7 @@ class _RecordTonight extends StatelessWidget {
 
 String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-const _whatNames = {'mode': 'Mode', 'vibe': 'Vibe', 'scene': 'Scene', 'palette': 'Palette', 'brightness': 'Brightness'};
+const _whatNames = {'mode': 'Mode', 'vibe': 'Vibe', 'palette': 'Palette', 'brightness': 'Brightness'};
 
 class HousePage extends StatelessWidget {
   final Desk desk;
@@ -185,7 +185,7 @@ class HousePage extends StatelessWidget {
   }
 
   static bool _applies(Desk d, String what) =>
-      (what != 'vibe' || d.modeName == 'music') && (what != 'scene' || d.modeName == 'theatre');
+      what != 'vibe' || d.modeName == 'music';
 }
 
 /// Where the house is, for "Follows the sun": today's sunrise and sunset, and the white it's on now.

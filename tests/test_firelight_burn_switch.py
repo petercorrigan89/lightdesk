@@ -1,7 +1,7 @@
 """Firelight's burn-down switch (Peter, 9 Nov 2026): off, Firelight holds a steady fire as it is in the middle of the
 night; on, it burns down with the evening as Follows the sun's fire does. Flipping it while Firelight is showing glides
-(smoothness first): no bulb, no part of the bar's hearth and none of the lamps steps in one frame, both ways, in Living,
-Music over Firelight and Theatre. And the phone says what the room is doing either way.
+(smoothness first): no bulb, no part of the bar's hearth and none of the lamps steps in one frame, both ways, in Living
+and in Music over Firelight. And the phone says what the room is doing either way.
 
 The real desk in a temporary folder on a stepped clock, no lights contacted, nothing heard.
 
@@ -51,8 +51,8 @@ class Flip(OnAClock):
         moved = {i: float(np.abs(prev[i] - first[i]).max()) for i in prev}
         return worst, moved
 
-    def test_glides_both_ways_in_living_music_and_theatre(self):
-        for mode in ("living", "music", "theatre"):
+    def test_glides_both_ways_in_living_and_music(self):
+        for mode in ("living", "music"):
             for on in (True, False):
                 with self.subTest(mode=mode, on=on):
                     worst, moved = self.flip(mode, on)
@@ -97,14 +97,13 @@ class SaysWhatItDoes(OnAClock):
         self.addCleanup(fire.set_burn_down, False)
         self.rise, self.set = sun.sun_times(self.DAY)
 
-    def say(self, hour, mode="living"):
-        return fire.describe(hour, mode, self.DAY, look="fire")
+    def say(self, hour):
+        return fire.describe(hour, self.DAY, look="fire")
 
     def test_off_steady_at_any_hour(self):
         fire.set_burn_down(False)
         for h in (3, 9, 13, self.set + 0.8, self.set + 4):
             self.assertIn("steady until you choose another look", self.say(h))
-        self.assertIn("round the screen", self.say(21, "theatre"))
 
     def test_on_burns_down_and_rekindles(self):
         fire.set_burn_down(True)
@@ -116,7 +115,6 @@ class SaysWhatItDoes(OnAClock):
         self.assertIn("rekindling for the morning", self.say(self.rise + 0.5))
         for h in (14, self.set + 3, self.set + 6, self.rise + 0.5):
             self.assertNotIn("steady", self.say(h))
-        self.assertIn("round the screen", self.say(self.set + 3, "theatre"))
 
     def test_the_looks_list_says_it_too(self):
         def about():

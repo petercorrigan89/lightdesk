@@ -432,7 +432,7 @@ class CountedInBars(unittest.TestCase):
         from lightdesk.audio import Features
         from lightdesk.cues import SILENT_LIFT_BARS
         from lightdesk.engine import Engine
-        e = Engine({"a": 0}, {}, {}, None, lambda: 20.0, 0.0)
+        e = Engine({"a": 0}, {}, {}, lambda: 20.0, 0.0)
         d = {"darkness": 0.8}
         cues = e.director.cues
 

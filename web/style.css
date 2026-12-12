@@ -301,7 +301,7 @@ body.sheet-open .tabbar { display: none; }
 .pattern .pname { font-weight: 700; }
 .pattern .pvotes { display: flex; gap: 6px; flex: none; }
 
-/* Living / Theatre / Music */
+/* Living / Music */
 .seg.modes { margin-bottom: 12px; }
 .seg.modes button { min-height: 52px; font-size: 16px; }
 .modeinfo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }

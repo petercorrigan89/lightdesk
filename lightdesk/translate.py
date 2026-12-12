@@ -629,8 +629,8 @@ class BulbTranslator:
 
 # The lamps' gamma table: Lamp OS shows a colour's 0-255 through it (the LEDs as sent are not what the lamps show; it
 # shows them as they are), so the lamps showed far less than the room: 128/255 gave 16% of their light, not
-# half, and anything 23/255 or less gave none (Peter, 19 Oct: "pretty dim, or seemingly off"). Theatre's
-# Bright scene at master 14% sent the lamps 14/255: off.
+# half, and anything 23/255 or less gave none (Peter, 19 Oct: "pretty dim, or seemingly off"). A bright
+# look at master 14% sent the lamps 14/255: off.
 LAMP_GAMMA_TABLE = (
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6,

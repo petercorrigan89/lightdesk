@@ -31,7 +31,7 @@ class DialsMemo(unittest.TestCase):
         for step in range(400):
             what = rng.randrange(9)
             if what == 0:
-                d.set_mode(rng.choice(["music", "living", "theatre"]))
+                d.set_mode(rng.choice(["music", "living"]))
             elif what == 1:
                 d.tune_mode("music", vibe=rng.choice(["auto", "ambient", "chill", "groove", "party", "hype"]))
             elif what == 2:

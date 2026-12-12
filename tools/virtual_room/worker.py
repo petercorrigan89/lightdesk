@@ -464,7 +464,7 @@ class Worker:
         msg = {"k": "snap", **{k: s[k] for k in keep if k in s}, "house": {"on": d.house.on},
                "hour": self.hour, "realHour": self.desk_mod.Desk._hour() if self.hour is None else None}
         if isinstance(msg.get("mode"), dict):
-            for k in ("living", "theatreWhite", "sceneAbout", "sun", "day", "theatreLevels", "vibeHints"):
+            for k in ("living", "sun", "day", "vibeHints"):
                 msg["mode"].pop(k, None)
         self.out(msg)
 
@@ -554,11 +554,11 @@ class Worker:
         elif kind == "room_level":
             d.set_room_level(m.get("value"), by="test")
         elif kind == "mode_set":
-            d.set_mode(m.get("mode", ""), m.get("scene"))
+            d.set_mode(m.get("mode", ""))
         elif kind == "mode_tune":
             d.tune_mode(m.get("mode", ""), palette=m.get("palette"), excitement=m.get("excitement"),
                         background=m.get("background"), vibe=m.get("vibe"), lean=m.get("lean", ""),
-                        freedom=m.get("freedom"), flow=m.get("flow"), scene=m.get("scene"),
+                        freedom=m.get("freedom"), flow=m.get("flow"),
                         night_deep=m.get("night_deep"))
         elif kind == "role_settings":
             d.tune_role_settings(nudge=m.get("nudge"), pin=m.get("pin"), lean=m.get("lean"), fluidity=m.get("fluidity", ""))
@@ -574,8 +574,6 @@ class Worker:
             d.set_hall_dimmer(on=m.get("on"), full=m.get("full"), low=m.get("low"))
         elif kind == "day_set":
             d.set_day(**{k: m.get(k) for k in ("day", "evening", "night", "warmth", "overhead")})
-        elif kind == "theatre_levels":
-            d.set_theatre_levels(**{k: m.get(k) for k in ("bias", "casual", "bright", "music")})
         elif kind == "vibe_try":           # the vibe being shaped, as the phone app does it (desk.py)
             d.try_vibe(m.get("vibe"), m.get("settings"), m.get("from"))
         elif kind == "vibe_save":          # kept on this room's desk only (its copy of the settings)

@@ -23,7 +23,7 @@ from lightdesk.engine import Engine
 from lightdesk.house import band_of
 from tests.helpers import FRAME, OnAClock, real_desk
 
-MODES = ("living", "theatre", "music")
+MODES = ("living", "music")
 FIRE_LOOKS = ("white-sun", "white-fire")
 
 
@@ -89,11 +89,11 @@ class RoomLevel(OnAClock):
         rl = self.desk.room_level()
         self.assertLess(rl["level"], 100)
         self.assertEqual(rl["top"], rl["level"])
-        self.assertEqual(rl["label"], "Set by the sun")          # Music runs Living's look: the sun's curve, not a scene
+        self.assertEqual(rl["label"], "Set by the sun")          # Music runs Living's look: the sun's curve
 
     def test_music_shows_livings_level(self):
         """Music runs Living's look as it is (Engine.home_base): the same room level, worked out from Living's
-        levels (it used to fall through to Theatre's)."""
+        levels."""
         for look in FIRE_LOOKS:
             with self.subTest(look=look):
                 self.start("living", look, master=80)
@@ -135,7 +135,7 @@ class RoomLevel(OnAClock):
             self.assertLessEqual(abs(lights[i] - sent[i]), 1, i)
 
     def test_every_look_with_fixed_levels_shows_them(self):
-        """Not only the fire looks (manager's A, 8 Nov 2026): Living and Theatre with any palette and Music over any
+        """Not only the fire looks (manager's A, 8 Nov 2026): Living with any palette and Music over any
         white show the lights' real level; Music with colours keeps the master's bar (the music sets its levels)."""
         for mode in MODES:
             for pid in ("turrell", "white-candle", "whites"):

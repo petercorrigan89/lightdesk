@@ -68,7 +68,7 @@ class Move:
 class Scene:
     """What the moves are picked from, read from the engine once a frame (its dials, its vibe's sets, the room)."""
     music: bool                     # Music, not over a white look
-    mode: str                       # the engine's mode (music, theatre, living)
+    mode: str                       # the engine's mode (music, living)
     motion: float
     pulse: float
     energy: float                   # the phrase's energy (f.phrase)
@@ -338,8 +338,6 @@ class Moves:
         m = sc.motion
         if m < 0.12:
             return []
-        if sc.mode == "theatre":
-            section = "groove" if section == "peak" else section     # theatre keeps to the gentle patterns
         options = {
             "groove": (["ping-pong", "mirror", "call-response"] if m >= 0.3 else ["call-response", "mirror"])
                       + (["sweep"] if m >= 0.6 else []),

@@ -18,7 +18,7 @@ from lightdesk import fire, sun
 from lightdesk.files import wait_saved
 from lightdesk.audio import Features
 from lightdesk.house import GLIDE_BARS, SUN_LEVEL, WAKE_LEVEL, House
-from lightdesk.scenes import DAY_DEFAULTS, describe_living, living_targets, sets_brightness, theatre_targets
+from lightdesk.scenes import DAY_DEFAULTS, describe_living, living_targets, sets_brightness
 from tests.helpers import DeskCase, FakeDesk, MUSIC, PLACE, QUIET
 
 DAY = date(2026, 10, 24)
@@ -29,14 +29,12 @@ class SunDesk(FakeDesk):
     def __init__(self, palette="white-sun"):
         super().__init__()
         self.palette = palette
-        for m in ("living", "theatre"):
-            self.mode_settings[m]["palette"] = palette
+        self.mode_settings["living"]["palette"] = palette
 
     def tune_mode(self, mode, by="you", **kw):
         if "palette" in kw:
             self.palette = kw["palette"]
-            for m in ("living", "theatre"):
-                self.mode_settings[m]["palette"] = kw["palette"]
+            self.mode_settings["living"]["palette"] = kw["palette"]
         else:
             super().tune_mode(mode, by=by, **kw)
 
@@ -198,12 +196,6 @@ class Firelight(unittest.TestCase):
         self.assertTrue(lv[0] < lv[1] < lv[2], lv)         # ... burning down through the evening
         self.assertIn("embers", describe_living(23.9, look="white-fire"))
 
-    def test_theatre_and_the_bias_light(self):
-        t = theatre_targets(MOUNTS, "casual", "f", look="white-fire", hour=13.0)
-        n = theatre_targets(MOUNTS, "casual", "f", look="white-sun", hour=self.midnight)
-        self.assertAlmostEqual(t["f"].exact, n["f"].exact, places=4)
-        self.assertLess(t["f"].kelvin, 2200)               # the hearth, firelit at midday too
-
     def test_follows_the_sun_unchanged(self):
         self.assertGreater(living_targets(MOUNTS, 13.0, look="white-sun")["w"].kelvin, 4000)
         self.assertTrue(describe_living(12.5, look="white-sun").startswith("Follows the sun"))
@@ -213,7 +205,7 @@ class Firelight(unittest.TestCase):
 class OnTheDesk(DeskCase):
     def test_listed_next_to_follows_the_sun(self):
         snap = self.desk.snapshot()
-        for m in ("living", "theatre"):
+        for m in ("living", "music"):
             ids = [w["id"] for w in snap["mode"]["whites"][m]]
             self.assertEqual(ids[ids.index("white-sun") + 1], "white-fire")
         w = next(w for w in snap["mode"]["whites"]["living"] if w["id"] == "white-fire")

@@ -102,12 +102,6 @@ class RoomLevel(DeskCase):
         self.assertTrue(d.house.off)
         self.assertEqual(d.room_level()["level"], 0)
 
-    def test_theatre_says_the_scene(self):
-        d = self.sun("theatre")
-        rl = d.room_level()
-        self.assertEqual(rl["label"], "Set by the scene")
-        self.assertGreater(rl["level"], 0)
-
     def test_musics_colours_show_the_master(self):
         """Music with a colour palette: the music sets every level, so the bar is the master (every other look shows
         the real level: test_music_over_look_desk.test_every_look_with_fixed_levels_shows_them)."""

@@ -84,7 +84,7 @@ class TheRun(unittest.TestCase):
         self.assertLessEqual(c._run.total / 60, 5.0)                                       # up to about 5 minutes
 
     def test_it_starts_where_the_lights_are_and_only_goes_forward(self):
-        """Peter, 25 Nov (10:15, Theatre): the run's lead-in to midday read as a jump to cold white. Now the first
+        """Peter, 25 Nov (10:15): the run's lead-in to midday read as a jump to cold white. Now the first
         thing is the next bit of the day: the same hour at the start, a gentle move, never backwards until the
         glide back to the real time."""
         for start in (10.25, 9.0, 1.5, 5.0, 15.5, 16.5, 17.5, 21.0, 23.5, 0.5):
@@ -277,7 +277,7 @@ class TheHallwayKeepsUp(unittest.TestCase):
 
     def moved(self, pace: float) -> float:
         hour = [sun.sun_times()[1] + 1.3]
-        e = Engine({"w": 0, "hall": 1}, {"w": (0, 0.5), "hall": (1, 0.5)}, {"w": "wall", "hall": "wall"}, None,
+        e = Engine({"w": 0, "hall": 1}, {"w": (0, 0.5), "hall": (1, 0.5)}, {"w": "wall", "hall": "wall"},
                    lambda: hour[0], 0.0)
         e.configure(mode="living", whites=True, white_look="white-sun", echo={"hall": 0.6}, now=0.0)
         t = 0.0
@@ -384,10 +384,10 @@ class OnTheDesk(DeskCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def follow_the_sun(self, mode="living", scene=None):
+    def follow_the_sun(self, mode="living"):
         d = self.desk
         d.tune_mode(mode, palette="white-sun")
-        d.set_mode(mode, scene=scene)
+        d.set_mode(mode)
         if not server.power_on(d):
             server.set_power(d, True)
         self.assertTrue(server.power_on(d))
@@ -472,13 +472,13 @@ class OnTheDesk(DeskCase):
         self.assertEqual(self.post("start").status_code, 409)
         self.assertFalse(clock.CLOCK.describe()["running"])
         self.assertEqual(self.post("dance").status_code, 400)
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d.house.hearing.situation = "music"
         r = self.post("start")
         self.assertEqual(r.status_code, 409)
         self.assertIn(b"music is playing, stop it first", r.body)
         self.assertFalse(clock.CLOCK.describe()["running"])
-        self.assertEqual((d.mode, d.theatre_scene, d.sun_test), ("theatre", "bright", None))
+        self.assertEqual((d.mode, d.sun_test), ("music", None))
 
     def test_a_second_start_is_refused_and_stop_brings_it_back(self):
         self.follow_the_sun()
@@ -509,7 +509,7 @@ class OnTheDesk(DeskCase):
 
     def test_from_a_chosen_hour_on_the_desk(self):
         """{"action": "start", "from": "13:00"} at 10:00: the lights glide on to 13:00, then the run from there."""
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d = self.desk
         before = (self.files(), d.palette, d.master, dict(d.day), d.house.on)
         st = self.post_body({"action": "start", "from": "13:00", "dry_run": True})
@@ -523,7 +523,7 @@ class OnTheDesk(DeskCase):
         self.run_to(clock.CLOCK._run.total + 0.01)
         st = self.get()
         self.assertEqual((st["running"], st["real"]), (False, True))
-        self.assertEqual((d.mode, d.theatre_scene), ("theatre", "bright"))                # the mode it found back
+        self.assertEqual(d.mode, "music")                # the mode it found back
         self.assertEqual((self.files(), d.palette, d.master, dict(d.day), d.house.on), before)  # nothing saved
 
     def test_from_keeps_every_refusal(self):
@@ -552,25 +552,25 @@ class OnTheDesk(DeskCase):
         self.assertFalse(clock.CLOCK.running())
         self.assertIsNone(d.sun_test)
 
-    def test_from_theatre_it_plays_living_and_puts_theatre_back(self):
-        """Peter, 25 Nov: run from Theatre ("bright"), the room kept the TV's daylight white. The run is judged in
-        Living; after, Theatre "bright" is back (the house's slow glide) and nothing was learned. A restart part-way
-        is back in Theatre too."""
-        self.follow_the_sun("theatre", "bright")
+    def test_from_another_mode_it_plays_living_and_puts_that_mode_back(self):
+        """Peter, 25 Nov: a run started from another mode kept that mode's white. The run is judged in Living;
+        after, the mode it found (Music here) is back (the house's slow glide) and nothing was learned. A restart
+        part-way is back in that mode too."""
+        self.follow_the_sun("music")
         d = self.desk
         d.house.hearing.situation = "screen"
         habits = self.files().get("habits.json")
         self.post("start")
-        self.assertEqual((d.mode, d.sun_test), ("living", ("theatre", "bright")))
-        self.assertEqual((d._state_dict()["mode"], d._state_dict()["theatre_scene"]), ("theatre", "bright"))
+        self.assertEqual((d.mode, d.sun_test), ("living", ("music",)))
+        self.assertEqual(d._state_dict()["mode"], "music")
         with mock.patch.object(d, "set_mode", wraps=d.set_mode) as set_mode:
             self.run_to(ends(clock.CLOCK)[-1] + 0.1)
-        set_mode.assert_called_once_with("theatre", scene="bright", by="house", bars=MODE_GLIDE_BARS)
-        self.assertEqual((d.mode, d.theatre_scene, d.sun_test), ("theatre", "bright", None))
+        set_mode.assert_called_once_with("music", by="house", bars=MODE_GLIDE_BARS)
+        self.assertEqual((d.mode, d.sun_test), ("music", None))
         self.assertEqual(self.files().get("habits.json"), habits)             # nothing learned
 
     def test_a_change_heard_during_the_run_is_made_after_it(self):
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d = self.desk
         d.house.hearing.situation = "screen"
         d.house.held.add("palette")
@@ -586,7 +586,7 @@ class OnTheDesk(DeskCase):
         self.assertIsNone(d.house.missed)
 
     def test_letting_the_house_decide_again_during_the_run_counts(self):
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d = self.desk
         d.house.hearing.situation = "screen"
         self.post("start")
@@ -598,31 +598,29 @@ class OnTheDesk(DeskCase):
         decide.assert_called_once_with(d, bars=MODE_GLIDE_BARS, take_back=True)
 
     def test_his_own_change_during_the_run_stays(self):
-        for mode, scene in (("theatre", "casual"), ("living", None)):
+        for mode in ("music", "living"):
             with self.subTest(mode):
-                self.follow_the_sun("theatre", "bright")
+                self.follow_the_sun("music")
                 d = self.desk
                 d.house.hearing.situation = "screen"
                 t0 = self.ft.t
                 self.post("start")
                 with mock.patch.object(d.house.hearing, "update", return_value="quiet"):
                     d.house.tick(0.0, None, d)                            # a change heard, then his choice
-                d.set_mode(mode, scene=scene)
+                d.set_mode(mode)
                 self.run_to(t0 + ends(clock.CLOCK)[-1] + 0.1)             # (the house decides: his choice held)
                 self.assertEqual(d.mode, mode)
-                if scene:
-                    self.assertEqual(d.theatre_scene, scene)
                 self.assertIsNone(d.sun_test)
                 self.ft.t += 1000
 
     def test_the_bar_is_back_to_what_it_was_after_late_night(self):
         """Peter, 25 Nov: after the run the light bar was left red. The script said "back on real time" while the
         clock was still gliding back from late night; once the run is really over the bar is what it was before
-        (Theatre "bright" by day: daylight white)."""
+        (Music over Follows the sun by day, with no music playing: the look's white)."""
         p = mock.patch.object(time, "monotonic", self.ft.mono)                # the desk's glides on the same clock
         p.start()
         self.addCleanup(p.stop)
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d = self.desk
         bar = d.lights["bar"]
         self.run_to(30)                                                       # settled
@@ -637,12 +635,12 @@ class OnTheDesk(DeskCase):
         night = d.boss.output(bar)
         self.assertFalse(self.close(night, before) and night.kelvin == before.kelvin)
         self.post("stop")
-        for t in np.arange(self.ft.t, self.ft.t + clock.CANCEL_BACK_S + 60, 1.0):   # (and Theatre's glide back)
+        for t in np.arange(self.ft.t, self.ft.t + clock.CANCEL_BACK_S + 60, 1.0):   # (and the mode's glide back)
             self.run_to(t)
             d.boss.output(bar)
         self.assertFalse(clock.CLOCK.running())
         after = d.boss.output(bar)
-        self.assertEqual((d.mode, d.theatre_scene), ("theatre", "bright"))
+        self.assertEqual(d.mode, "music")
         self.assertEqual((after.on, after.kelvin, after.rgb), (before.on, before.kelvin, before.rgb))
         self.assertLessEqual(abs(after.brightness - before.brightness), 1)
 
@@ -654,11 +652,11 @@ class PhotoHolds(OnTheDesk):
         return asyncio.run(server.follow_sun_test_post({"action": "hold", "hour": hour, **more}))
 
     def test_a_hold_plays_living_at_that_hour_and_ends_with_the_mode_back(self):
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d = self.desk
         st = self.hold(20.0)
         self.assertTrue(st["running"])
-        self.assertEqual((d.mode, d.sun_test), ("living", ("theatre", "bright")))
+        self.assertEqual((d.mode, d.sun_test), ("living", ("music",)))
         self.ft.t = clock.HOLD_GLIDE_MOST_S + 1
         st = self.get()
         self.assertEqual((st["holding"], st["clock"]), (True, "20:00"))
@@ -666,13 +664,13 @@ class PhotoHolds(OnTheDesk):
         self.assertAlmostEqual(d.run.engine.hour_fn(), 20.0, places=6)
         self.assertAlmostEqual(d.house.hour_fn(), 10.0, places=2)                     # the house: the real time
         self.hold(22.0)                                                               # the next step
-        self.assertEqual(d.sun_test, ("theatre", "bright"))                           # (still what it found)
+        self.assertEqual(d.sun_test, ("music",))                           # (still what it found)
         self.run_to(self.ft.t + 2 * clock.HOLD_GLIDE_S + 1)
         self.assertAlmostEqual(d._hour(), 22.0, places=6)
         self.run_to(self.ft.t + clock.HOLD_S + clock.BACK_S + 1)                    # no word: back by itself
         st = self.get()
         self.assertEqual((st["running"], st["real"]), (False, True))
-        self.assertEqual((d.mode, d.theatre_scene, d.sun_test), ("theatre", "bright", None))
+        self.assertEqual((d.mode, d.sun_test), ("music", None))
 
     def test_stop_brings_it_back(self):
         self.follow_the_sun()
@@ -704,15 +702,15 @@ class PhotoHolds(OnTheDesk):
         self.assertFalse(clock.CLOCK._run.held)
 
     def test_a_dry_run_changes_nothing(self):
-        self.follow_the_sun("theatre", "bright")
+        self.follow_the_sun("music")
         d = self.desk
-        before = (self.files(), d.palette, d.mode, d.theatre_scene, d.master, d.house.on)
+        before = (self.files(), d.palette, d.mode, d.master, d.house.on)
         st = self.hold(20.0, dry_run=True)
         self.assertEqual((st["dryRun"], st["holdClock"], st["running"]), (True, "20:00", False))
         st = self.post_body({"action": "stop", "dry_run": True})
         self.assertEqual((st["dryRun"], st["running"]), (True, False))
         self.assertIsNone(d.sun_test)
-        self.assertEqual((self.files(), d.palette, d.mode, d.theatre_scene, d.master, d.house.on), before)
+        self.assertEqual((self.files(), d.palette, d.mode, d.master, d.house.on), before)
         st = self.post_body({"action": "start", "dry_run": True})                    # (a dry start too)
         self.assertEqual((st["dryRun"], st["running"]), (True, False))
         self.assertFalse(clock.CLOCK.running())

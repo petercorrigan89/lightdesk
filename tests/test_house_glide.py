@@ -1,4 +1,4 @@
-"""The house's own mode changes glide slowly (Peter, 19 Oct: Living to Music to Theatre was "too sudden and
+"""The house's own mode changes glide slowly (Peter, 19 Oct: changing mode was "too sudden and
 abrasive"). Over eight bars of the music heard (two phrases), eased, with the show it leaves still playing under the
 glide; the bar's pattern and the lamps' palette crossfade over the same span. A tap of his keeps the quick glide.
 The real desk in a temporary folder, no lights contacted, nothing heard.
@@ -68,7 +68,7 @@ class HouseGlide(DeskCase):
     def test_nothing_dips_to_black_on_the_way(self):
         d = self.desk
         lit = self.lit()
-        self.house_change("theatre")
+        self.house_change("music")
         for _ in range(7):
             self.wait(2)
             for i in lit:
@@ -90,7 +90,7 @@ class HouseGlide(DeskCase):
         self.house_change("music")
         self.wait(6)
         before = {i: self.out(i) for i in self.lit()}
-        d.set_mode("theatre")
+        d.set_mode("living")
         for i, b in before.items():
             self.assertTrue(self.close(self.out(i), b), (i, b, self.out(i)))
 
@@ -102,7 +102,7 @@ class HouseGlide(DeskCase):
         before = {i: self.out(i) for i in self.lit()}
         bar = d.lights["bar"]
         bar_before = shown(d, bar)
-        self.house_change("theatre")
+        self.house_change("living")                             # back to Living, a new run of it
         for i, b in before.items():
             self.assertTrue(self.close(self.out(i), b), (i, b, self.out(i)))
         self.assertLess(np.abs(shown(d, bar) - bar_before).max(), 6)

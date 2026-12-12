@@ -141,8 +141,8 @@ practitioner wisdom, not research):
 **For our rig:**
 - The light bar sits on the floor under the TV, so it can wash the wall behind it. An RGB-mixed white
   won't be a calibrated D65, but a dim, near-neutral glow is still the right move for films.
-- Movie presets (from the plan): every preset keeps a bias glow, a dim room, and calm under dialogue.
-  Casual viewing (YouTube) is the everyday one: steady, comfortable, barely moving.
+- Theatre mode, with its bias glow and movie presets, was built and then retired in phase 3 (Dec 2026): the TV
+  room now stays in Living, and TV sound never starts Music.
 
 ## 7. Immersive art: what makes light feel like a place
 
@@ -202,7 +202,7 @@ practitioner wisdom, not research):
    clean line feed).
 5. Overlapping sweep timing for true travelling motion (perception; medium).
 6. Daily rhythm for everyday living, layered by height (home lighting; medium).
-7. Movie presets with bias glow; Casual viewing (planned; medium).
+7. Movie presets with bias glow (built as Theatre mode, retired in phase 3).
 8. Colour-blind check in the palette picker (accessibility; small).
 9. Warm-white base for the softest pastels (needs a visible test).
 10. Blackout on the beat before a known drop (needs song memory; later).

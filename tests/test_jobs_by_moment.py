@@ -18,7 +18,7 @@ PALETTE = [(200, 0, 60), (90, 0, 140), (255, 120, 40), (40, 0, 30), (0, 90, 160)
 def engine(colours=PALETTE):
     ids = list(ROOM)
     e = Engine({lid: k for k, lid in enumerate(ids)}, {lid: (x / 4.5, y / 3.57) for lid, (x, y, _) in ROOM.items()},
-               {lid: m for lid, (_, _, m) in ROOM.items()}, None, lambda: 20.0, 0.0)
+               {lid: m for lid, (_, _, m) in ROOM.items()}, lambda: 20.0, 0.0)
     e.configure(mode="music", vibe="party", colours=colours)
     e.song.sections_in_song = 8                       # (the song has opened up: every job allowed)
     return e

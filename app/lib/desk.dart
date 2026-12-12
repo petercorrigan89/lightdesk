@@ -15,7 +15,7 @@ typedef J = Map<String, dynamic>;
 
 enum Link { searching, connected, unreachable }
 
-const modeNames = {'living': 'Living', 'theatre': 'Theatre', 'music': 'Music'};
+const modeNames = {'living': 'Living', 'music': 'Music'};
 
 /// What the controls point at: everything, a room, a group, a fixture or one bulb.
 class Scope {
@@ -414,8 +414,8 @@ class Desk extends ChangeNotifier {
         'id': 'whites',
         'name': (mode['whitesName'] ?? const {})[m] ?? 'Whites',
         'category': 'Whites',
-        'mood': m != 'theatre' ? 'True whites that follow the time of day' : 'Neutral white light',
-        'swatches': m != 'theatre' ? ['#ffb46b', '#ffd9a8', '#fff1dc', '#ffd9a8'] : ['#e8ecff', '#f4f6ff', '#ffd9a8'],
+        'mood': 'True whites that follow the time of day',
+        'swatches': ['#ffb46b', '#ffd9a8', '#fff1dc', '#ffd9a8'],
       });
     }
     return out..addAll(palettes);
@@ -513,7 +513,7 @@ class Desk extends ChangeNotifier {
   /// Reset all: every light back in step with the look, at its level. The mode, palette and master stay.
   void resetAll() => send({'type': 'reset_all'});
 
-  void setMode(String m, {String? scene}) => send({'type': 'mode_set', 'mode': m, 'scene': ?scene});
+  void setMode(String m) => send({'type': 'mode_set', 'mode': m});
 
   void tune(String m, J changes) => send({'type': 'mode_tune', 'mode': m, ...changes});
 
@@ -531,7 +531,6 @@ class Desk extends ChangeNotifier {
   void vibeReset(String id) => send({'type': 'vibe_reset', 'vibe': id});
   void vibeDelete(String id) => send({'type': 'vibe_delete', 'vibe': id});
   void daySet(J values) => send({'type': 'day_set', ...values});
-  void theatreLevels(J values) => send({'type': 'theatre_levels', ...values});
   void hallSet(J values) => send({'type': 'hall_dimmer', ...values});
   /// Where the house is, for "Follows the sun" (null: back to the desk's guess from its time zone).
   void setPlace(double? lat, double? lon, {String? name}) =>

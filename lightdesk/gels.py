@@ -1,4 +1,4 @@
-"""The rest of the colour library: a fuller range of theatre gels and named colours, with tints and deep shades
+"""The rest of the colour library: a fuller range of stage gels and named colours, with tints and deep shades
 round the wheel, and a deep range of wines, plums, purples and magentas. palettes.py adds these to its own
 colours (COLOURS).
 

@@ -122,7 +122,7 @@ class BarWhite(unittest.TestCase):
         out = self.strip.whites(fire.fire_rgb_many(KS))
         self.assertTrue((out.max(axis=1) <= 255.0 + 1e-9).all())
 
-    def test_theatre_bias_white_warmed(self):
+    def test_daylight_white_warmed(self):
         before = np.asarray(from_kelvin(6500).to_rgb(rounded=True), dtype=float)
         after = self.corrected(before)
         self.assertLess(after[2], before[2] * 0.5)

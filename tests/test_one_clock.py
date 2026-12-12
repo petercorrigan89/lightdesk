@@ -2,7 +2,8 @@
 
   - Only the director counts phrases: nothing else in the desk defines a phrase length or counts bars into phrases
     (colour, movement and the bar strip all read MusicNow, so they turn on the same line).
-  - Living (the house) and Theatre read the same Hearing, so they agree on music / not music for the same sound.
+  - The house and Music over a look read the same Hearing, so they agree on music / not music for the same sound
+    (but for Music over a look's hold through a hard-to-hear part).
 
 Run: .venv/Scripts/python.exe -m unittest tests.test_one_clock
 """
@@ -46,18 +47,20 @@ class OnlyTheDirectorCounts(unittest.TestCase):
         self.assertEqual(found, [])
 
 
-class LivingAndTheatreAgree(unittest.TestCase):
+class TheHouseAndMusicOverALookAgree(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.desk = real_desk(self.addCleanup, folder.name)
-        self.desk.set_mode("theatre")
+        self.desk.tune_mode("music", palette="white-sun")
+        self.desk.set_mode("music")
+        self.assertTrue(self.desk.run.engine._over_look())
         self.engine = self.desk.run.engine
         self.hearing = self.desk.house.hearing
         self.t = 1000.0
 
     def play(self, kind: dict, seconds: float) -> list[tuple[bool, bool]]:
-        """The desk's frame order: the house hears the frame, then the engine runs it. Returns (Living, Theatre)."""
+        """The desk's frame order: the house hears the frame, then the engine runs it. Returns (the house, Music over the look)."""
         f = Features(song=self.engine.song, **kind)
         out = []
         for _ in range(int(seconds / FRAME)):
@@ -71,20 +74,21 @@ class LivingAndTheatreAgree(unittest.TestCase):
         self.assertIs(self.engine.hearing, self.hearing)
         self.assertFalse(self.engine.owns_hearing)
 
-    def test_they_agree_on_every_frame(self):
+    def test_they_agree_on_every_frame_but_the_hold(self):
+        """Music over a look never hears music the house doesn't, and never misses music the house hears. The only
+        difference allowed is its hold: still music for a while after the house has let go (test_hold_then_agree)."""
         for name, kind in (("music", MUSIC), ("talk", TALK), ("quiet", QUIET), ("music again", MUSIC)):
             frames = self.play(kind, 12.0)
             with self.subTest(clip=name):
-                self.assertEqual([i for i, (a, b) in enumerate(frames) if a != b], [])
-                self.assertEqual(frames[-1][0], kind is MUSIC)
-
-
-class MusicOverALookHolds(LivingAndTheatreAgree):
-    """Over a look, Theatre's music holds through a hard-to-hear part (LOOK_HOLD_BARS) while Living lets go: the one
-    place they may differ, and only for that hold. It still ends once Living has heard talk for the hold."""
+                self.assertEqual([i for i, (a, b) in enumerate(frames) if a != b and not (b and not a)], [])
+                if kind is MUSIC:
+                    self.assertEqual(frames[-1], (True, True))
+                else:
+                    self.assertFalse(frames[-1][0])
 
     def test_hold_then_agree(self):
-        self.engine._over_look = lambda: True
+        """Music over a look holds through a hard-to-hear part (LOOK_HOLD_BARS) while the house lets go: the one place
+        they may differ, and only for that hold. It still ends once the house has heard talk for the hold."""
         self.play(MUSIC, 12.0)
         self.assertTrue(self.engine.lm_music)
         frames = self.play(TALK, 4 * 0.5 * LOOK_HOLD_BARS + 10.0)

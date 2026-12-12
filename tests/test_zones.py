@@ -223,7 +223,7 @@ class EveryZoneEveryBar(unittest.TestCase):
 def run_room(zoned: bool, mode: str = "music", seconds: float = 24.0):
     """One engine on a fixed seed, music playing: every light's output and each strip's pixels, frame by frame."""
     layout = {lid: ((i + 0.5) / len(LIGHTS), 0.1 + 0.8 * (i % 3) / 2) for i, lid in enumerate(LIGHTS)}
-    e = Engine({lid: i for i, lid in enumerate(LIGHTS)}, layout, MOUNTS, None, lambda: 20.0, 0.0, seed=9)
+    e = Engine({lid: i for i, lid in enumerate(LIGHTS)}, layout, MOUNTS, lambda: 20.0, 0.0, seed=9)
     e.configure(mode=mode, fixtures=fixture_zones(FIXTURES, LIGHTS), zones={"vine": vine()} if zoned else None)
     f = Features(song=e.song, **MUSIC)
     frames, t = [], 0.0

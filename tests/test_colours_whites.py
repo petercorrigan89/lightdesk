@@ -13,7 +13,7 @@ from lightdesk.colour import to_oklab
 from lightdesk.gels import MORE_COLOURS
 from lightdesk.colournames import COLOURS
 from lightdesk.palettes import COLOUR_GROUPS, PALETTES, PaletteStore, colour_group, library, short_name
-from lightdesk.scenes import WHITE_LOOKS, day_curve, living_targets, theatre_targets
+from lightdesk.scenes import WHITE_LOOKS, day_curve, living_targets
 from tests.helpers import close_sockets, desk_files, pin_time_zone
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -174,14 +174,6 @@ class WhiteLooks(unittest.TestCase):
         for hour in (2, 9, 18, 21):
             self.assertEqual(living_targets(MOUNTS, hour, look="whites"), living_targets(MOUNTS, hour))
             self.assertEqual(living_targets(MOUNTS, hour, look=None)["w"].kelvin, round(day_curve(hour)[0]))
-
-    def test_theatre_keeps_the_bias_light_and_levels(self):
-        lights = {"tv": "wall", "w": "wall", "f": "floor"}
-        plain = theatre_targets(lights, "casual", "tv")
-        cool = theatre_targets(lights, "casual", "tv", look="white-cool")
-        self.assertEqual(cool["tv"].kelvin, 6500)
-        self.assertEqual(cool["w"].kelvin, 5000)
-        self.assertEqual([t.brightness for t in cool.values()], [t.brightness for t in plain.values()])
 
     def test_every_look_has_a_name_kelvin_and_feel(self):
         for pid, w in WHITE_LOOKS.items():

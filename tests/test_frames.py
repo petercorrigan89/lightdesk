@@ -207,7 +207,7 @@ class OneReadingAFrame(unittest.TestCase):
     def test_the_shows_colour_choices_read_the_frames_hour(self):
         """The palette picker (late at night it goes deeper) and the colour plan read the show's hour, which is the
         frame's (Desk._hour): they used to read the clock themselves, so one frame could hold two hours."""
-        e = Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "floor"}, None, lambda: 23.0, 0.0)
+        e = Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "floor"}, lambda: 23.0, 0.0)
         self.assertEqual((e.flow.hour_fn(), e.plan.hour_fn()), (23.0, 23.0))
         e.hour_fn = lambda: 4.0                                   # (a sun test, or a test's own clock)
         self.assertEqual((e.flow.hour_fn(), e.plan.hour_fn()), (4.0, 4.0))

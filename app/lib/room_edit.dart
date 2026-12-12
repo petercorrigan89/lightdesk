@@ -235,7 +235,7 @@ class _RoomEditPageState extends State<RoomEditPage> {
                 ]),
                 const SizedBox(height: 8),
                 const Why('Saving updates the plan on every phone, and the shows use the new positions straight away: sweeps '
-                    'travel across the real room, and the bias light is the one nearest the TV.', size: 12),
+                    'travel across the real room.', size: 12),
               ]),
             ),
           ]),

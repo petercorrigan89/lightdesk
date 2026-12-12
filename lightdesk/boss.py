@@ -8,7 +8,7 @@ Every source suggests; the boss decides, by layer, highest first:
    really shows (output_stage.FlashGuard, by each driver's own measure).
 2. Manual: a light set by hand (it has left the show: Desk._leave_effect) shows its own setting; the colour-match
    test (colourtest.py) holding a light is mixed over whatever the show gives it.
-3. Scenes and music: the Theatre or Music show, with its glides and the lamps' palette.
+3. Scenes and music: the Music show, with its glides and the lamps' palette.
 4. Default: the Living show (the day model: the engine's home output) when nothing above has the light.
 
 With no show running, every light is manual (layer 2). Sources suggest in two shapes: one Output for a light (a

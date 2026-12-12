@@ -68,7 +68,7 @@ class Dimming(Case):
         d.set(["ceiling1"], brightness=max(1, round(self.level("ceiling1") * 0.4)))
         trim = d.lights["ceiling1"].trim
         self.assertLess(trim, 1)
-        d.set_mode("theatre", by="house")
+        d.set_mode("music", by="house")
         self.assertIn("ceiling1", d.run_lights)
         self.assertEqual(d.lights["ceiling1"].trim, trim)
 

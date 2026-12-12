@@ -35,7 +35,7 @@ Future<FakeDesk> page(WidgetTester tester, String m, String palette, bool? burn)
         'name': m,
         'vibes': {'auto': 'Auto'},
         'vibeHints': {},
-        'whites': {'living': whites, 'theatre': whites, 'music': whites},
+        'whites': {'living': whites, 'music': whites},
         'firelightBurn': ?burn,
         'settings': {
           m: {'palette': palette, 'vibe': 'auto', 'flow': true, 'excitement': 0.5, 'background': 0.2},
@@ -80,7 +80,7 @@ void main() {
   });
 
   testWidgets('not on a desk from before the switch', (tester) async {
-    await page(tester, 'theatre', 'white-fire', null);
+    await page(tester, 'music', 'white-fire', null);
     expect(find.text(title), findsNothing);
   });
 }

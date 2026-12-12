@@ -44,13 +44,13 @@ class Hearing(HouseCase):
         self.play(QUIET, 135)                 # 64 bars at 60 bpm is 256 s
         self.assertEqual(self.house.hearing.situation, "music")
 
-    def test_talk_means_theatre(self):
+    def test_talk_is_the_screen_and_living_holds(self):
         self.settle_quiet()
         self.play(TALK, 25)
         self.assertEqual(self.house.hearing.situation, "screen")
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), [])
 
-    def test_a_films_song_stays_theatre(self):
+    def test_a_films_song_stays_the_screen(self):
         self.settle_quiet()
         self.play(TALK, 25)
         self.play(MUSIC, 40)                  # 20 bars of a song in the film
@@ -58,7 +58,7 @@ class Hearing(HouseCase):
         self.play(MUSIC, 30)                  # past 32 bars: it's really music now
         self.assertEqual(self.house.hearing.situation, "music")
 
-    def test_music_after_a_silence_leaves_theatre_sooner(self):
+    def test_music_after_a_silence_leaves_the_screen_sooner(self):
         self.settle_quiet()
         self.play(TALK, 25)
         self.play(QUIET, 20)                  # the video ended
@@ -71,25 +71,25 @@ class Hearing(HouseCase):
         self.assertEqual(self.house.hearing.situation, "music")
         self.play(MUSIC, 4, tv=YOUTUBE)       # 2 bars of video: not yet
         self.assertEqual(self.house.hearing.situation, "music")
-        self.play(MUSIC, 10, tv=YOUTUBE)      # 7 bars in all: Theatre, long before 16 bars of talk
+        self.play(MUSIC, 10, tv=YOUTUBE)      # 7 bars in all: the screen, long before 16 bars of talk
         self.assertEqual(self.house.hearing.situation, "screen")
 
     def test_a_video_opening_with_music_isnt_music(self):
-        """Peter, 19 Oct: a YouTube video opening with music went Living to Music after 8 bars, then to Theatre
-        when the talking started. While the TV says a video is playing, its music is Theatre's music moment."""
+        """Peter, 19 Oct: a YouTube video opening with music went Living to Music after 8 bars, then out of it
+        when the talking started. While the TV says a video is playing, its music is the screen's, never Music."""
         self.settle_quiet()
         self.play(MUSIC, 3)                   # the video's opening music, before the TV has said what's on
         self.play(MUSIC, 27, tv=YOUTUBE)      # 15 bars of it in all
-        self.assertEqual(self.house.hearing.situation, "screen")   # Theatre, moving with the music
+        self.assertEqual(self.house.hearing.situation, "screen")   # the screen: Living holds
         self.play(TALK, 20, tv=YOUTUBE)       # then the talking
         self.assertEqual(self.house.hearing.situation, "screen")
-        self.assertEqual(self.modes_set(), ["theatre"])     # one change, no round trip through Music
+        self.assertEqual(self.modes_set(), [])     # Living throughout, no round trip through Music
 
     def test_a_video_opening_with_music_after_quiet_is_the_tv(self):
         self.settle_quiet()
         self.play(MUSIC, 30, tv=YOUTUBE)
         self.play(TALK, 20, tv=YOUTUBE)
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), [])
 
     def test_never_music_while_a_video_plays(self):
         """Peter, 19 Oct: "react to the music, but not hard shift into a different palette"."""
@@ -98,7 +98,7 @@ class Hearing(HouseCase):
         self.play(QUIET, 20, tv=YOUTUBE)      # a quiet moment in the video (no shortcut while it plays)
         self.play(MUSIC, 200, tv=YOUTUBE)     # 100 bars of a concert in it
         self.assertEqual(self.house.hearing.situation, "screen")
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), [])
 
     def test_a_blip_in_what_the_tv_says_doesnt_switch_to_music(self):
         self.settle_quiet()
@@ -131,16 +131,16 @@ class Hearing(HouseCase):
         self.settle_quiet()
         self.play(CLUB, 200, tv=YOUTUBE)      # ~100 bars of a steady club beat in a video
         self.assertEqual(self.house.hearing.situation, "screen")
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), [])
 
-    def test_a_films_song_in_a_video_stays_theatre(self):
+    def test_a_films_song_in_a_video_stays_the_screen(self):
         self.settle_quiet()
         self.play(TALK, 25, tv=YOUTUBE)
         self.play(CLUB, 60, tv=YOUTUBE)       # a one-minute club song in the film
         self.play(TALK, 20, tv=YOUTUBE)
         self.play(SOUNDTRACK, 200, tv=YOUTUBE)   # a long soundtrack, beat but no club kick
         self.play({**CLUB, "beat_confidence": 0.5}, 100, tv=YOUTUBE)   # a loose beat
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), [])
 
     def test_the_houses_own_mode_change_glides_over_eight_bars(self):
         self.settle_quiet()
@@ -195,7 +195,7 @@ class TvHoldsTheLook(HouseCase):
         self.play(TALK, 25, tv=YOUTUBE)
         self.play(QUIET, 20, tv=NETFLIX)
         self.play(MUSIC, 200, tv=NETFLIX)
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), [])
 
     def test_tv_off_lets_sound_decide(self):
         self.settle_quiet()
@@ -238,7 +238,7 @@ class Holds(HouseCase):
         self.desk.mode = "music"              # Peter starts Music, then puts the TV on instead
         self.house.chose("mode", "music", "quiet")
         self.play(TALK, 25)
-        self.assertEqual(self.modes_set(), ["theatre"])
+        self.assertEqual(self.modes_set(), ["living"])        # the screen: Living
 
     def test_let_the_house_decide_again(self):
         self.settle_quiet()
@@ -287,10 +287,10 @@ class Learning(HouseCase):
 
     def test_habits_are_saved_and_forgotten(self):
         for t in (0, 100, 200):
-            self.house.habits.note("scene", "theatre", "late", "movie", when=t)
+            self.house.habits.note("palette", "living", "late", "ember", when=t)
         again = Habits(Path(self.dir.name) / "habits.json")
-        self.assertEqual(again.usual("scene", "theatre", "late"), "movie")
-        self.house.forget("scene:theatre:late")
+        self.assertEqual(again.usual("palette", "living", "late"), "ember")
+        self.house.forget("palette:living:late")
         self.assertEqual(self.house.habits.all(), [])
 
     def test_the_house_uses_your_habits(self):

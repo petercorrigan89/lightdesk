@@ -96,8 +96,8 @@ def block_audio(t0):
 def run(vibe: str, end: float = END, root: Path | None = None, palettes: Path | None = None) -> dict:
     """Run the two-song set through the listener and the show up to `end` seconds. root holds room.json and
     lights.json (default: the house's, lightdesk/housefiles.py); palettes.json is read from root (default: the repo)
-    unless given. The show runs on the lights in lights.json's order (a
-    Music run, so no bias light: that is Theatre's). Returns the per-fixture figures."""
+    unless given. The show runs on the lights in lights.json's order.
+    Returns the per-fixture figures."""
     global rng
     rng = np.random.default_rng(1)
     lst = audio.Listener()
@@ -110,7 +110,7 @@ def run(vibe: str, end: float = END, root: Path | None = None, palettes: Path | 
     layout = {k: (room["lights"][k]["x"] / room["width"], room["lights"][k]["y"] / room["depth"]) for k in ids}
     mounts = {k: room["lights"][k]["mount"] for k in ids}
     store = PaletteStore(palettes or (root or housefiles.DESK) / "palettes.json")
-    eng = Engine({k: i for i, k in enumerate(ids)}, layout, mounts, None, lambda: 20.0, 0.0, pool=store.pool(), seed=1)
+    eng = Engine({k: i for i, k in enumerate(ids)}, layout, mounts, lambda: 20.0, 0.0, pool=store.pool(), seed=1)
     eng.configure(mode="music", vibe=vibe, lean="groove", freedom=0.25, colours=store.rgbs("velvet-bloom"),
                   palette_name="Velvet bloom", excitement=0.5, background=0.0, flow=True,
                   fixtures=fixture_zones(cfg["fixtures"], [lc["id"] for lc in cfg["lights"]]))

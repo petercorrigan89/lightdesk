@@ -1,4 +1,4 @@
-"""Vibes, the day curve and Theatre's levels: the settings the phone shapes (no lights, nothing listened to)."""
+"""Vibes and the day curve: the settings the phone shapes (no lights, nothing listened to)."""
 import json
 import tempfile
 import unittest
@@ -7,7 +7,7 @@ from unittest import mock
 
 from lightdesk import desk as desk_mod, dimmer
 from lightdesk.files import wait_saved
-from lightdesk.scenes import DAY_DEFAULTS, clean_day, clean_theatre, day_curve, living_targets, theatre_plan
+from lightdesk.scenes import DAY_DEFAULTS, clean_day, day_curve, living_targets
 from lightdesk.vibes import BUILT_IN, VibeBook, clean
 from tests.helpers import close_sockets, desk_files
 
@@ -82,22 +82,6 @@ class DayCurve(unittest.TestCase):
         self.assertEqual(clean_day({"day": "bright", "night": True, "overhead": 0}), {**DAY_DEFAULTS, "overhead": False})
 
 
-class TheatreLevels(unittest.TestCase):
-    def test_defaults_unchanged(self):
-        self.assertEqual(theatre_plan("casual")["wall"], (2700, 22))
-        self.assertEqual(theatre_plan("bright")["ceiling"], (3000, 35))
-        self.assertEqual(theatre_plan("movie")["bias"], (6500, 10))
-
-    def test_levels(self):
-        lv = {"bias": 0.05, "casual": 0.44, "bright": 0.9}
-        self.assertEqual(theatre_plan("movie", lv)["bias"][1], 5)
-        self.assertEqual(theatre_plan("casual", lv)["bias"][1], 7.5)  # Casual keeps its bias 1.5 times Movie's
-        self.assertEqual(theatre_plan("casual", lv)["floor"][1], 36)  # the scene keeps its shape
-        self.assertEqual(theatre_plan("bright", lv)["wall"][1], 90)
-        self.assertIsNone(theatre_plan("casual", {"casual": 0})["wall"])
-        self.assertEqual(clean_theatre({"music": 3})["music"], 1.0)
-
-
 class DeskControls(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -141,16 +125,13 @@ class DeskControls(unittest.TestCase):
 
     def test_snapshot(self):
         self.desk.set_day(night=0.05, warmth=None)
-        self.desk.set_theatre_levels(bright=0.6)
         snap = json.loads(json.dumps(self.desk.snapshot()))
         self.assertEqual(snap["mode"]["day"]["night"], dimmer.share_shown(0.05))   # (on the phone's fader)
         self.assertEqual(snap["mode"]["day"]["warmth"], DAY_DEFAULTS["warmth"])
         self.assertEqual(set(snap["mode"]["day"]["now"]), {"kelvin", "level", "night"})
-        self.assertEqual(snap["mode"]["theatreLevels"]["scenes"]["bright"]["wall"], dimmer.shown(60))
         self.assertEqual(snap["vibes"]["builtIn"]["groove"]["colours"], BUILT_IN["groove"]["colours"])
         state = self.desk._state_dict()
         self.assertEqual(state["day"]["night"], 0.05)
-        self.assertEqual(state["theatre_levels"]["bright"], 0.6)
 
 
 if __name__ == "__main__":

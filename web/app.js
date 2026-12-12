@@ -420,7 +420,7 @@ let lib = { colours: [], categories: [] };
 const allColours = () => (state.myColours || []).concat(lib.colours);   // yours first, then the library by family
 const colourHex = (name) => (allColours().find((c) => c.name === name) || {}).hex || "#888";
 const dotsHtml = (hexes) => hexes.slice(0, 8).map((c) => `<i style="background:${c}"></i>`).join("");
-const MODE_LABEL = { living: "Living", theatre: "Theatre", music: "Music" };
+const MODE_LABEL = { living: "Living", music: "Music" };
 const modeNow = () => (state.mode || {}).name;
 
 function paletteOptions(mode) {
@@ -434,8 +434,7 @@ function paletteOptions(mode) {
     for (const w of whites) out.push({ id: w.id, name: w.kelvin ? `${w.name} · ${w.kelvin} K` : w.name, category: "Whites",
       mood: w.about, swatches: w.swatches });
   } else out.push({ id: "whites", name: (m.whitesName || {})[mode] || "Whites", category: "Whites",
-    mood: mode !== "theatre" ? "True whites that follow the time of day" : "Neutral white light",
-    swatches: mode !== "theatre" ? ["#ffd9a8", "#fff1dc", "#ffb46b"] : ["#f4f6ff", "#ffd9a8"] });
+    mood: "True whites that follow the time of day", swatches: ["#ffd9a8", "#fff1dc", "#ffb46b"] });
   return out.concat(state.palettes || []);
 }
 
@@ -890,18 +889,11 @@ function renderMode() {
   const name = m.name;
   for (const b of $("modeSeg").children) b.classList.toggle("on", b.dataset.v === name);
   $("modeLiving").hidden = name !== "living";
-  $("modeTheatre").hidden = name !== "theatre";
   $("modeMusic").hidden = name !== "music";
   $("nowIdle").hidden = !!name;
   $("colourPanel").hidden = $("feelPanel").hidden = !name;
   $("showStop").hidden = !state.running;
   $("livingText").textContent = m.living || "";
-  segButtons("sceneSeg", Object.entries(m.scenes || {}), m.scene, (k) => tune({ scene: k }));
-  const bias = (state.lights.find((l) => l.id === m.bias) || {}).name;
-  $("sceneText").textContent = ((m.sceneAbout || {})[m.scene] || "")
-    + (bias ? ` The ${bias} is the bias light.` : " Put the TV on the room plan to choose the bias light.")
-    + (m.musicScene > 0.15 ? " Music scene: the room is moving with it." : "")
-    + (m.theatreWhite ? ` ${m.theatreWhite}` : "");
   const s = (m.settings || {})[name] || {};
   if (name === "music") {
     const vibes = m.vibes || {};

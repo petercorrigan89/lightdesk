@@ -115,7 +115,7 @@ PALETTES: list[dict] = [
     {"id": "jam-band", "category": "Festival", "name": "Jam band", "mood": "Cyan, purple and amber, loose and warm",
      "colours": ["Cyan", "Dark Lavender (L180)", "Golden Amber (L134)"]},
     {"id": "warm-and-cool", "category": "Festival", "name": "Warm and cool",
-     "mood": "The classic theatre split: amber against steel blue", "colours": ["Candle", "Moonlight"]},
+     "mood": "The classic stage split: amber against steel blue", "colours": ["Candle", "Moonlight"]},
     {"id": "uv-night", "category": "Festival", "name": "UV night", "mood": "Deep blues and violets, like a blacklight tent",
      "colours": ["Congo Blue (L181)", "Violet", "Deep Blue (L120)"]},
     {"id": "autumn", "category": "Seasonal", "name": "Autumn", "mood": "Fallen leaves and low sun",

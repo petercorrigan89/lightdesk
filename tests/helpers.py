@@ -337,9 +337,8 @@ class FakeDesk:
 
     def __init__(self):
         self.mode = "living"
-        self.mode_settings = {"living": {"palette": "whites"}, "theatre": {"palette": "whites"},
+        self.mode_settings = {"living": {"palette": "whites"},
                               "music": {"palette": "velvet-bloom", "vibe": "auto"}}
-        self.theatre_scene = "casual"
         self.palette = "whites"               # (the real desk has one palette for every mode)
         self.master = 80
         self.sun_test = None                   # (no Follows-the-sun test run has the room)
@@ -348,7 +347,7 @@ class FakeDesk:
     def palette_exists(self, pid):
         return True
 
-    def set_mode(self, mode, scene=None, by="you", **kw):
+    def set_mode(self, mode, by="you", **kw):
         self.calls.append(("mode", mode, by))
         self.mode = mode
         self.bars = kw.get("bars")
@@ -356,12 +355,9 @@ class FakeDesk:
     def tune_mode(self, mode, by="you", **kw):
         self.calls.append(("tune", mode, kw, by))
         for k, v in kw.items():
-            if k == "scene":
-                self.theatre_scene = v
-            else:
-                if k == "palette":
-                    self.palette = v
-                self.mode_settings[mode][k] = v
+            if k == "palette":
+                self.palette = v
+            self.mode_settings[mode][k] = v
 
     def set_master(self, value, by="you"):
         self.calls.append(("master", value, by))

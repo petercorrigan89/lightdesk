@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import clock, dimmer, housefiles, recording, sun
-from .desk import DAY_LEVELS, THEATRE_FADERS, Desk, from_faders
+from .desk import DAY_LEVELS, Desk, from_faders
 from .library import Library
 from .palettes import library
 from .scenes import WHITE_LOOKS
@@ -500,11 +500,11 @@ async def handle(ws: WebSocket, msg: dict) -> None:
     elif kind == "look_move":
         desk.move_look(msg.get("id", ""), msg.get("delta", 0))
     elif kind == "mode_set":
-        desk.set_mode(msg.get("mode", ""), msg.get("scene"))
+        desk.set_mode(msg.get("mode", ""))
     elif kind == "mode_tune":
         desk.tune_mode(msg.get("mode", ""), palette=msg.get("palette"), excitement=msg.get("excitement"),
                        background=msg.get("background"), vibe=msg.get("vibe"), lean=msg.get("lean", ""),
-                       freedom=msg.get("freedom"), flow=msg.get("flow"), scene=msg.get("scene"),
+                       freedom=msg.get("freedom"), flow=msg.get("flow"),
                        night_deep=msg.get("night_deep"))
     elif kind == "role_settings":
         desk.tune_role_settings(nudge=msg.get("nudge"), pin=msg.get("pin"), lean=msg.get("lean"), fluidity=msg.get("fluidity", ""))
@@ -555,8 +555,6 @@ async def handle(ws: WebSocket, msg: dict) -> None:
         desk.delete_vibe(msg.get("vibe", ""))
     elif kind == "day_set":
         desk.set_day(**from_faders({k: msg.get(k) for k in ("day", "evening", "night", "warmth", "overhead")}, DAY_LEVELS))
-    elif kind == "theatre_levels":
-        desk.set_theatre_levels(**from_faders({k: msg.get(k) for k in ("bias", "casual", "bright", "music")}, THEATRE_FADERS))
     elif kind == "debug":
         await ws.send_text(json.dumps({"type": "debug", **desk.debug()}))
 

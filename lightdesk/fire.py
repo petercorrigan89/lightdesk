@@ -19,7 +19,7 @@ Colours, from the research and his taste (docs/research/lighting-knowledge.md 5 
 - His late-night preference: deep reds over blues and greens, so the embers go red-orange, not dull amber.
 - Layered by height, pushed further than the everyday curve: the light comes from low down, the ceilings low.
 
-The flicker follows how film and theatre electricians fake fire (notes: firelight-flicker-research.md): several
+The flicker follows how film and stage electricians fake fire (notes: firelight-flicker-research.md): several
 sources never in step, each with its own slow random flicker, smoothed like a big tungsten lamp on a flicker box;
 dips deeper than flares; colour moving with intensity (a dip goes redder); the low lights near the fire move most,
 the ceiling bounce barely. Three layers: the fire's shared breath, each light's own flicker, and its restlessness
@@ -51,13 +51,9 @@ OFF_BELOW = 0.1                    # percent: a fading light outside the deep se
 # layer, about a third of the lamps: designers light accents about 3 times the ambient round them
 # (docs/research/lighting-knowledge.md 5), so the light still comes from low down, and the room never goes dark overhead.
 FIRE_SHARE = {"ceiling": (0.30, 0.33), "wall": (1.0, 1.0), "table": (1.0, 1.0), "floor": (0.85, 0.9)}
-# Theatre: each scene's levels times these (fresh fire, embers), so Bright is a brighter fire, not bright white. The
-# ceilings land at a third of the walls, as in Living. The bias light (the bar on the floor) is a floor light here.
-THEATRE_FIRE = {"ceiling": (0.43, 0.24), "wall": (1.0, 0.5), "table": (1.0, 0.5), "floor": (1.0, 0.5)}
 # Flicker depth (share of the level, at a full dip) by mount: the low lights near the fire most; the ceilings are
 # the bounce, a small slow breath only.
 FLICKER = {"wall": 0.12, "table": 0.12, "floor": 0.10, "ceiling": 0.03}
-FLICKER_THEATRE = 0.5              # in Theatre the room flickers half as much: the screen is what moves
 FLARE = 0.6                        # flares reach this share of a dip's depth: the fire sits near its level and dips
 # The layers (cycles a second, weight). The breath is shared by every light; each light has its own flicker (its
 # own random seed); the lamps (2 palettes a second, the mesh fading between) and the ceilings take the slow set.
@@ -215,16 +211,6 @@ def living(hour: float, mount: str, day: dict, overhead: bool = True, when: date
     return lerp(lit, firelit, fire), lerp(k_sun, fire_kelvin(burn), fire)
 
 
-def theatre(hour: float, mount: str, level: float, kelvin: float | None, when: date | None = None,
-            look: str = "sun") -> tuple[float, float]:
-    """A Theatre light: the scene's level and white (None: the sun's), firelit after sunset. The bias light too:
-    the bar is on the floor well below the screen, washing the wall, so it becomes the hearth (Peter, 19 Oct)."""
-    _, fire, burn, k_sun = look_state(hour, look, when)
-    fresh, embers = THEATRE_FIRE.get(mount, THEATRE_FIRE["wall"])
-    lv = level * lerp(1.0, lerp(fresh, embers, ease(burn)), fire)
-    return lv, lerp(kelvin if kelvin is not None else k_sun, fire_kelvin(burn), fire)
-
-
 def fire_rgb(kelvin: float) -> tuple[float, float, float]:
     """The colour of a white or a fire (full brightness), unrounded. Down to 1000 K, the usual white curve (1850 K
     is deep amber-orange, about 255/129/0); below, on towards deep red-orange embers (850: 255/49/0)."""
@@ -309,11 +295,10 @@ def _breath(t: float) -> float:
     return layered(t, 0, BREATH)
 
 
-def flicker_depth(fire: float, burn: float, mount: str, theatre_mode: bool = False) -> float:
+def flicker_depth(fire: float, burn: float, mount: str) -> float:
     """How deep a full dip goes (a share of the level): subtle as the fire is lit at dusk, livelier when it's
     burning, softer in the embers."""
-    d = FLICKER.get(mount, 0.0) * fire * fire * lerp(1.0, 0.6, ease(burn))
-    return d * (FLICKER_THEATRE if theatre_mode else 1.0)
+    return FLICKER.get(mount, 0.0) * fire * fire * lerp(1.0, 0.6, ease(burn))
 
 
 def flicker_speed(burn: float) -> float:
@@ -366,7 +351,6 @@ SKEW = 0.3                                     # dips deeper than rises: x(1 - S
 QUICK_GAIN, QUICK_SKEW, QUICK_UNREST, QUICK_RISE = 1.8, 0.6, 0.15, 1.6
 QUICK_KNEE, FLARE_KNEE = 0.2, 0.3
 FLAME_LOW, FLAME_TOP = 0.45, 1.35              # a flame never dips below 45% or licks above 135% of its level
-FLAME_THEATRE = 0.75                           # in Theatre the flames move three quarters as much
 FLAME_KELVIN, FLAME_KELVIN_MAX = 450, 220      # colour per share of level, dips only: redder (capped, K)
 # A fixture as one flame (the sofa light's ring of three, the kitchen pair): the heat moves between the bulbs.
 SPOT = ((0.07, 1.0), (0.19, 0.5))              # how the hot spot wanders round the ring / along the line
@@ -483,9 +467,9 @@ def flame_kelvin(share: float) -> float:
     return max(-FLAME_KELVIN_MAX, min(0.0, FLAME_KELVIN * share))
 
 
-def flame_amount(fire_lit: float, burn: float, theatre_mode: bool = False) -> float:
-    """How much the flames move: in as the fire is lit at dusk, softer in the embers, gentler in Theatre."""
-    return fire_lit * fire_lit * lerp(1.0, 0.6, ease(burn)) * (FLAME_THEATRE if theatre_mode else 1.0)
+def flame_amount(fire_lit: float, burn: float) -> float:
+    """How much the flames move: in as the fire is lit at dusk, softer in the embers."""
+    return fire_lit * fire_lit * lerp(1.0, 0.6, ease(burn))
 
 
 HEARTH_LEDS = 108   # the light bar the fire was made on: tongues and sparks come as often for every LED on any strip
@@ -496,7 +480,7 @@ class Hearth:
     (FastLED) but frame-rate free and shaped for a wall wash. Flame tongues catch at random places (a few LEDs
     wide, the wall blurs anything finer), rise over a moment, cool and spread sideways; a glowing bed lies
     underneath; now and then a spark. Heat runs deep red -> orange -> amber-yellow. As the fire burns down the
-    tongues come less often and lower and the bed reddens: embers, with the odd flare. Gentler in Theatre."""
+    tongues come less often and lower and the bed reddens: embers, with the odd flare."""
 
     def __init__(self, n: int, seed: int):
         import numpy as np
@@ -508,8 +492,8 @@ class Hearth:
         self.x = np.arange(n, dtype=float)
         self.t = None
 
-    def step(self, t: float, burn: float, gentle: float = 1.0) -> None:
-        """Move the fire on to the fire's clock t. gentle: 1 Living, less in Theatre."""
+    def step(self, t: float, burn: float) -> None:
+        """Move the fire on to the fire's clock t."""
         import numpy as np
         if self.t is None:
             self.t = t
@@ -522,16 +506,15 @@ class Hearth:
         b = ease(burn)
         # Tongues: on average lerp(5, 1.2) a second across the bar's 108 LEDs, as often for every LED on a longer strip.
         per = self.n / HEARTH_LEDS
-        rate = lerp(5.0, 1.2, b) * gentle * per
+        rate = lerp(5.0, 1.2, b) * per
         for _ in range(self.rng.poisson(rate * dt)):
             c = self.rng.uniform(-3, self.n + 3)
             w = self.rng.uniform(2.5, 6.0)
-            a = self.rng.uniform(0.45, 1.0) * lerp(1.0, 0.65, b) * (0.6 + 0.4 * gentle)
+            a = self.rng.uniform(0.45, 1.0) * lerp(1.0, 0.65, b)
             self.feed += a * np.exp(-0.5 * ((self.x - c) / w) ** 2)
-        if gentle >= 1.0:                                                      # sparks (not in Theatre)
-            chance = lerp(0.5, 0.12, b) * dt * per                             # (the bar: at most one a frame)
-            for _ in range(self.rng.poisson(chance) if per > 1 else int(self.rng.random() < chance)):
-                self.spark[self.rng.integers(self.n)] += self.rng.uniform(0.4, 0.7)
+        chance = lerp(0.5, 0.12, b) * dt * per                                 # sparks (the bar: at most one a frame)
+        for _ in range(self.rng.poisson(chance) if per > 1 else int(self.rng.random() < chance)):
+            self.spark[self.rng.integers(self.n)] += self.rng.uniform(0.4, 0.7)
         rise = 1 - math.exp(-dt / 0.12)
         moved = self.feed * rise
         self.feed -= moved
@@ -564,11 +547,11 @@ def _noise_bed(x):
     return lo + (hi - lo) * s
 
 
-def describe(hour: float, mode: str = "living", when: date | None = None, look: str = "sun") -> str:
+def describe(hour: float, when: date | None = None, look: str = "sun") -> str:
     """What the room is doing, and why, for the phone."""
     if look == "fire":
         burn = look_state(hour, look, when)[2]
-        where = "round the screen" if mode == "theatre" else "lit low from the lamps"
+        where = "lit low from the lamps"
         if not _burn_down:
             glow = "low embers (deep red-orange)" if burn >= 0.9 else "a low fire, as late at night"
             return f"Firelight: {glow}, {where}, steady until you choose another look."
@@ -582,7 +565,6 @@ def describe(hour: float, mode: str = "living", when: date | None = None, look: 
     daylight, fire, burn, k_sun = state(hour, when)
     rise, set_ = sun.sun_times(when)
     rise_s, set_s = sun.clock(rise), sun.clock(set_)
-    tv = mode == "theatre"
     if fire <= 0.02:
         if daylight > 0.9:
             return f"Follows the sun: daylight, near its brightest round midday; firelight from sunset at {set_s}."
@@ -590,11 +572,11 @@ def describe(hour: float, mode: str = "living", when: date | None = None, look: 
     if fire < 0.98:
         if hour < 12:
             return f"Follows the sun: the fire giving way to daylight as the sun rises ({rise_s})."
-        return (f"Follows the sun: turning to firelight as the sun sets ({set_s})"
-                + (", round the screen." if tv else ", the lamps taking over and the ceilings dropping low."))
+        return (f"Follows the sun: turning to firelight as the sun sets ({set_s}),"
+                " the lamps taking over and the ceilings dropping low.")
     if hour < 12 and burn < 0.98:
         return f"Follows the sun: a low morning fire (amber-orange) until sunrise at {rise_s}."
-    where = "the room round the screen" if tv else "lit low from the lamps"
+    where = "lit low from the lamps"
     if burn < 0.15:
         return f"Follows the sun: firelight since sunset at {set_s} (deep amber-orange), {where}."
     if burn < 0.9:

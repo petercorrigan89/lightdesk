@@ -1,14 +1,9 @@
-"""Living and Theatre: the levels and whites the engine (engine.py) builds them on.
+"""Living's levels and whites, which the engine (engine.py) builds Living and Music on.
 
 Living follows the time of day: bright and neutral by day, warmer and lower into the evening, a low warm
 glow late at night (research on light and sleep: warm and dim after dark). Through the evening the
 overhead lights drop back first while the lamps at eye level carry the room, as lighting designers layer
 a home at night.
-
-Theatre is built round the TV. The light at the TV is the bias light: neutral white (6500 K, D65, the
-white films are graded for) at about 10% of the screen, so the picture looks deeper and the eyes don't
-tire. The other lights step back by scene: Movie (bias light only), Casual (low lamps, ceilings off),
-Bright (the room softly lit round the screen).
 """
 from dataclasses import dataclass
 
@@ -29,31 +24,11 @@ DAY_DEFAULTS = {"day": 0.90, "evening": 0.60, "night": 0.12, "warmth": 0.70, "ov
 # How each kind of light sits in the room by day and by night (share of the room's level).
 LAYERS = {"ceiling": (1.0, 0.35), "wall": (0.8, 1.0), "floor": (0.6, 0.8), "table": (0.8, 1.0)}
 
-# Theatre: the bias light and each scene's room. Levels in percent, before the master fader.
-THEATRE = {
-    # scene: {mount: (kelvin, level) or None for off}; the light at the TV is the bias light.
-    "movie":  {"bias": (6500, 10), "wall": None, "ceiling": None, "floor": None, "table": None},
-    "casual": {"bias": (6500, 15), "wall": (2700, 22), "ceiling": None, "floor": (2700, 18), "table": (2700, 18)},
-    "bright": {"bias": (6500, 25), "wall": (3000, 45), "ceiling": (3000, 35), "floor": (3000, 40), "table": (3000, 40)},
-}
-# Peter's Theatre levels (0-1): the bias light (Movie's; Casual and Bright keep it 1.5 and 2.5 times as bright,
-# as the room around the screen is lit more), Casual's lamps, Bright's room (each scene keeps its shape
-# between its lights), and how far a musical scene may move the room (1: as far as Theatre allows).
-THEATRE_DEFAULTS = {"bias": 0.10, "casual": 0.22, "bright": 0.45, "music": 1.0}
-THEATRE_LEAD = {"bias": ("movie", "bias"), "casual": ("casual", "wall"), "bright": ("bright", "wall")}
-THEATRE_NAMES = {"movie": "Movie", "casual": "Casual", "bright": "Bright"}
-THEATRE_ABOUT = {
-    "movie": "The bias light behind the TV only. The room goes dark.",
-    "casual": "For YouTube and shows: the bias light and low lamps, ceilings off.",
-    "bright": "For sport, daytime TV or company: the room lit softly round the screen.",
-}
 # The palettes that are white light (every mode; Music runs the look with the music on top). "whites" is the white that moves:
-# in Living it follows the time of day, in Theatre each scene keeps its own whites. The others are one white
-# each, a colour temperature and a feel:
+# it follows the time of day. The others are one white each, a colour temperature and a feel:
 #   Living: the white stays put while the brightness still follows the day (the evening and late-night levels,
 #           the ceilings dropping back), times the look's level ("level": Candle is a low glow). Bright is the
 #           exception: every light at the daytime level, any time, ceilings up.
-#   Theatre: the room's lights take the white; each scene keeps its levels and the bias light stays 6500 K.
 # The brightness the house sets (the master) goes on top, as always, so the house still runs the room and
 # Peter can always override it. Follows the sun is the exception: it sets the brightness itself, and the house
 # leaves the master at full under it (house.SUN_LEVEL); his own master still goes on top.
@@ -68,11 +43,10 @@ THEATRE_ABOUT = {
 # - The bulbs (Athom WLED) make these with their real white LEDs (2700 to 6500 K: their colour profile), so they're clean whites;
 #   warmer whites (Candle, down to 2200 K, the range every look stays in) come from their colour LEDs plus the
 #   warm white, and the light bar and lamps can only mix them from RGB, a little tinted.
-WHITES_NAME = {"living": "Through the day", "theatre": "Scene whites", "music": "Through the day"}
+WHITES_NAME = {"living": "Through the day", "music": "Through the day"}
 WHITE_LOOKS = {
     "whites": {"name": None, "kelvin": None, "level": 1.0,
-               "about": {"living": "Follows the time of day: bright and neutral by day, warm and low at night",
-                         "theatre": "Each scene's own whites"}},
+               "about": "Follows the time of day: bright and neutral by day, warm and low at night"},
     # Follows the real sun where the house is (sun.py, fire.py): brightness and warmth follow the sun's height by
     # day; from sunset the room becomes firelit and burns down to embers through the evening (Peter, 19 Oct 2026).
     "white-sun": {"name": "Follows the sun", "kelvin": None, "level": 1.0, "sun": True,
@@ -141,11 +115,11 @@ def is_white(pid) -> bool:
 
 def level_look(mode: str | None, pid) -> str | None:
     """How the phone shows the brightness with this palette in this mode: "sun" (Follows the sun) or "fire"
-    (Firelight), whose levels come from the fire; "level", any other look whose levels are fixed per light (Living and
-    Theatre with any palette, Music over a white): the bar is the lights' real level, and runs past the look's own to
+    (Firelight), whose levels come from the fire; "level", any other look whose levels are fixed per light (Living
+    with any palette, Music over a white): the bar is the lights' real level, and runs past the look's own to
     100% (Peter, 25 Oct and 8 Nov 2026). None: no mode, or Music with colours, whose levels the music sets from moment
     to moment, so the bar is the master."""
-    if mode not in ("living", "theatre", "music") or (mode == "music" and not is_white(pid)):
+    if mode not in ("living", "music") or (mode == "music" and not is_white(pid)):
         return None
     return fire_look(pid) or "level"
 
@@ -168,7 +142,7 @@ def describe_whites(mode: str) -> list[dict]:
     from .colour import from_kelvin
     out = []
     for pid, w in WHITE_LOOKS.items():
-        about = w["about"][mode if mode in w["about"] else "living"] if isinstance(w["about"], dict) else w["about"]
+        about = w["about"]
         if w.get("sun"):
             kind = fire_look(pid)
             if kind == "fire" and fire.burn_down():
@@ -180,7 +154,7 @@ def describe_whites(mode: str) -> list[dict]:
                         "swatches": ["#%02x%02x%02x" % tuple(round(c) for c in fire.fire_rgb(k)) for k in kelvins]})
             continue
         if w["kelvin"] is None:
-            kelvins = [2200, 3200, 4500, 3200] if mode != "theatre" else [6500, 2700, 3000]
+            kelvins = [2200, 3200, 4500, 3200]
         else:
             kelvins = [w["kelvin"]]
         out.append({"id": pid, "name": white_name(pid, mode), "kelvin": w["kelvin"], "about": about,
@@ -203,15 +177,6 @@ def clean_day(d: dict | None) -> dict:
         if k == "overhead":
             out[k] = bool(v)
         elif k in DAY_DEFAULTS and isinstance(v, (int, float)) and not isinstance(v, bool):
-            out[k] = round(clamp01(float(v)), 3)
-    return out
-
-
-def clean_theatre(d: dict | None) -> dict:
-    """Theatre's levels from the phone or the saved file, each checked."""
-    out = dict(THEATRE_DEFAULTS)
-    for k, v in (d or {}).items():
-        if k in THEATRE_DEFAULTS and isinstance(v, (int, float)) and not isinstance(v, bool):
             out[k] = round(clamp01(float(v)), 3)
     return out
 
@@ -293,63 +258,6 @@ def living_targets(lights: dict[str, str], hour: float, day: dict | None = None,
     return out
 
 
-def theatre_plan(scene: str, levels: dict | None = None) -> dict:
-    """A scene's lights, with Peter's levels applied."""
-    lv = clean_theatre(levels) if levels is not None else THEATRE_DEFAULTS
-    plan = dict(THEATRE.get(scene, THEATRE["casual"]))
-    k, base = plan["bias"]
-    plan["bias"] = (k, max(1.0, min(100.0, base * 100 * lv["bias"] / THEATRE["movie"]["bias"][1])))
-    for what in ("casual", "bright"):
-        if scene == THEATRE_LEAD[what][0]:
-            lead = THEATRE[scene][THEATRE_LEAD[what][1]][1]
-            scale = 100 * lv[what] / lead
-            plan.update({m: None if s is None or s[1] * scale < 1 else (s[0], min(100.0, s[1] * scale))
-                         for m, s in THEATRE[scene].items() if m != "bias"})
-    return plan
-
-
-def home_targets(mode: str, lights: dict[str, str], hour: float, day: dict | None, look: str | None,
-                 scene: str = "casual", bias: str | None = None, levels: dict | None = None) -> dict[str, Target]:
-    """The look's own white and level for each light in this mode, before the flicker and the music: Living's for
-    Living and for Music (over Living's look), Theatre's scene for Theatre. The one rule, for the engine's live
-    frame (Engine.home_base) and the desk's levels for a mode about to run (Desk._look_levels)."""
-    if mode != "theatre":
-        return living_targets(lights, hour, day, look)
-    return theatre_targets(lights, scene, bias, levels, look, hour)
-
-
-def theatre_targets(lights: dict[str, str], scene: str, bias: str | None, levels: dict | None = None,
-                    look: str | None = None, hour: float | None = None) -> dict[str, Target]:
-    """bias: the light at the TV, which becomes the bias light. look: a white look for the rest of the room.
-    Follows the sun: the room's lights take the sun's white by day and are firelit after sunset, each at the
-    scene's level scaled into the fire (fire.theatre); the bias light stays as the scene has it."""
-    plan = theatre_plan(scene, levels)
-    w = WHITE_LOOKS.get(look or "whites", WHITE_LOOKS["whites"])
-    hour = _now_hour() if hour is None else hour
-    if w.get("sun"):
-        kind = fire_look(look)
-        out = {}
-        for lid, mount in lights.items():
-            setting = plan["bias"] if lid == bias else plan.get(mount)
-            if setting is None:
-                out[lid] = Target(False, 1, 2700)
-            elif lid == bias:                   # by day the scene's own white; firelit after sunset, the hearth
-                lv, k = fire.theatre(hour, mount, setting[1], setting[0], look=kind)
-                out[lid] = Target(lv > 0, max(1, round(lv)), round(k), lv)
-            else:
-                lv, k = fire.theatre(hour, mount, setting[1], None, look=kind)
-                out[lid] = Target(lv > 0, max(1, round(lv)), round(k), lv)
-        return out
-    kelvin = w["kelvin"]
-    out = {}
-    for lid, mount in lights.items():
-        setting = plan["bias"] if lid == bias else plan.get(mount)
-        if setting is not None and kelvin is not None and lid != bias:
-            setting = (kelvin, setting[1])
-        out[lid] = Target(False, 1, 2700) if setting is None else Target(True, max(1, round(setting[1])), setting[0])
-    return out
-
-
 def describe_living(hour: float, day: dict | None = None, look: str | None = None) -> str:
     w = WHITE_LOOKS.get(look or "")
     if w is not None and w.get("sun"):
@@ -365,14 +273,6 @@ def describe_living(hour: float, day: dict | None = None, look: str | None = Non
     feel = ("candle-warm and low" if kelvin < 2300 else "warm and soft" if kelvin < 2800
             else "warm" if kelvin < 3300 else "bright and neutral" if kelvin > 4000 else "bright")
     return f"Following the time of day: {feel} now."
-
-
-def describe_theatre(hour: float, look: str | None = None) -> str:
-    """Theatre with Follows the sun: what the room round the screen is doing (empty for other whites)."""
-    w = WHITE_LOOKS.get(look or "")
-    if w is None or not w.get("sun"):
-        return ""
-    return fire.describe(hour, "theatre", look=fire_look(look))
 
 
 def clamp01(x: float) -> float:

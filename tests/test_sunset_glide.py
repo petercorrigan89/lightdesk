@@ -30,7 +30,7 @@ class Handover(unittest.TestCase):
         self.hour = 12.0
         ids = list(MOUNTS)
         self.e = Engine({i: k for k, i in enumerate(ids)}, {i: (k / 4, 0.5) for k, i in enumerate(ids)}, MOUNTS,
-                        None, lambda: self.hour, 0.0)
+                        lambda: self.hour, 0.0)
         self.e.configure(mode="living", whites=True, white_look="white-sun", now=0.0)
         self.e131 = WledE131SunBulb({"name": "B", "driver": "wled", "ip": "192.0.2.30", "protocol": "e131",
                                      "dmx_mode": 5, "colour": ATHOM}, sock=Sock())
@@ -116,12 +116,6 @@ class Handover(unittest.TestCase):
         self.assertAlmostEqual(self.e.white_under("c")[1], 1.0, places=3)     # just after: the same, no jump
         self.e._fire = lambda: (1.0, 0.0)
         self.assertIsNone(self.e.white_under("c"))                          # all fire
-
-    def test_theatre_glides_too(self):
-        """Under a sun look Theatre's lamps follow the sun's white too (scenes.theatre_targets), so they hand over
-        the same way."""
-        self.e.configure(mode="theatre", scene="casual", now=0.0)
-        self.assertGlides(self.set - 0.5, self.set + 2.5)
 
     def test_other_lights_ignore_it(self):
         """Only the bulbs have white LEDs under a colour: a colour output with a share is the same colour to the

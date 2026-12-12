@@ -1,4 +1,4 @@
-// A mode's page (Settings ›, or tapping the mode that's on): everything about Living, Theatre or Music.
+// A mode's page (Settings ›, or tapping the mode that's on): everything about Living or Music.
 import 'package:flutter/material.dart';
 
 import 'desk.dart';
@@ -22,7 +22,6 @@ class _ModePageState extends State<ModePage> {
 
   static const why = {
     'music': 'Follows the song as it happens. Leave it be, or play.',
-    'theatre': 'Built round the TV. The bias light behind it stays steady.',
     'living': 'Follows the time of day. Reacts gently when music plays, never to talking.',
   };
 
@@ -107,15 +106,6 @@ class _ModePageState extends State<ModePage> {
             ),
           ]),
         ),
-      ]));
-    }
-    if (m == 'theatre') {
-      out.add(Group(title: 'Scene', note: "what you're watching", children: [
-        SceneCards(desk: d),
-        Why((d.mode['sceneAbout'] ?? const {})[d.mode['scene']] as String? ?? '', size: 12),
-        Why(d.mode['bias'] != null
-            ? 'The ${d.lightName(d.mode['bias'] as String)} is the bias light.'
-            : 'Put the TV on the room plan to choose the bias light.', size: 12),
       ]));
     }
     final pal = d.palette(m, s['palette'] as String?);
@@ -235,41 +225,6 @@ class _ModePageState extends State<ModePage> {
         ),
         if (day != null)
           LinkText('Back to how it started', onTap: () => d.daySet(Map<String, dynamic>.from(day['defaults'] as Map? ?? const {}))),
-      ]));
-    }
-    if (m == 'theatre') {
-      final lv = d.mode['theatreLevels'] as Map?;
-      double v(String k, double old) => lv == null ? old : ((lv[k] as num?) ?? 0) * 100.0;
-      final ms = ((d.mode['musicScene'] as num?) ?? 0) * 100;
-      out.add(Group(title: 'Levels', note: 'per scene', children: [
-        if (lv == null)
-          const NotYet("Each scene's levels are built into this desk. Once the desk takes these settings, they work here."),
-        for (final (k, label, old, lo, hi) in const [
-          ('bias', 'Bias light', 10.0, 'Barely', 'Bright'),
-          ('casual', 'Casual: lamps', 22.0, 'Off', 'Bright'),
-          ('bright', 'Bright: the room', 45.0, 'Low', 'Bright'),
-        ])
-          Dial(
-            label: label,
-            value: v(k, old),
-            low: lo,
-            high: hi,
-            enabled: lv != null,
-            show: k == 'bias' ? (x) => '${x.round()}% · 10% is the standard' : null,
-            onChanged: (x) => t(() => d.theatreLevels({k: (x * 10).round() / 1000})),
-          ),
-        if (lv != null)
-          Dial(
-            label: 'Music scenes',
-            value: v('music', 100),
-            low: 'Stay still',
-            high: 'Move with the music',
-            show: (x) => '${x.round()}% of Music',
-            onChanged: (x) => t(() => d.theatreLevels({'music': (x * 10).round() / 1000})),
-          ),
-        Why('Music scenes: the room is moving ${ms.round()}% with the music right now.', size: 12),
-        if (lv != null)
-          LinkText('Back to how it started', onTap: () => d.theatreLevels(Map<String, dynamic>.from(lv['defaults'] as Map? ?? const {}))),
       ]));
     }
     final p = Map<String, dynamic>.from(d.running?['patterns'] ?? const {});

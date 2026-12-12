@@ -38,7 +38,7 @@ class OnePalette(unittest.TestCase):
         d = self.desk
         d.set_mode("music")
         d.tune_mode("music", palette="turrell")
-        for m in ("theatre", "living", "music", "living"):
+        for m in ("living", "music", "living"):
             d.set_mode(m)
             self.assertEqual(d.mode_settings[m]["palette"], "turrell", m)
             self.assertEqual(d.run.engine.palette_name, d.palettes.get("turrell")["name"], m)
@@ -76,14 +76,14 @@ class OnePalette(unittest.TestCase):
         self.assertEqual(d.palette, "turrell")
 
     def test_remembered_across_restarts(self):
-        self.desk.tune_mode("theatre", palette="homage")
+        self.desk.tune_mode("living", palette="homage")
         self.desk._save_state_now()
         again = self.fresh()
         again._load_state()
         self.assertEqual(self.shown(again), {m: "homage" for m in desk_mod.MODES})
 
     def test_older_saved_state_still_loads(self):
-        old = {"mode": "music", "mode_settings": {"living": {"palette": "whites"}, "theatre": {"palette": "whites"},
+        old = {"mode": "music", "mode_settings": {"living": {"palette": "whites"},
                                                   "music": {"palette": "turrell", "vibe": "auto"}}}
         (self.path / "state.json").write_text(json.dumps(old), encoding="utf-8")
         d = self.fresh()

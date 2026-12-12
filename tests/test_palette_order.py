@@ -224,7 +224,7 @@ class Lamps(unittest.TestCase):
 
 class Engine_(unittest.TestCase):
     def make(self, n):
-        eng = Engine({"a": 0, "b": 1}, {"a": (0.2, 0.5), "b": (0.8, 0.5)}, {"a": "floor", "b": "ceiling"}, None,
+        eng = Engine({"a": 0, "b": 1}, {"a": (0.2, 0.5), "b": (0.8, 0.5)}, {"a": "floor", "b": "ceiling"},
                      lambda: 20.0, 0.0)
         cols = [tuple(float(c) for c in rgb(name)) for name in sorted(COLOURS)[:n]]
         eng.configure(mode="music", colours=cols)

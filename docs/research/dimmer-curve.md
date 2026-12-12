@@ -24,7 +24,7 @@ evenly in lightness from there to 100. Fader 50 is 22% of the light and looks ha
 the same size (tests/test_dimmer_curve.py).
 
 Only the faders use it: the master and the room's brightness bar, each light's bar, Follows the sun's day / evening /
-night, Theatre's bias / casual / bright, the room map's levels, and the house's sentences ("about 74%"). The phone,
+night, the room map's levels, and the house's sentences ("about 74%"). The phone,
 the web page and the widget's desk all get them from the desk the same way. Inside, every level is light as before,
 so no look, driver, low end or gamma changes, and everything saved (state.json's master, his brightness habits) gives
 the same light as before, at a new number. Habits now count as "the same choice" within 10 steps of the fader, not 10%

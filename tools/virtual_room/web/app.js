@@ -603,12 +603,6 @@ function fillControls() {
     if (vibe._html !== html) { vibe.innerHTML = html; vibe._html = html; }
     vibe.value = music.vibe;
   }
-  const scene = $('#scene');
-  if (document.activeElement !== scene) {
-    const html = Object.entries(s.mode.scenes || {}).map(([id, n]) => `<option value="${id}">${n}</option>`).join('');
-    if (scene._html !== html) { scene.innerHTML = html; scene._html = html; }
-    scene.value = s.mode.scene;
-  }
   setDial('excitement', set.excitement);
   setDial('background', set.background);
   setDial('freedom', music.freedom);
@@ -617,7 +611,6 @@ function fillControls() {
   setDial('master', s.master !== undefined ? s.master / 100 : 1);
   if (document.activeElement !== $('#burn')) $('#burn').checked = !!s.mode.firelightBurn;
   $('#music-only').hidden = mode !== 'music';
-  $('#theatre-only').hidden = mode !== 'theatre';
   $('#playing').textContent = s.running && s.running.show ? s.running.show : '';
   if (document.activeElement !== $('#hour') && s.hour === null && s.realHour !== null && s.realHour !== undefined) {
     $('#hour-now').checked = true;
@@ -640,9 +633,8 @@ function currentMode() {
 
 function wireControls() {
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
-    control({ type: 'mode_set', mode: b.dataset.mode, scene: b.dataset.mode === 'theatre' ? $('#scene').value : undefined });
+    control({ type: 'mode_set', mode: b.dataset.mode });
   });
-  $('#scene').onchange = (e) => control({ type: 'mode_set', mode: 'theatre', scene: e.target.value });
   $('#look').onchange = (e) => control({ type: 'mode_tune', mode: currentMode(), palette: e.target.value });
   $('#vibe').onchange = (e) => control({ type: 'mode_tune', mode: 'music', vibe: e.target.value });
   app.vibePanel = wireVibe(control);

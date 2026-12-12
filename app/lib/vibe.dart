@@ -177,7 +177,7 @@ class _VibePageState extends State<VibePage> {
                   ),
                 if (dl.containsKey('attack'))
                   const Why('Attack: how fast light rises on a hit. Fade: how long it takes to die away. 50% is how the vibe '
-                      'has always been. They matter most in Music; Living and Theatre stay calm.', size: 12),
+                      'has always been. They matter most in Music; Living stays calm.', size: 12),
               ]),
               Group(title: 'Bar patterns', note: '${bar.length} of ${barList.length}', children: [
                 Pills(children: [

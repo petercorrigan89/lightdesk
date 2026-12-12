@@ -113,7 +113,7 @@ class ADropSatOut(unittest.TestCase):
         club, dr = Club(), director(commit_t=100.0, club=None)
         dr.club = club
         s = SimpleNamespace(song_no=1, section="peak", build_bars=16)
-        for mode, over in (("theatre", False), ("music", True)):
+        for mode, over in (("living", False), ("music", True)):
             club.reset(1)
             club.song_no = 1
             eng = SimpleNamespace(director=dr, mode=mode, _over_look=lambda over=over: over)

@@ -44,9 +44,8 @@ from .looks import EFFECT_FADE_OUT, Fade, Look, LookStore
 from .colournames import NIGHT_SAFE
 from .palettes import PaletteStore
 from .pixels import DESCRIPTIONS as BAR_ABOUT
-from .scenes import (DAY_DEFAULTS, THEATRE, THEATRE_ABOUT, THEATRE_DEFAULTS, THEATRE_NAMES, WHITES_NAME, clean_day,
-                     clean_theatre, day_curve, describe_living, describe_theatre, describe_whites, fire_look, is_white,
-                     home_targets, level_look, living_white, theatre_plan, white_name as look_name)
+from .scenes import (DAY_DEFAULTS, WHITES_NAME, clean_day, day_curve, describe_living, describe_whites, fire_look,
+                     is_white, level_look, living_targets, living_white, white_name as look_name)
 from .zones import fixture_zones
 from .vibes import BAR_PATTERNS, BUILT_IN as BUILT_IN_VIBES, ROOM_PATTERNS, VibeBook, clean as clean_vibe
 
@@ -58,8 +57,7 @@ _finder = concurrent.futures.ThreadPoolExecutor(1, thread_name_prefix="wled-find
 engine_mod.ROOM_LOG.append(record_room)      # record tonight notes the room pattern's turns with the bulbs
 
 # The brightness bar's label when the house switched by itself and kept the level he had (House.kept_level).
-KEPT_LABEL = {"music": "Your level, kept for the music", "theatre": "Your level, kept for the TV",
-              "living": "Your level, kept"}
+KEPT_LABEL = {"music": "Your level, kept for the music", "living": "Your level, kept"}
 
 TRIM_GLIDE = 0.3            # seconds a light takes to reach a brightness set by hand inside the look
 # Above the look's own level (Peter, 8 Nov 2026: "That is another customisable thing that should never be restricted"):
@@ -69,8 +67,8 @@ TRIM_GLIDE = 0.3            # seconds a light takes to reach a brightness set by
 LIFT_MAX = 100.0           # the lift's most: a light at 1% in the look reaches 100%
 TRIM_MAX = 100.0           # the same for one light's own trim
 EFFECT_FADE_IN = 2.5   # seconds to glide from the current lighting into a show (back again: looks.EFFECT_FADE_OUT)
-LOOK_CHANGE = 1.5      # seconds: Living and Theatre glide to a new palette, white, scene or level (as Music's colours do)
-MODES = ("living", "theatre", "music")
+LOOK_CHANGE = 1.5      # seconds: Living glides to a new palette, white or level (as Music's colours do)
+MODES = ("living", "music")
 # What each light was last sent is kept in memory while the desk runs (_keep_shown), so a restart after a crash
 # reads a bulb still on the desk's own stream as showing it (WledE131SunBulb.reading) and glides on from there, as it
 # does after a stop. SHOWN_EVERY: seconds between saves (the record is at most this far behind the last frame).
@@ -92,7 +90,6 @@ def live_shown_path(state_path: Path) -> Path:
 # Where each mode starts (all changeable on the phone).
 MODE_DEFAULTS = {
     "living": {"palette": "whites", "excitement": 0.15, "background": 0.7},
-    "theatre": {"palette": "whites", "excitement": 0.2, "background": 0.6},
     "music": {"palette": "velvet-bloom", "excitement": 0.5, "background": 0.0,
               "vibe": "auto", "lean": "groove", "freedom": 0.25, "flow": False, "night_deep": True},
 }
@@ -144,10 +141,8 @@ def _sane_output(out: Output) -> bool:
             and white(out.under) and white(out.fade_white))
 
 
-# The phone's level settings that are faders (0-1, on the dimmer curve; stored as light). Theatre's "music" is how far a
-# musical scene moves the room, not a level.
+# The phone's level settings that are faders (0-1, on the dimmer curve; stored as light).
 DAY_LEVELS = ("day", "evening", "night")
-THEATRE_FADERS = ("bias", "casual", "bright")
 
 
 def _faders(values: dict, keys) -> dict:
@@ -295,7 +290,7 @@ class Desk:
         self.palettes = PaletteStore(config_path.parent / "palettes.json")
         self.order: list[list[str]] = cfg.get("order", [[i] for i in self.lights])
         self.room = Room(config_path.parent / "room.json", self._plan_ids())
-        self.run: Show | None = None           # the show running (Living, Theatre or Music), if any
+        self.run: Show | None = None           # the show running (Living or Music), if any
         self.trials: set[str] = set()          # look calls on trial (director.TRIALS): the virtual room's demo only
         self.run_lights: set[str] = set()
         self.run_from: dict[str, Output] = {}  # where each light was when the show started
@@ -327,11 +322,10 @@ class Desk:
         self._room_left: dict | None = None    # the room's colours as the last show left them, kept across a restart
         self._saved_shown: dict[str, Output] = {}         # what each light was last sent before the stop (or crash)
         self._saved_frames: dict[str, np.ndarray] = {}    # ... and the bar's pixels (_load_shown)
-        self.mode: str | None = None           # "living", "theatre", "music", or None (set by hand)
-        self.theatre_scene = "casual"
-        # A Follows-the-sun test run (clock.py) has the room: (the mode, the Theatre scene) it found, to put back
-        # when the run is over. While it's set the house waits (House.tick, House.decide). start_sun_test.
-        self.sun_test: tuple[str | None, str | None] | None = None   # (None, None): his own mode since
+        self.mode: str | None = None           # "living", "music", or None (set by hand)
+        # A Follows-the-sun test run (clock.py) has the room: (the mode it found,), to put back when the run is
+        # over. While it's set the house waits (House.tick, House.decide). start_sun_test.
+        self.sun_test: tuple[str | None] | None = None   # (None,): his own mode since
         # The colour-match test (colourtest.py): lights held on fixed colours over the show, mixed in by the outputs.
         self.colour_test = colourtest.ColourTest()
         self.mode_settings: dict = {m: dict(v) for m, v in MODE_DEFAULTS.items()}
@@ -351,10 +345,9 @@ class Desk:
         self.vibes = VibeBook()
         self.vibe_trying: dict | None = None
         self.trying_by = None                  # the page shaping it: when it closes, the room goes back
-        # Living through the day and Theatre's levels, as Peter sets them (scenes.py).
+        # Living through the day, as Peter sets it (scenes.py).
         self.day = clean_day(None)
-        self.theatre_levels = clean_theatre(None)
-        # The house: chooses the mode, palette, vibe, scene and brightness itself, from what it hears, the time
+        # The house: chooses the mode, palette, vibe and brightness itself, from what it hears, the time
         # of day and Peter's habits (house.py). Anything he changes by hand is his until the situation changes.
         self.house = House(config_path.parent / "habits.json", clock.real_hour)   # (the real clock: clock.py)
         self.palette_use = PaletteUse()                 # what's really been on the lights: the phone's "most used"
@@ -525,8 +518,7 @@ class Desk:
 
     def flash_situation(self, now: float) -> dict:
         """What the flash log notes a change of (every house frame, while it's on)."""
-        return {"power": self.power_on(), "mode": self.mode, "scene": self.theatre_scene, "palette": self.palette,
-                "look": self.active_look, "colour_test": self.colour_test.running(now),
+        return {"power": self.power_on(), "mode": self.mode, "palette": self.palette, "look": self.active_look, "colour_test": self.colour_test.running(now),
                 "sun_test": clock.CLOCK.running(), "sound": self.house.hearing.situation,
                 "music": self.house.hearing.is_music}
 
@@ -536,7 +528,7 @@ class Desk:
     def flash_driver(self, driver: Driver, now: float) -> str | None:
         """What moves this light in jumps by design now, for the flash log (flashlog.py: a jump the desk asked is then
         intended, only counted): 'colour test' (the test has the light), 'music' (the light is on the run, in a
-        scene (Theatre or Music: not Living's default layer) and the one Hearing says music, the is_music every
+        scene (Music: not Living's default layer) and the one Hearing says music, the is_music every
         reacting part of the desk reads; a glide or fade into it carries music's own jumps), else None: Living's
         day, firelight and a light of his own move smoothly by design, so a jump in them is unexplained."""
         light = self._light_of(driver)
@@ -568,9 +560,8 @@ class Desk:
     def start_sun_test(self, sunset: float | None, hold: float | None = None, dry_run: bool = False,
                        start: float | None = None) -> str | None:
         """Start a Follows-the-sun test run (clock.py), or say why not. The run is judged in Living, the sun's
-        own look, so it puts Living on for its length (Theatre keeps the light by the TV daylight white, and plays
-        to the music) and the house waits: no switch of mode when the TV or music starts, no brightness glide
-        (House.tick, House.decide). When the run is over (_sun_test_tick) the mode and scene it found go back, or
+        own look, so it puts Living on for its length (Music would play to the music) and the house waits: no switch of mode when the TV or music starts, no brightness glide
+        (House.tick, House.decide). When the run is over (_sun_test_tick) the mode it found goes back, or
         the house makes the decision it held off (music starting during the run: it takes over as usual). Music
         playing: refused, since the run would hide it and hold off the music taking over. Nothing is learned: it
         is the house's change (by "house"), not his. Saved, the mode is still the one it found (_state_dict), so a
@@ -584,7 +575,7 @@ class Desk:
         if self.colour_test.running():
             return "the colour test is running, let it finish first"
         if self.mode is None:
-            return "the lights are on colours of your own: put Living or Theatre on first"
+            return "the lights are on colours of your own: put Living on first"
         if not clock.CLOCK.free(hold=hold is not None):
             return "a test run is already going (stop it first)"
         if dry_run:
@@ -593,24 +584,24 @@ class Desk:
         if not started:
             return "a test run is already going (stop it first)"
         if self.sun_test is None:                       # (held again: the run's own start is the one that counts)
-            self.sun_test = (self.mode, self.theatre_scene)
+            self.sun_test = (self.mode,)
             if self.mode != "living":
                 self.set_mode("living", by="house")
         return None
 
     def _sun_test_tick(self) -> None:
         """A test run over (by itself, or back from a stop): the house has the room again. A decision it held off
-        during the run is made now; otherwise the mode and scene the run found go back. Either way the house's slow
+        during the run is made now; otherwise the mode the run found goes back. Either way the house's slow
         glide. If he chose the mode himself during the run (set_mode), his choice stays."""
         if self.sun_test is None or clock.CLOCK.running():
             return
-        mode, scene = self.sun_test
+        mode, = self.sun_test
         self.sun_test = None
         take_back, self.house.missed = self.house.missed, None
         if take_back is not None:
             self.house.decide(self, bars=MODE_GLIDE_BARS, take_back=take_back)
         elif mode is not None and mode != self.mode:
-            self.set_mode(mode, scene=scene, by="house", bars=MODE_GLIDE_BARS)
+            self.set_mode(mode, by="house", bars=MODE_GLIDE_BARS)
         self._changed([])                               # (saved: the mode it is on now)
 
     def sun_test_lights(self) -> list[dict]:
@@ -659,7 +650,7 @@ class Desk:
         (Engine.steady: the live frame's own pieces), made into an Output as the show's are (Boss.look_output). At the
         look's own level, no trim, at gain (the master's share, 0-1: scaled as Boss.show_output scales a show)."""
         ids = list(self.lights)
-        engine = Engine(self._positions(ids), self._layout(ids), self._mounts(), self._bias_light(), lambda: hour, 0.0,
+        engine = Engine(self._positions(ids), self._layout(ids), self._mounts(), lambda: hour, 0.0,
                         pool=self.palettes, vibes=self.vibes)
         cfg = {**self._config("living"), "whites": True, "white_look": "white-sun"}
         engine.configure(**cfg, **self._room_settings(ids), now=0.0)
@@ -866,15 +857,15 @@ class Desk:
         """What's remembered across a restart. shown (the desk's stop, after the last frame): what each light was last
         sent too, so the restart can tell whether a light still shows it (_read_initial_states)."""
         # (A Follows-the-sun test run's Living is not saved: a restart is back on the real time, in what it found.)
-        mode, scene = self.sun_test if self.sun_test is not None and self.sun_test[0] else (self.mode, self.theatre_scene)
+        mode = self.sun_test[0] if self.sun_test is not None and self.sun_test[0] else self.mode
         state = {"master": self.master, "lift": self.lift, "active_look": self.active_look, "mode": mode,
                 "role_settings": self.role_settings,
                 "house_on": self.house.on, "hall_dimmer": self.hall_dimmer,
                 "house_off_since": self.house.off_since if self.house.off else None,
                 "house": self.house.to_dict(), "palette_use": self.palette_use.to_dict(),
-                "theatre_scene": scene, "mode_settings": self.mode_settings,
+                "mode_settings": self.mode_settings,
                 "palette": self.palette, "colour_palette": self.colour_palette, "flow_off_once": True,
-                "vibes": self.vibes.to_dict(), "day": self.day, "theatre_levels": self.theatre_levels,
+                "vibes": self.vibes.to_dict(), "day": self.day,
                 "place": sun.clean_place(sun._place), "firelight_burn": fire.burn_down(),
                 "show_lights": sorted(self.run_lights) if self.run is not None else [],
                 "room": self.run.engine.room_now() if self.run is not None else self._room_left,
@@ -985,12 +976,10 @@ class Desk:
             if isinstance(o.get("pins"), dict):
                 self.role_settings["pins"] = {i: v for i, v in o["pins"].items() if isinstance(v, str)}
             self.role_settings["fluidity"] = _finite(o.get("fluidity"), 0, 1)
-        self.theatre_scene = s.get("theatre_scene") if s.get("theatre_scene") in THEATRE else "casual"
         self.vibes.load(s.get("vibes"))
         self.day = clean_day(s.get("day") if isinstance(s.get("day"), dict) else None)
         sun.set_place(s.get("place"))
         fire.set_burn_down(s.get("firelight_burn") is True)
-        self.theatre_levels = clean_theatre(s.get("theatre_levels") if isinstance(s.get("theatre_levels"), dict) else None)
         saved_modes = s.get("mode_settings") if isinstance(s.get("mode_settings"), dict) else {}
         for m, v in saved_modes.items():
             if m in self.mode_settings and isinstance(v, dict):
@@ -1032,7 +1021,9 @@ class Desk:
         shown = s.get("show_lights")
         self._resume_lights = [i for i in shown if i in self.lights] if isinstance(shown, list) else None
         mode = s.get("mode")
-        if mode not in MODES and s.get("run"):
+        if isinstance(mode, str) and mode not in MODES:
+            mode = "living"                    # a mode the desk no longer has comes back as Living
+        elif mode not in MODES and s.get("run"):
             mode = "music"                     # an effect was running before the rebuild
         return mode if mode in MODES else None
 
@@ -1206,7 +1197,7 @@ class Desk:
         self.boss.prev_out = {}
 
     def _glide_look(self, dur: float = LOOK_CHANGE) -> None:
-        """The running show is about to show a changed look (palette, white, scene, levels): every light, the bar and
+        """The running show is about to show a changed look (palette, white, levels): every light, the bar and
         the lamps glide there from what they show now, instead of jumping (_configure says when)."""
         if self.run is None:
             return
@@ -1219,7 +1210,7 @@ class Desk:
         self._plain_glide(now, dur)
 
     def _configure(self, mode: str) -> None:
-        """The running show takes a mode's changed settings, gliding to them. Living and Theatre glide every change.
+        """The running show takes a mode's changed settings, gliding to them. Living glides every change.
         Music glides its colours itself (the engine's colour glide, palette to palette, and the music keeps moving
         through it); but a change to or from a white, or between two whites, swaps how every light is drawn (the
         music's colours or the look with the music on top: Engine._over_look), the bar's patterns for the hearth and
@@ -1320,8 +1311,8 @@ class Desk:
         self._changed(lights)
 
     def _readable(self) -> bool:
-        """Are the running look's levels fixed per light, so a light's real level can be read off and set? Living and
-        Theatre with any palette, and Music over a white (Engine._over_look). Music with colours: the music sets every
+        """Are the running look's levels fixed per light, so a light's real level can be read off and set? Living
+        with any palette, and Music over a white (Engine._over_look). Music with colours: the music sets every
         level from moment to moment, so a light's bar is its share of the show (100% at most)."""
         return self._own_level_look() is not None
 
@@ -1471,7 +1462,7 @@ class Desk:
     # says nothing about how bright the room is (Peter, 25 Oct 2026: "The app said 100%... I don't know what the
     # lights are actually set to"). Nor does it with any other look whose levels are fixed per light: Firelight (the
     # sconces brighter than the ceilings, all of it low), Candle at its low glow, Living's whites and colours on the
-    # day's curve, Theatre's scenes. With every one of them (in Living, Theatre, or Music running a white with the
+    # day's curve. With every one of them (in Living, or Music running a white with the
     # music on top: scenes.level_look) the phone shows the lights' real level instead, a drag moves the master so the
     # room's level lands where his finger is, and past the look's own level a lift takes every light up together
     # (Peter, 8 Nov 2026: "should never be restricted"). Music with colours keeps the master's bar: the music sets
@@ -1548,8 +1539,7 @@ class Desk:
             every = self._mounts()
             rs = self._room_settings(lit)
             night = day_curve(hour, self.day)[2] if mode == "living" else None
-            t = home_targets(mode, {i: every[i] for i in lit}, hour, self.day, look, self.theatre_scene,
-                             self._bias_light(), self.theatre_levels)
+            t = living_targets({i: every[i] for i in lit}, hour, self.day, look)
 
             def level(i):                      # (the one hall rule, with this mode's rooms)
                 lv = (t[i].exact if t[i].exact is not None else float(t[i].brightness)) if t[i].on else 0.0
@@ -1624,7 +1614,7 @@ class Desk:
 
     def _level_by(self, look: str, on: str, own: str, full: float) -> tuple[str, str]:
         """Who set the room's level, for the bar: ("you", ...) while his brightness holds (until a hand-back), or with
-        the house off and the master his; else the look itself (look: "sun", "fire", "day", "scene") at the master's
+        the house off and the master his; else the look itself (look: "sun", "fire", "day") at the master's
         100; below it "house": the level he had, kept across the house's own switch (KEPT_LABEL), or a master the house kept or
         one of his habits put back. on: what the level sits on ("the sun's curve"); own: what sets it ("the sun")."""
         if "brightness" in self.house.held or (not self.house.on and full != 100):
@@ -1648,11 +1638,9 @@ class Desk:
         full = self.full_master
         kind = self._own_level_look()
         if kind == "sun":
-            source = "the scene" if self.mode == "theatre" else "the sun"     # (Music runs Living's look: the sun)
-            who = ("sun", f"{source}'s curve", source)
+            who = ("sun", "the sun's curve", "the sun")     # (Music runs Living's look: the sun)
         else:
             who = (("fire", "the firelight", "the fire") if kind == "fire" else
-                   ("scene", "the scene", "the scene") if self.mode == "theatre" else
                    ("day", "the day's curve", "the day"))   # (Living's whites and colours, Music over a white)
         by, label = self._level_by(*who, full)
 
@@ -1792,7 +1780,7 @@ class Desk:
         self.store.save()
         self._changed([])
 
-    # --- the show: Living, Theatre and Music -------------------------------------------------
+    # --- the show: Living and Music -------------------------------------------------
 
     def _positions(self, ids: list[str]) -> dict[str, int]:
         chosen, pos, n = set(ids), {}, 0
@@ -1813,11 +1801,11 @@ class Desk:
         s = self.mode_settings[mode]
         pal = self.palettes.get(s["palette"])
         whites = is_white(s["palette"])
-        cfg = {"mode": mode, "scene": self.theatre_scene, "whites": whites, "white_look": s["palette"] if whites else None,
+        cfg = {"mode": mode, "whites": whites, "white_look": s["palette"] if whites else None,
                "colours": self.palettes.rgbs(s["palette"]) or list(NIGHT_SAFE),
                "palette_name": pal["name"] if pal else look_name(s["palette"], mode) or WHITES_NAME.get(mode, ""),
                "excitement": s["excitement"], "background": s["background"],
-               "day": self.day, "levels": self.theatre_levels}
+               "day": self.day}
         if mode == "music":
             cfg.update(vibe=s["vibe"], lean=s["lean"], freedom=s["freedom"], flow=s["flow"], trying=self.vibe_trying)
         o = self.role_settings
@@ -1892,9 +1880,9 @@ class Desk:
         if self.run is not None and hasattr(self.run.engine, "director"):
             self.run.engine.director.set_trials(self.trials)
 
-    def set_mode(self, mode: str, scene: str | None = None, by: str | None = "you", ids: list[str] | None = None,
+    def set_mode(self, mode: str, by: str | None = "you", ids: list[str] | None = None,
                  whole: bool = False, bars: float | None = None) -> None:
-        """Start Living, Theatre (in a scene) or Music. Peter, 18 Oct: nothing changes that he didn't change, so a
+        """Start Living or Music. Peter, 18 Oct: nothing changes that he didn't change, so a
         light he switched off stays off (All on is the way back). by "you" (held and learned): on the lights that
         are on or in the show, bringing back any he set to a colour of his own. by "house": on the lights in the
         show; whole (All on, letting the house decide again) also takes back the ones he set to his own colour.
@@ -1906,14 +1894,10 @@ class Desk:
         if mode != self.mode:
             log.info("Mode: %s (was %s), by %s%s", mode, self.mode, by or "a restart",
                      f", gliding over {bars:g} bars" if bars else "")
-        if scene in THEATRE:
-            self.theatre_scene = scene
         if by == "you" and self.sun_test is not None:
-            self.sun_test = (None, None)            # his choice during a test run: it stays when the run is over
+            self.sun_test = (None,)                 # his choice during a test run: it stays when the run is over
         if by == "you":
             self.house.chose("mode", mode, self.house.hearing.situation)
-            if scene in THEATRE:
-                self.house.chose("scene", scene, "theatre")
         if ids is None:
             if by == "house" and not whole:
                 ids = self.run_lights
@@ -1963,7 +1947,7 @@ class Desk:
             left = self._room_left
         else:
             left = {"phase": 0.0, "richness": Engine.richness(0.3, self.mode_settings["living"]["excitement"])}
-        engine = Engine(self._positions(ids), self._layout(ids), self._mounts(), self._bias_light(), self._hour,
+        engine = Engine(self._positions(ids), self._layout(ids), self._mounts(), self._hour,
                         now, pool=self.palettes, vibes=self.vibes, hearing=self.house.hearing,
                         votes=self.votes, flash=self.boss.limit)
         engine.configure(**self._config(mode), **self._room_settings(ids), now=now)
@@ -1987,7 +1971,7 @@ class Desk:
 
     def tune_mode(self, mode: str, palette: str | None = None, excitement: float | None = None,
                   background: float | None = None, vibe: str | None = None, lean: str | None = "",
-                  freedom: float | None = None, flow: bool | None = None, scene: str | None = None,
+                  freedom: float | None = None, flow: bool | None = None,
                   by: str | None = "you", night_deep: bool | None = None) -> None:
         """Change a mode's settings. If that mode is running they apply at once, without a restart."""
         if mode not in MODES:
@@ -2021,9 +2005,6 @@ class Desk:
                 s["night_deep"] = bool(night_deep)
                 if self.run is not None:
                     self.run.engine.flow.night_deep = s["night_deep"]
-        if scene in THEATRE:
-            self.theatre_scene = scene
-            mine("scene", scene, "theatre")
         if self.mode == mode and self.run is not None:
             self._configure(mode)
         self._changed([])
@@ -2036,7 +2017,7 @@ class Desk:
         self.house.chose("mode", None, None)
         self._changed([])
 
-    # --- shaping vibes, the day curve and Theatre's levels -------------------------------------
+    # --- shaping vibes and the day curve -------------------------------------
 
     def _retune(self, mode: str | None = None) -> None:
         """A running show picks up changed settings at once (its mode's, or whichever is running)."""
@@ -2100,13 +2081,6 @@ class Desk:
         self._retune("living")
         self._changed([])
 
-    def set_theatre_levels(self, **values) -> None:
-        """Theatre's levels: bias (the bias light in Movie), casual (Casual's lamps), bright (Bright's room),
-        music (how far a musical scene moves the room). 0-1, applies at once."""
-        self.theatre_levels = clean_theatre({**self.theatre_levels, **{k: v for k, v in values.items() if v is not None}})
-        self._retune("theatre")
-        self._changed([])
-
     def page_closed(self, page) -> None:
         """A phone page closed: if it was shaping a vibe, the chosen vibe comes back."""
         if page is not None and self.trying_by is page:
@@ -2128,14 +2102,6 @@ class Desk:
                 "now": {"kelvin": round(kelvin), "level": dimmer.shown(level), "night": round(night, 2)},
                 "defaults": {**DAY_DEFAULTS, **_faders(DAY_DEFAULTS, DAY_LEVELS)}}
 
-    def _describe_theatre(self) -> dict:
-        scenes = {}
-        for sc in THEATRE:
-            plan = theatre_plan(sc, self.theatre_levels)
-            scenes[sc] = {m: None if v is None else dimmer.shown(v[1]) for m, v in plan.items()}
-        return {**self.theatre_levels, **_faders(self.theatre_levels, THEATRE_FADERS), "scenes": scenes,
-                "defaults": {**THEATRE_DEFAULTS, **_faders(THEATRE_DEFAULTS, THEATRE_FADERS)}}
-
     # --- the house -----------------------------------------------------------------------------
 
     def mode_whole(self) -> bool:
@@ -2153,8 +2119,6 @@ class Desk:
             return pal["name"] if pal else str(value)
         if what == "vibe":
             return "Auto" if value == "auto" else self.vibes.name(value)
-        if what == "scene":
-            return THEATRE_NAMES.get(value, str(value))
         return f"{dimmer.shown(value)}%"
 
     def set_place(self, place) -> None:
@@ -2166,7 +2130,7 @@ class Desk:
     def set_firelight_burn(self, on) -> None:
         """Firelight's switch: off (the default) a steady fire, as it is in the middle of the night, until he changes
         the look; on, it burns down with the evening as Follows the sun's fire does. With Firelight showing (Living,
-        Theatre, or Music over it) every light, the bar's hearth and the lamps glide to the new fire: the glide's
+        or Music over it) every light, the bar's hearth and the lamps glide to the new fire: the glide's
         starting picture is taken before the burn changes (taken after, it would already be the new fire and the
         room would jump), and Music, which only glides a change of look itself, glides this one too. The engine reads
         the burn afresh every frame (fire.look_state), so nothing else needs telling."""
@@ -2227,7 +2191,7 @@ class Desk:
         return isinstance(pid, str) and (is_white(pid) or self.palettes.get(pid) is not None)
 
     def house_release(self, what: str | None = None) -> None:
-        """Let the house decide again: everything, or one of mode, palette, vibe, scene, brightness."""
+        """Let the house decide again: everything, or one of mode, palette, vibe, brightness."""
         self.house.release(self, what)
         self._changed([])
 
@@ -2236,10 +2200,10 @@ class Desk:
         self._changed([])
 
     def set_room(self, data: dict) -> None:
-        """Save the room plan; a running show picks up the new positions, mounts and bias light at once."""
+        """Save the room plan; a running show picks up the new positions and mounts at once."""
         self.room.set(data)
         if self.run is not None:
-            self.run.engine.set_layout(self._layout(sorted(self.run_lights)), self._mounts(), self._bias_light(),
+            self.run.engine.set_layout(self._layout(sorted(self.run_lights)), self._mounts(),
                                        path=self.order, centre=self.room.centre())
         self._changed([])
 
@@ -2330,16 +2294,6 @@ class Desk:
         lights = self.room.data["lights"]
         return {i: lights.get(i, {}).get("mount", "wall" if not self._room_of(i).get("on_plan", True) else "ceiling")
                 for i in self.lights}
-
-    def _bias_light(self) -> str | None:
-        """The light at the TV on the room plan (within a metre), which is the bias light in Theatre."""
-        tv = next((it for it in self.room.data["items"] if it["kind"] == "tv"), None)
-        if tv is None:
-            return None
-        dist = {i: ((p["x"] - tv["x"]) ** 2 + (p["y"] - tv["y"]) ** 2) ** 0.5
-                for i, p in self.room.data["lights"].items() if i in self.lights}
-        best = min(dist, key=dist.get, default=None)
-        return best if best is not None and dist[best] <= 1.0 else None
 
     def _hour(self) -> float:
         """The hour the lights follow: the real one, or a Follows-the-sun test run's (clock.py), as this frame read it
@@ -2442,20 +2396,17 @@ class Desk:
                 "source": listener.state.source, "intensity": round(listener.state.intensity, 2),
                 "bpm": round(listener.state.bpm), "silent": listener.state.silent,
                 "peak": round(listener.features.input_peak, 1), "clipping": listener.features.clipping},
-            "mode": {"name": self.mode, "scene": self.theatre_scene, "scenes": THEATRE_NAMES,
-                     "sceneAbout": THEATRE_ABOUT,
+            "mode": {"name": self.mode,
                      "living": describe_living(self._hour(), self.day, self.palette if is_white(self.palette) else None),
-                     "theatreWhite": describe_theatre(self._hour(), self.palette if is_white(self.palette) else None),
                      "held": sorted(set(self._all_ids()) - self.run_lights) if self.mode and self.run else [],
-                     "bias": self._bias_light(), "settings": self.mode_settings, "whitesName": WHITES_NAME,
-                     "whites": {m: describe_whites(m) for m in ("living", "theatre", "music")},
+                     "settings": self.mode_settings, "whitesName": WHITES_NAME,
+                     "whites": {m: describe_whites(m) for m in MODES},
                      "sun": sun.describe(self._hour()), "firelightBurn": fire.burn_down(),
                      "vibes": {"auto": VIBE_NAMES["auto"], **self.vibes.names()},
                      "vibeHints": {**VIBE_HINTS, **{v: f"Yours, shaped from {self.vibes.name(m['from'])}."
                                                     for v, m in self.vibes.mine.items()}},
-                     "day": self._describe_day(), "theatreLevels": self._describe_theatre(),
-                     "vibeNow": eng.vibe_now() if eng and eng.mode == "music" else None,
-                     "musicScene": round(eng.look_music, 2) if eng else 0},
+                     "day": self._describe_day(),
+                     "vibeNow": eng.vibe_now() if eng and eng.mode == "music" else None},
             "running": None if eng is None else {
                 "lights": sorted(self.run_lights), "show": eng.describe(), "patterns": eng.now_playing(),
                 "palette": eng.palette_name, "arrangement": eng.arrangement()},

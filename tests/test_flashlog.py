@@ -730,7 +730,7 @@ class TheDesksSide(OnAClock):
         d = self.desk
         light = next(l for l in d.lights.values() if l.profile.kind == "bulb")
         s = d.flash_situation(self.clock)
-        self.assertEqual(s, {"power": True, "mode": "living", "scene": d.theatre_scene, "palette": "white-sun",
+        self.assertEqual(s, {"power": True, "mode": "living", "palette": "white-sun",
                              "look": None, "colour_test": False, "sun_test": False,
                              "sound": d.house.hearing.situation, "music": d.house.hearing.is_music})
         c = d.flash_context(light.driver, self.clock)

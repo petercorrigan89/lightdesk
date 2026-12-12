@@ -1,5 +1,5 @@
 """The real level with every look (8 Nov 2026): the brightness bar shows what the lights are actually at, and runs past
-the look's own level to 100%, with every look whose levels are fixed per light (Living and Theatre with any palette,
+the look's own level to 100%, with every look whose levels are fixed per light (Living with any palette,
 Music over a white), not only Follows the sun and Firelight. Music with a colour palette keeps the master's bar.
 
 Two promises with it, both checked here through the real desk:
@@ -85,7 +85,7 @@ class NoJumpAfterTheDeploy(Case):
     """State saved by the desk before this change (no lift, trims as shares) loads with the room as it was."""
 
     def test_the_room_looks_the_same(self):
-        for mode, look in (("living", "white-candle"), ("living", "turrell"), ("theatre", "whites"),
+        for mode, look in (("living", "white-candle"), ("living", "turrell"), ("music", "whites"),
                            ("music", "turrell"), ("living", "white-fire"), ("living", "white-sun")):
             with self.subTest(mode=mode, look=look):
                 d = self.desk

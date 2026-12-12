@@ -31,10 +31,6 @@ String modeDetail(Desk d, String m) {
     final p = s['flow'] == true && flowing != null && flowing != pal ? '$pal → now $flowing' : pal;
     return v == 'auto' && now != null && d.modeName == 'music' ? 'Auto, ${vibes[now] ?? now} now · $p' : '${vibes[v] ?? v} · $p';
   }
-  if (m == 'theatre') {
-    final scenes = Map<String, dynamic>.from(d.mode['scenes'] ?? const {});
-    return '${scenes[d.mode['scene']] ?? ''} · $pal';
-  }
   final living = d.mode['living'] as String? ?? '';
   final i = living.indexOf(': ');
   final when = i >= 0 ? living.substring(i + 2).replaceAll(RegExp(r'\.$'), '') : 'follows the day';
@@ -50,11 +46,10 @@ String? yourChoices(Desk d) {
   final mine = <String>[];
   String? until;
   // The desk's summary already says who chose the mode.
-  for (final what in ['vibe', 'scene', 'palette', 'brightness']) {
+  for (final what in ['vibe', 'palette', 'brightness']) {
     final c = d.houseChoice(what);
     if (c == null || c['by'] != 'you') continue;
     if (what == 'vibe' && d.modeName != 'music') continue;
-    if (what == 'scene' && d.modeName != 'theatre') continue;
     mine.add(c['name'] as String? ?? '');
     until ??= c['until'] as String?;
   }
@@ -263,7 +258,7 @@ class EachLightSheet extends StatelessWidget {
       );
 }
 
-/// Living, Theatre and Music: three equal doors. The one that's on is outlined and says "on".
+/// Living and Music: two equal doors. The one that's on is outlined and says "on".
 /// Tap another to switch; tap the one that's on to open its page.
 class ModeDoors extends StatelessWidget {
   final Desk desk;
@@ -380,7 +375,7 @@ class _NowPanelState extends State<NowPanel> {
   }
 
   List<Widget> _idle(Desk d) => [
-        Why('Tap Living, Theatre or Music above to let the lights run themselves, or a moment below.'),
+        Why('Tap Living or Music above to let the lights run themselves, or a moment below.'),
       ];
 
   List<Widget> _quick(Desk d, String m, Map<String, dynamic> s) {
@@ -399,8 +394,6 @@ class _NowPanelState extends State<NowPanel> {
         for (final e in vibes.entries)
           Pill(e.value as String, on: s['vibe'] == e.key, height: 38, onTap: () => d.tune(m, {'vibe': e.key})),
       ]));
-    } else if (m == 'theatre') {
-      row('Scene', SceneCards(desk: d, mini: true));
     } else {
       row('Through the day', Text(d.mode['living'] as String? ?? '', style: body(14, color: C.softer)));
     }
@@ -444,46 +437,6 @@ class _Glow extends StatelessWidget {
           ),
         ]),
       );
-}
-
-/// Theatre's scenes as cards: name and what it does.
-class SceneCards extends StatelessWidget {
-  final Desk desk;
-  final bool mini;
-  const SceneCards({super.key, required this.desk, this.mini = false});
-  static const subs = {'movie': 'bias light only', 'casual': 'low lamps', 'bright': 'room lit softly'};
-  @override
-  Widget build(BuildContext context) {
-    final scenes = Map<String, dynamic>.from(desk.mode['scenes'] ?? const {});
-    final cur = desk.mode['scene'];
-    return Row(children: [
-      for (final (i, e) in scenes.entries.indexed) ...[
-        if (i > 0) const SizedBox(width: 8),
-        Expanded(
-          child: Semantics(
-            button: true,
-            selected: cur == e.key,
-            child: GestureDetector(
-              onTap: () => desk.tune('theatre', {'scene': e.key}),
-              child: Container(
-                height: mini ? 52 : 72,
-                padding: EdgeInsets.symmetric(horizontal: mini ? 10 : 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: mini ? C.card2 : C.card,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: cur == e.key ? C.ink : Colors.transparent, width: 2),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  ticked(cur == e.key, (e.value as String), style: body(14, weight: FontWeight.w700)),
-                  Text(subs[e.key] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: body(11, color: C.muted)),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ]);
-  }
 }
 
 /// One-tap moments at the bottom: the desk's saved looks.

@@ -9,7 +9,7 @@ from lightdesk.vibes import BUILT_IN, DIALS, VibeBook, clean
 
 
 def make_engine(book=None):
-    return Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "floor"}, None, lambda: 20.0, 0.0, vibes=book)
+    return Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "floor"}, lambda: 20.0, 0.0, vibes=book)
 
 
 def dials(pulse=0.55, **kw):
@@ -97,12 +97,12 @@ class Envelopes(unittest.TestCase):
 
 
 class HomeStaysCalm(unittest.TestCase):
-    def test_theatre_and_living_never_snappier(self):
+    def test_living_never_snappier(self):
         book = VibeBook()
         for vid in BUILT_IN:
             book.save(vid, {"dials": {"attack": 0.0, "fade": 0.0}})
         e = make_engine(book)
-        e.mode = "theatre"
+        e.mode = "living"
         e.look_music = 1.0
         d = e.dials()
         self.assertGreaterEqual(d["attack"], 0.5)

@@ -1,5 +1,5 @@
 """Follows the sun, by day and by firelight (Peter, 19 Oct 2026): brightness and warmth follow the sun by day; after
-sunset the room is firelit and burns down to embers, in Living and in Theatre, with a gentle flicker. No lights
+sunset the room is firelit and burns down to embers, in Living, with a gentle flicker. No lights
 contacted.
 
 Run: .venv/Scripts/python.exe -m unittest discover -s tests -t .
@@ -16,7 +16,7 @@ from lightdesk import fire, sun
 from lightdesk.colour import rgb_many, xyz_many
 from lightdesk.engine import Engine
 from lightdesk.zones import fixture_zones
-from lightdesk.scenes import DAY_DEFAULTS, describe_living, describe_theatre, living_targets, theatre_targets
+from lightdesk.scenes import DAY_DEFAULTS, describe_living, living_targets
 from tests.helpers import DeskCase, PLACE
 
 DAY = date(2026, 10, 19)            # the day firelight was asked for: sunset 18:13 at the tests' PLACE
@@ -189,40 +189,6 @@ class CeilingsStayOn(AtPlace):
             self.assertLess(max(lit), 0.45 * fire.living(set_ + 1.2, "wall", DAY_DEFAULTS, when=day)[0])   # lamps lead
 
 
-class TheatreFirelit(AtPlace):
-    LIGHTS = {"tv": "floor", "w": "wall", "c": "ceiling", "f": "floor"}
-
-    def scene(self, name, hour):
-        with mock.patch.object(fire, "state", lambda h, when=None, real=fire.state: real(h, DAY)):
-            return theatre_targets(self.LIGHTS, name, "tv", look="white-sun", hour=hour)
-
-    def test_bright_is_a_brighter_fire_not_bright_white(self):
-        day, night = self.scene("bright", 13), self.scene("bright", self.set + 1.2)
-        self.assertGreater(day["w"].kelvin, 4000)
-        self.assertLess(night["w"].kelvin, 2000)                      # firelit
-        self.assertAlmostEqual(night["w"].exact, day["w"].brightness, delta=1)   # the scene's level
-        self.assertTrue(0.3 * day["c"].brightness < night["c"].exact < 0.5 * day["c"].brightness)  # ceilings low
-        casual = self.scene("casual", self.set + 1.2)
-        self.assertGreater(night["w"].exact, casual["w"].exact)       # Bright: the brighter fire
-        late = self.scene("bright", 23.2)
-        self.assertLess(late["w"].exact, 0.6 * night["w"].exact)      # burning down
-        self.assertLess(late["w"].kelvin, night["w"].kelvin)
-        self.assertTrue(late["c"].on)                                   # ceilings stay on as embers
-
-    def test_the_bias_light_is_the_hearth_after_sunset(self):
-        # Peter, 19 Oct: the bar is on the floor well below the TV, washing the wall: it follows the fire.
-        for sc in ("movie", "casual", "bright"):
-            plain = theatre_targets(self.LIGHTS, sc, "tv")["tv"]
-            day = self.scene(sc, 13)["tv"]
-            self.assertEqual((day.on, day.brightness, day.kelvin), (plain.on, plain.brightness, plain.kelvin))
-            night, late = self.scene(sc, self.set + 1.2)["tv"], self.scene(sc, 23.2)["tv"]
-            self.assertLess(night.kelvin, 2000)                         # firelit, deep amber-orange
-            self.assertAlmostEqual(night.exact, plain.brightness, delta=1)    # at the scene's bias level
-            self.assertLess(late.exact, 0.6 * night.exact)              # burning down with the room
-            self.assertLess(late.kelvin, 1000)
-        self.assertFalse(self.scene("movie", self.set + 1.2)["w"].on)   # Movie: the rest of the room stays off
-
-
 class Words(AtPlace):
     def test_what_and_why(self):
         with mock.patch.object(fire, "state", lambda h, when=None, real=fire.state: real(h, DAY)), \
@@ -231,8 +197,6 @@ class Words(AtPlace):
             self.assertIn("firelight since sunset at 18:13", describe_living(19.3, look="white-sun"))
             self.assertIn("burning down", describe_living(21, look="white-sun"))
             self.assertIn("embers (deep red-orange)", describe_living(23.5, look="white-sun"))
-            self.assertIn("screen", describe_theatre(19.3, "white-sun"))
-            self.assertEqual(describe_theatre(19.3, "white-warm"), "")
             self.assertTrue(describe_living(19.3, look="white-sun").startswith("Follows the sun: "))
 
 
@@ -248,7 +212,7 @@ class Flicker(unittest.TestCase):
         mounts = {"w1": "wall", "w2": "wall", "c": "ceiling", "bar": "floor", "tv": "floor", "hall": "wall",
                   "lamps": "wall"}
         layout = {i: (k / 6, 0.5) for k, i in enumerate(ids)}
-        self.e = Engine({i: k for k, i in enumerate(ids)}, layout, mounts, None, lambda: self.hour, 0.0)
+        self.e = Engine({i: k for k, i in enumerate(ids)}, layout, mounts, lambda: self.hour, 0.0)
         self.e.configure(mode="living", whites=True, white_look="white-sun", echo={"hall": 0.6},
                          fine=["bar"], deep=["bar"], slow=["lamps"], now=0.0)
         self.clock = 1000.0
@@ -348,7 +312,7 @@ class Flicker(unittest.TestCase):
     def ring_engine(self):
         ids = ["r1", "r2", "r3", "k1", "k2"]
         e = Engine({i: k for k, i in enumerate(ids)}, {i: (k / 4, 0.5) for k, i in enumerate(ids)},
-                   {i: "ceiling" for i in ids}, None, lambda: self.hour, 0.0)
+                   {i: "ceiling" for i in ids}, lambda: self.hour, 0.0)
         e.configure(mode="living", whites=True, white_look="white-sun", now=0.0,
                     fixtures=fixture_zones([{"bulbs": ["r1", "r2", "r3"], "shape": "ring"},
                                            {"bulbs": ["k1", "k2"], "shape": "line"}], ids))
@@ -366,22 +330,12 @@ class Flicker(unittest.TestCase):
         r = np.corrcoef(a, b)[0, 1]
         self.assertLess(abs(r), 0.3, r)                                 # v4: nothing in sync (Peter, 19 Oct)
 
-    def test_ceilings_barely_hallway_steady_bias_burns(self):
+    def test_ceilings_barely_hallway_burns(self):
         lv = np.array([x[1] for x in self.series("c", 120)])
         self.assertLess(lv.max() - lv.min(), 0.06 * lv.mean())          # the bounce: a small slow breath
         self.assertGreater(lv.max() - lv.min(), 0.0)
         lv = np.array([x[1] for x in self.series("hall", 120)])
         self.assertGreater(lv.std() / lv.mean(), 0.08)                  # v4: the hall sconces burn as torches too
-        self.e.configure(mode="theatre", scene="bright", now=0.0)
-        self.e.bias = "tv"
-        self.assertIsNone(self.e.white("tv"))                           # firelit: the hearth, on colour LEDs
-        lv = np.array([x[1] for x in self.series("tv", 60)])
-        self.assertGreater(lv.max() - lv.min(), 0.01 * lv.mean())
-        self.assertLess(lv.max() - lv.min(), 0.1 * lv.mean())           # half the flicker in Theatre
-        self.hour = 13.0
-        self.assertEqual(self.e.white("tv"), 6500)                      # by day the bias light as ever
-        lv = np.array([x[1] for x in self.series("tv", 20)])
-        self.assertEqual(lv.max(), lv.min())
 
     def test_the_fire_clock_never_races(self):
         # The desk's clock is seconds since the computer started (days of them): the flicker must run at the
@@ -393,15 +347,11 @@ class Flicker(unittest.TestCase):
         for lv in (a, b):
             self.assertLess(np.percentile(np.abs(np.diff(lv)), 99) / lv.mean(), 0.25)
 
-    def test_softer_in_theatre_and_in_the_embers(self):
+    def test_softer_in_the_embers(self):
         def spread(lid):
             lv = np.array([x[1] for x in self.series(lid, 300)])
             return (lv.max() - lv.min()) / lv.mean()
         living = spread("w1")
-        self.e.configure(mode="theatre", scene="bright", now=0.0)
-        theatre = spread("w1")
-        self.assertTrue(0.5 * living < theatre < 0.9 * living, (theatre, living))   # gentler, not invisible
-        self.e.configure(mode="living", now=0.0)
         self.hour = 23.5
         self.assertLess(spread("w1"), 0.8 * living)
 
@@ -457,15 +407,6 @@ class Flicker(unittest.TestCase):
         self.assertLess(ember_rgb[:, :, 1].mean(), rgb[:, :, 1].mean() - 30)   # deep red-orange
         self.assertLess(np.abs(np.diff(ember_lit, axis=0)).mean(), np.abs(np.diff(lit, axis=0)).mean())
         self.assertGreater(ember_lit.max(axis=1).max() - ember_lit.mean(), 0.1)  # the odd flare
-
-    def test_the_bar_is_gentler_in_theatre(self):
-        self.bar_run(10)
-        _, lit = self.bar_run(60)
-        self.e.configure(mode="theatre", scene="bright", now=0.0)
-        self.e.bias = "bar"
-        self.bar_run(10)
-        _, tv = self.bar_run(60)
-        self.assertLess(np.abs(np.diff(tv, axis=0)).mean(), 0.8 * np.abs(np.diff(lit, axis=0)).mean())
 
     def test_other_whites_and_music_untouched(self):
         self.e.configure(white_look="whites", now=0.0)
@@ -686,32 +627,7 @@ class OnTheDesk(DeskCase):
             np.testing.assert_array_equal(a, d.boss.lamp_palette(lamps, d.boss.output(lamps)))
             snap = d.snapshot()
             self.assertTrue(snap["mode"]["living"].startswith("Follows the sun: firelight"))
-            self.assertIn("theatreWhite", snap["mode"])
 
-    def test_lamps_glide_when_the_house_changes_mode(self):
-        from lightdesk.house import MODE_GLIDE_BARS
-        sun.set_place(PLACE)
-        self.addCleanup(sun.set_place, None)
-        _, set_ = sun.sun_times()
-        d = self.desk
-        with mock.patch.object(type(d), "_hour", staticmethod(lambda: set_ + 1.3)):
-            d.tune_mode("living", palette="white-sun")
-            d.set_mode("living")
-            d.run.engine.hour_fn = lambda: set_ + 1.3
-            d.run.start -= 100
-            lamps = d.lights["lamps"]
-            lamps.frame = d.boss.lamp_palette(lamps, d.boss.output(lamps))   # (as the sender keeps what it sent)
-            before = rgb_many(lamps.frame)
-            d.house.hearing.period = 0.5
-            d.set_mode("theatre", by="house", bars=MODE_GLIDE_BARS)   # firelit both sides, Theatre lower
-            start = rgb_many(d.boss.lamp_palette(lamps, d.boss.output(lamps)))
-            n = max(len(start), len(before))
-            a, b = (x[np.arange(n) * len(x) // n] for x in (before.reshape(-1, 3), start))
-            self.assertLess(np.abs(a - b).max(), 0.15 * before.max() + 2)   # no jump as the glide starts
-            d._glide_at -= 100
-            d.run_glide(time.monotonic())
-            end = rgb_many(d.boss.lamp_palette(lamps, d.boss.output(lamps)))
-            self.assertNotEqual([tuple(round(c) for c in x) for x in end], [tuple(round(c) for c in x) for x in start])
 
 
 class FixtureFlameShared(unittest.TestCase):

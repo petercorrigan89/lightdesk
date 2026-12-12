@@ -24,9 +24,9 @@ def shown(desk, light):
     return rgb_many(desk.boss.frame(light, time.monotonic())[1])
 
 
-class LivingAndTheatreGlide(DeskCase):
-    """Living and Theatre used to jump to a new palette, white or scene: the colours are worked out from the palette
-    as it is now, and a scene's levels too. Now they glide there from what's on show (1.5 s), as Music's colours do."""
+class LivingGlides(DeskCase):
+    """Living used to jump to a new palette or white: the colours are worked out from the palette as it is now. Now it
+    glides there from what's on show (1.5 s), as Music's colours do."""
 
     def test_a_new_palette_glides_in(self):
         d = self.desk
@@ -53,17 +53,6 @@ class LivingAndTheatreGlide(DeskCase):
         self.assertTrue(self.close(self.out("sconceL"), before))
         self.skip_glide()
         self.assertGreater(self.out("sconceL").rgb[1], self.out("sconceL").rgb[0])
-
-    def test_a_scene_change_glides(self):
-        d = self.desk
-        d.set_mode("theatre", scene="casual")
-        self.skip_glide()
-        lit = {i: self.out(i) for i in d.run_lights if self.out(i).on}
-        d.tune_mode("theatre", scene="movie")
-        now = {i: self.out(i) for i in lit}
-        self.assertTrue(all(o.on for o in now.values()), now)          # nothing snaps off
-        self.skip_glide()
-        self.assertTrue(any(not self.out(i).on for i in lit))          # ... Movie's dark room, after the glide
 
     def test_music_keeps_its_own_glides(self):
         d = self.desk
@@ -317,10 +306,10 @@ class WakingUpRise(unittest.TestCase):
 
 
 class ChordLean(unittest.TestCase):
-    """In Living and Theatre a chord change leans the colours on a touch: spread over about a beat now, not one jump."""
+    """In Living a chord change leans the colours on a touch: spread over about a beat now, not one jump."""
 
     def test_spread_over_a_beat(self):
-        e = Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "wall"}, None, lambda: 20.0, 0.0)
+        e = Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "wall"}, lambda: 20.0, 0.0)
         e.configure(mode="living", colours=[(255, 0, 0), (0, 0, 255)])
         e.excitement = 1.0
         f = Features()

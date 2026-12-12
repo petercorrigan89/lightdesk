@@ -1,6 +1,6 @@
 """Colour names: every name the desk knows a colour by, and the one way a name becomes a colour (resolve).
 
-A name is looked up in the colour library (COLOURS: theatre gels and plain names, with gels.py's fuller range),
+A name is looked up in the colour library (COLOURS: stage gels and plain names, with gels.py's fuller range),
 then Peter's own colours (custom: name -> RGB, from palettes.json), then the white looks (scenes.WHITE_LOOKS, as
 their kelvin). A name none of them knows raises UnknownColour: the caller logs it and shows NIGHT_SAFE, never a
 silent white.
@@ -12,7 +12,7 @@ from .gels import MORE_COLOURS
 from .scenes import NAMED_WHITES
 
 # --- colour library --------------------------------------------------------------------------
-# Theatre-gel names (Lee Filters numbers) where they fit; RGB values are our approximations for
+# Stage-gel names (Lee Filters numbers) where they fit; RGB values are our approximations for
 # RGB LEDs, not measured matches. Others are plain descriptive names.
 COLOURS: dict[str, tuple[int, int, int]] = {
     "Primary Red (L106)": (255, 20, 20),

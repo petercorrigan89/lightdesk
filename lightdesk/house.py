@@ -1,4 +1,4 @@
-"""The house runs itself: it chooses the mode, vibe, Theatre scene and brightness from what it hears,
+"""The house runs itself: it chooses the mode, vibe and brightness from what it hears,
 the time of day and Peter's habits. He can take over at any moment.
 
   Hearing   what's on: music (a steady beat and a clear key), the TV or talk (sound that isn't music), or
@@ -21,7 +21,7 @@ the time of day and Peter's habits. He can take over at any moment.
             until the next time the room comes on after being off (All on, the power button, the widget), the
             first switch-on of the morning, or "Let the house decide again"; then it's Follows the sun again.
             Never while the lights are on: up all night, his palette stays until they next come on. The house's
-            own shifts stay as they were: the modes (Music, Theatre, Music over the look), the music's colours,
+            own shifts stay as they were: the modes (Music, Music over the look), the music's colours,
             and waking up.
   Waking    the first time the room comes back on in the morning, after the lights were off through the
             night: a soft morning white (Follows the sun: warm before sunrise, easing to daylight as the sun comes
@@ -32,7 +32,7 @@ the time of day and Peter's habits. He can take over at any moment.
             time of day"): while it's the look, the house puts no master of its own on top (full, SUN_LEVEL), so
             the room is dim with the morning fire, brighter with the sun, lower again at sunset and dimmest in the
             embers. His own brightness is learned as a habit, never a change to the curve. It stays across the house's
-            own switches (into Music, out of it, into Theatre: Peter, 24 Oct and 9 Nov 2026), unless he usually has
+            own switches (into Music, out of it: Peter, 24 Oct and 9 Nov 2026), unless he usually has
             that mode at another level; the sun's curve comes back only at a hand-back (All on, "Let the house decide
             again", the house switched on). Other looks keep the brightness as it was, or as he usually has it.
   Levels    a brightness habit is the number he saw and set: the master with Music's colours, or with any other look
@@ -63,9 +63,9 @@ HEARD = {"music": "A steady beat and a clear key.", "screen": "Talking or a film
 WHY = {"music": "Music is playing", "screen": "The TV or talk is on", "quiet": "It's quiet"}
 UNTIL = {"music": "until the music stops", "screen": "until the TV goes quiet",
          "quiet": "until something starts playing", None: "until the house hears what's on"}
-MODE_FOR = {"music": "music", "screen": "theatre", "quiet": "living"}
-MODE_NAMES = {"living": "Living", "theatre": "Theatre", "music": "Music", None: "your own lights"}
-WHAT = ("mode", "palette", "vibe", "scene", "brightness")
+MODE_FOR = {"music": "music", "screen": "living", "quiet": "living"}
+MODE_NAMES = {"living": "Living", "music": "Music", None: "your own lights"}
+WHAT = ("mode", "palette", "vibe", "brightness")
 HOME_PALETTE = "white-sun"     # Follows the sun: the look the house comes back to (Peter, 9 Nov 2026)
 HOME_WHY = "Follows the sun, the house's own look"
 PALETTE_UNTIL = "until the lights next come on"
@@ -73,14 +73,14 @@ PALETTE_UNTIL = "until the lights next come on"
 # Waits, in bars.
 ENTER = 8                 # music, or talk, for 8 bars (two phrases) before the house believes it
 SCREEN_TO_MUSIC = 32      # from the TV to Music (never while the TV says a video is playing): a film's song stays
-                          # Theatre's music moment ...
+                          # the TV's ...
 AFTER_SILENCE = 8         # ... unless the music came after a silence (the video ended, a record went on)
 MUSIC_TO_SCREEN = 16      # from Music to the TV: longer, so a spoken intro doesn't end the music
 VIDEO_TO_SCREEN = 4       # ... but when the TV says a video is playing, a video takes the room out of Music sooner
 # A DJ set played as a video holds the look like any video (Peter, 1 Dec: the 32-bar club exception is retired; set
 # detection is Phase 3 work).
 MODE_GLIDE_BARS = 8       # when the house changes the mode itself, the room glides there over two phrases
-QUIET = 64                # silence before Music or Theatre gives way to Living: time to flip a record
+QUIET = 64                # silence before Music gives way to Living: time to flip a record
 START_QUIET = 8           # just after a restart, quiet is believed sooner
 
 # Parts of the day, for habits: (from hour, name, how a sentence says it).
@@ -155,7 +155,7 @@ class Hearing:
     def __init__(self):
         self.situation: str | None = None
         self.score = 0.0                   # music evidence, steadied over a few seconds
-        self.is_music = False              # the one "is it music" every part of the desk reads (house, Living, Theatre)
+        self.is_music = False              # the one "is it music" every part of the desk reads (house, Living, Music)
         self.bars = {"music": 0.0, "talk": 0.0, "quiet": 0.0}   # unbroken bars of each
         self.free_music = 0.0              # unbroken bars of music with no video playing on the TV (Music counts these)
         self.video_bars = 0.0              # unbroken bars the TV has said a video is playing
@@ -248,24 +248,23 @@ class Hearing:
         video = self._tv("video", True)
         if cur in (None, "quiet") and video and (b["quiet"] >= ENTER or b["music"] >= ENTER):
             return "screen"                # a video playing with no sound reaching the desk (TV speakers), or
-                                           # opening with music: Theatre, whose music moment moves with it
+                                           # opening with music: the TV's, so the room holds Living
         # Music counts only music heard with no video playing on the TV: while one plays, never Music. A song in it
-        # is the video's music moment, and Theatre moves with it in its own colours (Peter, 19 Oct: "react to the
-        # music, but not hard shift into a different palette"). A YouTube video opening with music used to go to
-        # Music after 8 bars, then back to Theatre when the talking started. (Counted afresh once the video stops,
+        # is the video's, not a record (Peter, 19 Oct: "not hard shift into a different palette"). A YouTube video
+        # opening with music used to go to Music after 8 bars, then back out when the talking started. (Counted afresh once the video stops,
         # so a moment's gap in what the TV says can't switch to Music on the bars heard in the video.)
         music = self.free_music
         if not self._sound_may_pick_music():
             pass                           # the TV is on with something else open: the room holds its look
         elif cur == "screen":
-            # From the TV: a film's song stays Theatre's music moment for 32 bars, unless the music came after a
+            # From the TV: a film's song stays the TV's for 32 bars, unless the music came after a
             # silence (the video ended or paused, a record went on).
             if music >= SCREEN_TO_MUSIC or (music >= ENTER and self.quiet_since_talk >= AFTER_SILENCE):
                 return "music"
         elif music >= ENTER:
             return "music"
         if cur == "music" and self.video_bars >= VIDEO_TO_SCREEN:
-            return "screen"                # the TV says a video is playing: Music gives way to Theatre
+            return "screen"                # the TV says a video is playing: Music gives way to Living
         if b["talk"] >= (MUSIC_TO_SCREEN if cur == "music" else ENTER):
             return "screen"
         if cur == "screen" and self._tv("video"):
@@ -279,9 +278,21 @@ class Hearing:
         return None
 
 
+def _known(r: dict) -> bool:
+    """Is a saved habit about a choice and a mode the desk still has? One about a mode or choice since retired is
+    dropped when habits.json loads, and gone from the file at the next save."""
+    if r["what"] not in WHAT:
+        return False
+    if r["what"] == "mode":
+        return r["value"] in MODE_NAMES
+    ctx = r["ctx"] if isinstance(r["ctx"], str) else ""
+    base = next((ctx[:-len(x)] for x in LOOK_SLOT.values() if ctx.endswith(x)), ctx)
+    return base in MODE_NAMES or base == "wake"
+
+
 class Habits:
     """Peter's hand choices, kept in habits.json: what, the slot it belongs to (the situation for the mode;
-    the mode for palette, vibe, scene and brightness), the part of the day, and the value."""
+    the mode for palette, vibe and brightness), the part of the day, and the value."""
 
     def __init__(self, path: Path | None):
         self.path = path
@@ -292,7 +303,8 @@ class Habits:
             self.records = [r for r in data.get("choices", []) if isinstance(r, dict) and RECORD_KEYS <= r.keys()
                             and isinstance(r["t"], (int, float))
                             and (r["what"] != "brightness" or (isinstance(r["value"], (int, float))
-                                                               and math.isfinite(r["value"])))]
+                                                               and math.isfinite(r["value"])))
+                            and _known(r)]
 
     def note(self, what: str, ctx: str, band: str, value, when: float | None = None) -> None:
         when = time.time() if when is None else when
@@ -520,16 +532,11 @@ class House:
                 tune["vibe"] = vibe
                 log.info("House: vibe %s. %s", vibe, why)
             self.choices["vibe"] = {"by": "house", "why": why}
-        if mode == "theatre" and "scene" not in self.held:
-            scene, why = pick("scene", "theatre", desk.theatre_scene, "Kept as it was")
-            if scene != desk.theatre_scene:
-                tune["scene"] = scene
-            self.choices["scene"] = {"by": "house", "why": why}
         if tune:
             desk.tune_mode(mode, by="house", **tune)
         if "brightness" not in self.held and self.waking is None:   # (waking up chose its own brightness)
             # When the house changes by itself (what's on changed: bars given), the room's brightness stays where it
-            # is, into Music, out of it, into Theatre, with every look, Follows the sun too: no climb back to the
+            # is, into Music, out of it, with every look, Follows the sun too: no climb back to the
             # sun's curve (Peter, 24 Oct and 9 Nov 2026: "If I have things set to a certain brightness, it should
             # probably stay"; on leaving Music, "I think just leaves brightness and I can change them. I'll see how
             # that feels", a trial). His habits still apply. Only a hand-back (All on, "Let the house decide again",
@@ -537,7 +544,7 @@ class House:
             keep = bars is not None and not take_back
             own = SUN_LEVEL if sets_brightness(settings["palette"]) and not keep else None
             usual = self._usual_brightness(desk, mode, level_look(mode, settings["palette"]), mode, band)
-            if usual is not None:          # the level he saw, as the master that gives it now (after the scene)
+            if usual is not None:          # the level he saw, as the master that gives it now (after the vibe)
                 level, why = usual
             else:
                 level, why = own, SUN_WHY if own is not None else KEPT_LEVEL if keep else "Kept as it was"
@@ -719,7 +726,6 @@ class House:
             "mode": mode,
             "palette": desk.mode_settings[mode]["palette"] if mode else getattr(desk, "palette", None),
             "vibe": desk.mode_settings["music"]["vibe"],
-            "scene": desk.theatre_scene,
             "brightness": desk.shown_level() if shown is None else shown,
         }
         look = level_look(mode, values["palette"])
@@ -826,6 +832,4 @@ def habit_text(what: str, ctx: str, band: str, value, name_fn) -> str:
         return f"You usually pick {name} for {MODE_NAMES.get(ctx, ctx)} {when}."
     if what == "vibe":
         return f"You usually pick {name} {when}."
-    if what == "scene":
-        return f"You usually watch in {name} {when}."
     return f"You usually have {MODE_NAMES.get(ctx, ctx)} at about {dimmer.shown(value)}% {when}."

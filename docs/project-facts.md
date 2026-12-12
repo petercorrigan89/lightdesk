@@ -145,8 +145,8 @@ If it's interrupted, send `{"type":"reset_all"}` (unverified: the script isn't i
 
 ## Other pointers
 
-- Theatre's music moment: engine `theatre_music`, `THEATRE_MUSIC_CAPS`; a video takes the room out of Music via
-  `house.py` `_judge` (507e9f4).
+- TV sound never starts Music: a playing video keeps the room on the screen (Living) via `house.py` `_judge`
+  (507e9f4), with `tv.py` saying what is playing.
 - Research: [research/light-and-colour-research.html](research/light-and-colour-research.html),
   [research/lighting-knowledge.md](research/lighting-knowledge.md), [research/lighting-pros.md](research/lighting-pros.md),
   [design/lighting-design.html](design/lighting-design.html).

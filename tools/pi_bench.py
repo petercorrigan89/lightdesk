@@ -1,6 +1,6 @@
 """Can this computer run the whole desk? (Fake lights only: nothing is sent to any real light.)
 
-    python tools/pi_bench.py              # about 3 minutes: Music 2 min, then Theatre and Living
+    python tools/pi_bench.py              # about 2.5 minutes: Music 2 min, then Living
     python tools/pi_bench.py --quick      # about 1 minute
     python tools/pi_bench.py --bar-fps 60 # the bar at 60 frames a second instead of lights.json's (40)
 
@@ -190,8 +190,7 @@ def vc(*args) -> str:
 
 async def phase(desk, name, seconds, inp, phones, sock, probe, cpu_threads):
     """Run one mode for `seconds` (the first 8 s settle in, not counted) and report."""
-    mode, _, scene = name.partition(":")
-    desk.set_mode(mode, scene or None)
+    desk.set_mode(name)
     await asyncio.sleep(8)
     proc = psutil.Process()
     child = psutil.Process(audio.listener.pid) if getattr(audio.listener, "pid", None) else None
@@ -226,8 +225,7 @@ async def phase(desk, name, seconds, inp, phones, sock, probe, cpu_threads):
         lst_cpu = used.get(cpu_threads.get("listener"), 0) / wall * 100
     total = desk_total + (lst_cpu if child else 0.0)
 
-    print(f"\n== {name.title()} ({wall:.0f} s measured; the desk was in {desk.mode}"
-          f"{' / ' + desk.theatre_scene if desk.mode == 'theatre' else ''}) ==")
+    print(f"\n== {name.title()} ({wall:.0f} s measured; the desk was in {desk.mode}) ==")
     c = np.array(inp.costs) * 1000
     print(f"Listener:  {c.mean():.2f} ms a block on average (with waiting its turn), {pct(c, 99):.2f} ms at the slow end (99%), "
           f"{c.max():.1f} ms worst, of {BLOCK_S * 1000:.1f} ms -> {100 * c.mean() / (BLOCK_S * 1000):.0f}% "
@@ -365,8 +363,7 @@ async def main(args):
     music_s = 40 if args.quick else 120
     other_s = 10 if args.quick else 30
     results = [await phase(desk, "music", music_s, inp, phones, sock, probe, threads)]
-    for name in ("theatre:casual", "living"):
-        results.append(await phase(desk, name, other_s, inp, phones, sock, probe, threads))
+    results.append(await phase(desk, "living", other_s, inp, phones, sock, probe, threads))
 
     print("\n== The box ==")
     print(f"Memory: {rss[0] / 2 ** 20:.0f} MB at most for the desk; "

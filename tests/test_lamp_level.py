@@ -40,7 +40,7 @@ class LampLevel(unittest.TestCase):
         self.assertEqual(list(g), sorted(g))
 
     def test_it_was_off(self):
-        """The cause: Theatre's Bright at master 14% sent the lamps 14/255, which the lamps show as nothing."""
+        """The cause: a bright scene at master 14% sent the lamps 14/255, which the lamps show as nothing."""
         self.assertEqual(leds(14), 0)
         self.assertEqual(leds(0.4 * 0.14 * 255), 0)
 

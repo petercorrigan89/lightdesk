@@ -6,15 +6,13 @@ Run: .venv/Scripts/python.exe -m unittest tests.test_whole_desk
 """
 import json
 import time
-import tempfile
 import unittest
 
 from lightdesk import desk as desk_mod
 from lightdesk.audio import Features
 from lightdesk.colour import rgb_many, to_oklab
 from lightdesk.files import wait_saved
-from lightdesk.scenes import THEATRE_DEFAULTS
-from tests.helpers import DeskCase, hear, real_desk, close_sockets
+from tests.helpers import DeskCase, close_sockets
 
 OLD_SAVE = {"master": 80, "run": True, "music_vibe": "groove"}    # as saved before the rebuild
 CALM = {"dials": {"contrast": 0.2, "pulse": 0.1, "motion": 0.0, "colour": 0.2, "darkness": 0.0},
@@ -40,10 +38,6 @@ class WholeDesk(DeskCase):
         self.skip_glide()
         return {i: self.desk.boss.effect_output(self.desk.lights[i]) for i in self.ids}
 
-    def room_off(self, outs):
-        """Everything but the bias light and the hallway's walking light is off."""
-        return not any(outs[i].on for i in self.ids if i != "bar" and not i.startswith("hall"))
-
 
 class OldSave(WholeDesk):
     """A save from before the rebuild still loads."""
@@ -55,7 +49,7 @@ class OldSave(WholeDesk):
         self.resume = self.desk._load_state()
 
     def test_old_saved_state_comes_across(self):
-        self.assertIn(self.resume, ("living", "theatre", "music"))
+        self.assertIn(self.resume, ("living", "music"))
 
     def test_music_settings_are_migrated(self):
         m = self.desk.mode_settings["music"]
@@ -122,92 +116,6 @@ class DayCurve(WholeDesk):
         dropped = self.eng.home_base(ceilings[0])[0]
         d.set_day(overhead=False)
         self.assertGreater(self.eng.home_base(ceilings[0])[0], dropped)
-
-
-class Theatre(WholeDesk):
-    def setUp(self):
-        super().setUp()
-        self.at_hour(13)                    # daylight: after sunset the bias light is firelit (tests/test_firelight.py)
-        self.desk.tune_mode("theatre", palette="whites")
-        self.desk.set_mode("theatre", "movie")
-
-    def test_movie_is_the_bias_light_only_d65_at_10_percent(self):
-        outs = self.past_fade()
-        self.assertEqual(outs["bar"].kelvin, 6500)
-        bias = THEATRE_DEFAULTS["bias"]                       # 10% of the light, as the master gives it (master 100 here)
-        self.assertAlmostEqual(outs["bar"].exact, bias * 100 * self.desk.master / 100, places=6, msg=outs["bar"])
-        self.assertTrue(self.room_off(outs))
-
-    def test_the_hallway_keeps_a_walking_light(self):
-        outs = self.past_fade()
-        self.assertTrue(all(outs[i].on for i in self.ids if i.startswith("hall")))
-
-    def test_the_scene_changes_without_a_restart(self):
-        eng = self.desk.run.engine
-        self.desk.tune_mode("theatre", scene="casual")
-        self.assertIs(self.desk.run.engine, eng)
-        self.assertEqual(eng.scene, "casual")
-
-    def test_the_bias_light_level(self):
-        self.desk.set_theatre_levels(bias=0.2)
-        outs = self.past_fade()
-        self.assertAlmostEqual(outs["bar"].exact, 0.2 * 100 * self.desk.master / 100, places=6, msg=outs["bar"])
-
-    def test_casual_lamps_off(self):
-        self.desk.set_theatre_levels(casual=0.0)
-        self.desk.tune_mode("theatre", scene="casual")
-        self.assertTrue(self.room_off(self.past_fade()))
-
-
-class AFilm(unittest.TestCase):
-    """A film in Theatre: talk (no beat), then a musical scene, then talk again. Once through, for all these tests."""
-
-    @classmethod
-    def setUpClass(cls):
-        folder = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(folder.cleanup)
-        desk = real_desk(cls.addClassCleanup, folder.name)
-        desk.master = 100
-        desk.tune_mode("theatre", palette="whites")
-        desk.set_mode("theatre", "movie")
-        desk.tune_mode("theatre", scene="casual")
-        eng = desk.run.engine
-        cls.film = {"talk": [], "music": [], "after": []}
-        t = 0.0
-        for phase, secs, beat_conf in (("talk", 30, 0.05), ("music", 40, 0.85), ("after", 30, 0.05)):
-            end = t + secs
-            while t < end:
-                f = music(t, 0.7)
-                f.beat_confidence = beat_conf
-                if beat_conf < 0.2:
-                    f.key_confidence, f.harm = 0.15, 0.3
-                hear(eng, t, f)
-                cls.film[phase].append((eng.look_music, eng.output("sconceL", t, 0.1)[1],
-                                        eng.output("bar", t, 0.1)[1]))
-                t += 0.02
-
-    def how_musical(self, phase):
-        return max(x[0] for x in self.film[phase][-200:])
-
-    def swing(self, phase):
-        levels = [x[1] for x in self.film[phase][-1000:]]
-        return max(levels) - min(levels)
-
-    def test_dialogue_stays_calm(self):
-        self.assertLess(self.how_musical("talk"), 0.05)
-
-    def test_a_musical_scene_is_recognised(self):
-        self.assertGreater(self.how_musical("music"), 0.5)
-
-    def test_and_it_eases_back_after(self):
-        self.assertLess(self.how_musical("after"), 0.15)
-
-    def test_the_bias_light_never_moves(self):
-        bias = {round(x[2], 3) for phase in self.film.values() for x in phase}
-        self.assertEqual(len(bias), 1, bias)
-
-    def test_the_room_moves_more_in_the_musical_scene(self):
-        self.assertGreater(self.swing("music"), self.swing("talk") + 1)
 
 
 class Music(WholeDesk):
@@ -384,7 +292,7 @@ class ShapingVibes(WholeDesk):
         self.save_calm_groove()
         mine = self.save_friday()
         saved = d._state_dict()
-        saved["day"], saved["theatre_levels"] = {**d.day, "night": 0.2}, {**d.theatre_levels, "bright": 0.6}
+        saved["day"] = {**d.day, "night": 0.2}
         self.assertTrue(wait_saved(5))       # (the desk's own saves land before the file is written)
         d.state_path.write_text(json.dumps(saved), encoding="utf-8")
         again = desk_mod.Desk(d.state_path.parent / "lights.json")
@@ -392,7 +300,6 @@ class ShapingVibes(WholeDesk):
         again._load_state()
         self.assertIn(mine, again.vibes)
         self.assertEqual(again.day["night"], 0.2)
-        self.assertEqual(again.theatre_levels["bright"], 0.6)
         self.assertEqual(again.vibes.dials("groove")["pulse"], 0.3)
 
 
@@ -414,8 +321,8 @@ class AllInOrder(WholeDesk):
         for step in (
             lambda: (d.tune_mode("living", palette="whites"), d.set_mode("living")),
             lambda: d.tune_mode("living", palette="monets-water"),
-            lambda: (d.tune_mode("theatre", palette="whites"), d.set_mode("theatre", "movie")),
-            lambda: d.tune_mode("theatre", scene="casual"),
+            lambda: (d.tune_mode("music", palette="whites"), d.set_mode("music")),
+            lambda: d.set_mode("living"),
             lambda: (d.set_mode("music"), d.tune_mode("music", vibe="hype", excitement=0.8)),
             lambda: d.tune_mode("music", vibe="auto", lean="chill", freedom=0.4, flow=False),
             lambda: d.set(["island"], brightness=40, kelvin=3000),
@@ -425,12 +332,12 @@ class AllInOrder(WholeDesk):
             lambda: d.try_vibe(None, None),
             lambda: d.set_mode("living"),
             lambda: d.set_day(day=0.5),
-            lambda: (d.tune_mode("theatre", scene="movie"), d.set_mode("theatre")),
+            lambda: (d.tune_mode("music", palette="white-sun"), d.set_mode("music")),
         ):
             step()
             still_fine()
-        self.assertEqual(d.mode, "theatre")
-        self.assertEqual(d._state_dict()["mode"], "theatre")
+        self.assertEqual(d.mode, "music")
+        self.assertEqual(d._state_dict()["mode"], "music")
 
 
 if __name__ == "__main__":

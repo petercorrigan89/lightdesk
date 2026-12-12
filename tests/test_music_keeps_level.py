@@ -13,7 +13,7 @@ Through the real desk on a stepped clock, the house hearing made-up music, talk 
     the level stays the same way (manager's review of 9 Nov: it used to climb to the sun's curve here).
   - Out of Music again (after the quiet hold, shortened to 8 bars here; the glide is the same eight bars): the master
     and the room's level stay, Follows the sun included, and no light jumps in a frame.
-  - The TV on (talk): Theatre, at his master, every frame.
+  - The TV on (talk): Living holds, at his master, every frame.
   - The hand-backs (All on, "Let the house decide again", the house switched on) still bring the sun's curve back,
     gliding.
 
@@ -204,8 +204,8 @@ class MusicKeepsTheLevel(OnAClock):
                 self.assertEqual(d.room_level()["label"], "Set by the sun")
 
     def test_the_tv_on_keeps_his_master(self):
-        """Talk heard (the TV): the house switches to Theatre at his master, every frame, with no light jumping.
-        Theatre's scene has levels of its own, so the room's level is the scene's at his master."""
+        """Talk heard (the TV): the screen is Living's, so the room stays in Living at his master, every frame, with
+        no light jumping."""
         d = self.desk
         master, shown = self.dimmed("white-sun")
         worst, prev = [0.0], [self.sent()]
@@ -216,11 +216,10 @@ class MusicKeepsTheLevel(OnAClock):
             worst[0] = max(worst[0], max(float(np.abs(now[i] - prev[0][i]).max()) for i in now))
             prev[0] = now
         self.hear(talk, 50.0, check)                                           # 8 bars to believe it, 8 to glide, more
-        self.assertEqual(d.mode, "theatre")
+        self.assertEqual(d.house.hearing.situation, "screen")
+        self.assertEqual(d.mode, "living")
         self.assertIsNone(d.run_prev)
         self.assertLessEqual(worst[0], self.STEP, worst)
-        self.assertEqual(d.house.choices["brightness"]["why"], KEPT_LEVEL)
-        self.assertEqual(d.room_level()["label"], "Your level, kept for the TV")
 
     def out_of_music(self, palette, in_music=None):
         """Into Music (one shared run: in_music(master, shown, living, in Music) checks it there, as the tests of the

@@ -105,7 +105,7 @@ class ThePhone(DeskCase):
         shown = {x["id"]: x for x in d.snapshot()["lights"]}[lid]["brightness"]
         self.assertLessEqual(abs(shown - 50), 1)
 
-    def test_follows_the_sun_and_theatre_settings(self):
+    def test_follows_the_sun_settings(self):
         d = self.desk
         halfway = (lightness(1) + 100) / 2                    # fader 50.5: halfway in lightness from the bottom step to full
         self.send(type="day_set", evening=0.505, warmth=0.3)
@@ -114,10 +114,6 @@ class ThePhone(DeskCase):
         day = d.snapshot()["mode"]["day"]
         self.assertAlmostEqual(day["evening"], 0.505, delta=0.005)
         self.assertEqual(day["warmth"], 0.3)
-        self.send(type="theatre_levels", bright=0.505, music=0.5)
-        self.assertAlmostEqual(lightness(d.theatre_levels["bright"] * 100), halfway, delta=0.1)
-        self.assertEqual(d.theatre_levels["music"], 0.5)                                 # (how far music moves it)
-        self.assertAlmostEqual(d.snapshot()["mode"]["theatreLevels"]["bright"], 0.505, delta=0.005)
 
     def test_junk_still_changes_nothing(self):
         d = self.desk

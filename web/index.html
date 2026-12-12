@@ -38,15 +38,11 @@
   </section>
   <section class="panel">
     <div class="seg modes" id="modeSeg" role="group" aria-label="Mode">
-      <button data-v="living">Living</button><button data-v="theatre">Theatre</button><button data-v="music">Music</button>
+      <button data-v="living">Living</button><button data-v="music">Music</button>
     </div>
     <div id="modeLiving" class="modeinfo" hidden>
       <p id="livingText"></p>
       <p class="hint">Bright by day, lower through the evening, a low glow late at night. It reacts gently when music plays, never to talking.</p>
-    </div>
-    <div id="modeTheatre" class="modeinfo" hidden>
-      <div class="seg" id="sceneSeg"></div>
-      <p id="sceneText" class="hint"></p>
     </div>
     <div id="modeMusic" class="modeinfo" hidden>
       <div class="row-label"><span>Vibe</span><span id="vibeNow" class="muted"></span></div>
@@ -60,7 +56,7 @@
         <div class="scale"><span>Stays close</span><span>Music decides</span></div>
       </div>
     </div>
-    <p id="nowIdle" class="hint">Choose Living, Theatre or Music.</p>
+    <p id="nowIdle" class="hint">Choose Living or Music.</p>
     <div id="running" class="running" hidden>
       <div><span class="pulse"></span><strong id="runName"></strong></div>
       <div id="runMusic" class="musicmeter" hidden>

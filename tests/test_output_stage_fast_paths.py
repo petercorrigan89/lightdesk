@@ -11,7 +11,7 @@ from unittest import mock
 import numpy as np
 
 from lightdesk import output_stage, safety
-from lightdesk.scenes import WHITE_LOOKS, Target, home_targets
+from lightdesk.scenes import WHITE_LOOKS, Target, living_targets
 from tests.helpers import real_desk
 
 
@@ -46,12 +46,11 @@ class TheRoomsLookIsOneLook(unittest.TestCase):
 
     def test_each_light_the_same_alone_or_with_the_room(self):
         looks = [None, *WHITE_LOOKS]
-        for mode, look, hour in itertools.product(("living", "music", "theatre"), looks, (3.0, 9.5, 15.0, 19.25, 22.75)):
-            for scene, bias in (("casual", None), ("movie", "b"), ("bright", None)):
-                together = home_targets(mode, self.MOUNTS, hour, None, look, scene, bias)
-                for lid, mount in self.MOUNTS.items():
-                    alone = home_targets(mode, {lid: mount}, hour, None, look, scene, bias)[lid]
-                    self.assertEqual(together[lid], alone, (mode, look, hour, scene, lid))
+        for look, hour in itertools.product(looks, (3.0, 9.5, 15.0, 19.25, 22.75)):
+            together = living_targets(self.MOUNTS, hour, None, look)
+            for lid, mount in self.MOUNTS.items():
+                alone = living_targets({lid: mount}, hour, None, look)[lid]
+                self.assertEqual(together[lid], alone, (look, hour, lid))
 
     def test_a_target_shared_by_lights_cannot_be_changed(self):
         with self.assertRaises(FrozenInstanceError):

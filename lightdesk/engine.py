@@ -1,4 +1,4 @@
-"""The lighting engine: one engine for Living, Theatre and Music (docs/design/rebuild-plan.html).
+"""The lighting engine: one engine for Living and Music (docs/design/rebuild-plan.html).
 
 The modes are settings of the same engine, not separate engines. Its controls are the ones on the phone:
 the Vibe (Music: Ambient to Hype, or Auto, which moves with each song), the Palette, Excitement (how much
@@ -19,11 +19,6 @@ brightness, equal-lightness colour for shimmer without flicker, walls and ceilin
 (coloured shadows), every blend in Oklab, a little extra red in dim light (Purkinje), contrast after the
 eye has adapted, and every change cued by the music, never a clock (Living's day curve is the one clock,
 because daylight is one).
-
-Theatre: the light at the TV is the bias light (steady neutral white, never reacts). The rest of the room
-follows the film gently; when a scene turns musical (a steady beat and clear harmony for a few bars) it
-eases into a music-led look scaled to the music's energy, within a gentler ceiling than Music, and eases
-back when the dialogue returns.
 
 Living: light for the day (bright by day, lower into the evening, a low glow late at night, overhead
 lights dropping back first). It reacts only when music is playing, never to talking or typing.
@@ -55,8 +50,7 @@ from .pixels import ISOLUMINANT, NAMES as PIXEL_NAMES, Kit, PixelPatterns
 from .output_stage import Hall
 from .perception import EVEN_GAIN, HOME_LIGHTNESS_FLOOR, Perception
 from .safety import FlashLimit
-from .scenes import (THEATRE, THEATRE_NAMES, WHITE_LOOKS, clean_day, clean_theatre, day_curve, fire_look,
-                     home_targets)
+from .scenes import WHITE_LOOKS, clean_day, day_curve, fire_look, living_targets
 from .vibes import BUILT_IN as BUILT_IN_VIBES, DIALS, MAX_COLOURS, NAMES as VIBE_LABELS, ROOM_PATTERNS, VibeBook
 from .sensing import NOTE_NAMES
 from .song import SongReader
@@ -171,12 +165,8 @@ VIBE_HINTS = {
 AUTO_LOG_MARGIN = 0.03   # the Auto vibe's log line: how far past the boundary between two vibes before it's logged
 LOOK_HOLD_BARS = 16        # Music over a look: the most bars it holds while the music is hard to hear (then the look)
 AUTO_ANCHORS = [(0.05, "ambient"), (0.25, "chill"), (0.48, "groove"), (0.68, "party"), (0.88, "hype")]
-# Living and Theatre: the most each dial may reach. Theatre's music moments lift towards the second set.
+# Living: the most each dial may reach.
 HOME_CAPS = {"contrast": 0.12, "pulse": 0.0, "motion": 0.08, "colour": 0.35, "darkness": 0.0}
-THEATRE_MUSIC_CAPS = {"contrast": 0.45, "pulse": 0.35, "motion": 0.35, "colour": 0.65, "darkness": 0.0}
-# ... and for intense music (an action scene's score) they rise towards these, close to what Music would pick. A
-# sliding scale from Theatre's calm to Music, never a jump; darkness stays 0 (no blackouts inside a film).
-THEATRE_MUSIC_TOP_CAPS = {"contrast": 0.85, "pulse": 0.8, "motion": 0.8, "colour": 0.9, "darkness": 0.0}
 LOOK_MUSIC_IN_BARS = 2    # Music over a look: the music moment eases in over about two bars ...
 LOOK_MUSIC_OUT_BARS = 0.75  # ... and back out quickly (a moment or two, never a snap) when the music stops
 # ...and the least attack and fade may be there: never quicker or snappier than the vibes have always been.
@@ -457,10 +447,10 @@ class AutoVibe:
 
 
 class Engine:
-    """Living, Theatre and Music. update() listens; output() gives each light's colour and level (0-100);
+    """Living and Music. update() listens; output() gives each light's colour and level (0-100);
     white() says when a bulb should use its true white LEDs; pixel_shape() draws the LEDs of the bar."""
 
-    def __init__(self, positions: dict[str, int], layout: dict, mounts: dict[str, str], bias: str | None,
+    def __init__(self, positions: dict[str, int], layout: dict, mounts: dict[str, str],
                  hour_fn, now: float, pool=None, vibes: VibeBook | None = None, hearing: Hearing | None = None,
                  seed: int | None = None, votes: dict | None = None, flash: FlashLimit | None = None):
         # The desk's own chance: a seed makes a run repeatable whatever ran before; without one it's drawn from
@@ -470,17 +460,14 @@ class Engine:
         self.pale: dict[str, float] = {}   # this frame's paler-colour flash per light, for Show (judged at the send, by the flash guard)
         self.centre = 0.5                  # where left meets right across the room (set_layout)
         self.mounts = dict(mounts)
-        self.bias = bias
         self.hour_fn = hour_fn
         self.mode = "music"
-        self.scene = "casual"
         self.vibe = "auto"
         self.book = vibes or VibeBook()  # every vibe's dials, patterns and colours (vibes.py)
         self.auto = AutoVibe(self.book)
         self.trying: dict | None = None  # a vibe being shaped on the phone, shown before it's saved
         self._dials_memo = None
         self.day = clean_day(None)       # Living through the day (Peter's settings)
-        self.levels = clean_theatre(None)  # Theatre's levels
         self.excitement = 0.5
         self.background = 0.0
         self.whites = False
@@ -520,11 +507,10 @@ class Engine:
         self.lm_music = False            # ... music heard (with a margin, so it doesn't flicker on and off)
         self.lm_low_bars = 0.0           # ... Music over a look: bars in a row the music has been hard to hear
         self.lm_gate = 0.0               # ... 0-1, eased in over LOOK_MUSIC_IN_BARS, out over LOOK_MUSIC_OUT_BARS
-        self.lm_intensity = 0.0          # ... 0-1: energy x confidence of the music, how far up the Theatre-Music scale
         self.lm_strength = 0.0           # ... how far the music, as heard, takes it
         self.lm_beat = DEFAULT_BEAT      # ... counted in the last steady beat heard (the music may have stopped)
-        self.swell, self.mean = 0.3, 0.3 # Living/Theatre: the sound's fullness, and its usual level
-        self.phase = 0.0                 # Living/Theatre: how far the colours have drifted round the palette
+        self.swell, self.mean = 0.3, 0.3 # Living: the sound's fullness, and its usual level
+        self.phase = 0.0                 # Living: how far the colours have drifted round the palette
         self.drift_push = 0.0            # ... and a chord change's lean on it still to come
         # colour
         self.turn = 0                    # a long palette: which of his other colours stands in as the fill (phrases)
@@ -636,19 +622,17 @@ class Engine:
 
     # --- settings ------------------------------------------------------------------------------------
 
-    def configure(self, mode: str | None = None, scene: str | None = None, vibe: str | None = None,
+    def configure(self, mode: str | None = None, vibe: str | None = None,
                   lean: str | None = "", freedom: float | None = None, colours=None, palette_name: str | None = None,
                   whites: bool | None = None, excitement: float | None = None, background: float | None = None,
                   flow: bool | None = None, now: float = 0.0, nudges: dict | None = None, pins: dict | None = None,
                   leans: dict | None = None, fluidity="", echo: dict | None = None, night_path=None,
-                  fine=None, fixtures=None, trying="", day=None, levels=None, white_look: str | None = None,
+                  fine=None, fixtures=None, trying="", day=None, white_look: str | None = None,
                   slow=None, deep=None, zones: dict | None = None, white_range: dict | None = None,
                   light_models: dict | None = None) -> None:
         self._memo_key = None                                # settings change: work everything out afresh
-        if mode in ("living", "theatre", "music"):
+        if mode in ("living", "music"):
             self.mode = mode
-        if scene in THEATRE:
-            self.scene = scene
         if vibe == "auto" or vibe in self.book:
             self.vibe = vibe
         if lean != "":
@@ -657,8 +641,6 @@ class Engine:
             self.trying = trying
         if day is not None:
             self.day = clean_day(day)
-        if levels is not None:
-            self.levels = clean_theatre(levels)
         if freedom is not None:
             self.auto.freedom = clamp01(float(freedom))
         leaving_white = whites is not None and self.whites and not whites
@@ -732,7 +714,7 @@ class Engine:
             # (which would show through the crossfade on the way).
             self._recolour(now or self.last, 0, first=True)
 
-    def set_layout(self, layout, mounts: dict | None = None, bias: str | None = "", path=None,
+    def set_layout(self, layout, mounts: dict | None = None, path=None,
                    centre: float | None = None) -> None:
         """Where the lights are (0-1 across and front to back), and `centre`: where left meets right across the
         room (the speakers and TV, Room.centre), kept as it was when not given."""
@@ -743,8 +725,6 @@ class Engine:
             self.mounts = dict(mounts)
         if path is not None:
             self.path = [list(g) for g in path]
-        if bias != "":
-            self.bias = bias
         layout = {i: p for i, p in (layout or {}).items() if i in self.positions}
         if len(layout) != len(self.positions):
             n = max(1, len(self.positions) - 1)
@@ -812,7 +792,7 @@ class Engine:
         """The seven dials right now. Asked for many times a frame by every light, so the last answer is kept
         until anything it is worked out from changes (the music's Auto score, a setting, a saved vibe)."""
         a = self.auto
-        key = (self.mode, self.whites, self.vibe, self.excitement, self.fatigue, self.background, self.look_music, self.lm_intensity,
+        key = (self.mode, self.whites, self.vibe, self.excitement, self.fatigue, self.background, self.look_music,
                a.score, a.lean, a.base, a.freedom, self.book.revision)
         memo = self._dials_memo
         if memo is not None and memo[0] == key and memo[1] is self.trying and memo[2] is self.book:
@@ -825,18 +805,11 @@ class Engine:
         if self.mode == "music":
             v = self.vibe_def()
             d = self._scaled(self.auto.dials() if v is None else v["dials"], self.excitement)
-            if self.whites:                 # over a look: never snappier than the vibes always were (as Theatre's)
+            if self.whites:                 # over a look: never snappier than the vibes always were (as Living's)
                 d.update({k: max(d[k], HOME_FLOORS[k]) for k in HOME_FLOORS})
             return d
         home = self._scaled(VIBES["chill"], self.excitement)
-        home = {k: max(home[k], HOME_FLOORS[k]) if k in HOME_FLOORS else min(home[k], HOME_CAPS[k]) for k in DIALS}
-        if self.mode == "theatre" and self.look_music > 0:
-            # A musical scene takes its character from the music (as Auto would), within Theatre's ceiling.
-            scene = self._scaled(self.auto.dials(), 0.5)
-            scene = {k: max(scene[k], HOME_FLOORS[k]) if k in HOME_FLOORS else min(scene[k], lerp(THEATRE_MUSIC_CAPS[k], THEATRE_MUSIC_TOP_CAPS[k], self.lm_intensity))
-                     for k in DIALS}
-            return {k: lerp(home[k], scene[k], self.look_music) for k in DIALS}
-        return home
+        return {k: max(home[k], HOME_FLOORS[k]) if k in HOME_FLOORS else min(home[k], HOME_CAPS[k]) for k in DIALS}
 
     def patch_of(self, light_id: str) -> tuple[str, str]:
         """The part this light is mostly following right now (for colour slots and the bar's pan)."""
@@ -1024,18 +997,16 @@ class Engine:
                                  top / level if level > 0 else 99.0)
 
     def _presence(self, dt: float, f: Features, mn: MusicNow) -> None:
-        """Music over a look's music moment (and Theatre's, until it goes), from the one Hearing (the same "is it music" the house and Living read), as
+        """Music over a look's music moment, from the one Hearing (the same "is it music" the house and Living read), as
         MusicNow carries it (is_music): no second "is it music" here, only the hold over a hard-to-hear part."""
-        hearing = self.hearing
-        if self.mode == "theatre" or self._over_look():
+        if self._over_look():
             # Peter, 19 Oct: music in a show or a film moves the room in its own look, never a hard shift. It eases
             # in over two phrases (smoothstep, counted in bars of the music) and eases out the same way when the
             # music stops, holding how far it had gone while it fades.
             if f.beat_confidence >= 0.3 and f.beat_period > 0:
                 self.lm_beat = max(0.25, min(1.5, f.beat_period))
             bar = 4 * self.lm_beat
-            over = self._over_look()
-            if over and self.lm_music:
+            if self.lm_music:
                 # Music over a look holds through a part where the music is hard to hear, for up to
                 # LOOK_HOLD_BARS bars, or until the music stops (the listener's silence): a beatless breakdown or a
                 # DJ's blend let it go, and the white look came on across the room mid-song for the length of the
@@ -1048,22 +1019,15 @@ class Engine:
                 self.lm_music = mn.is_music
                 self.lm_low_bars = 0.0
             if self.lm_music:
-                # Music over a look (Peter, 7 Nov 2026) goes all the way; Theatre to its music level.
-                share = 1.0 if over else self.levels["music"]
-                sure = 1.0 if over else clamp01((hearing.score - 0.4) / 0.4)
-                want = sure * lerp(0.45, 1.0, clamp01(f.phrase)) * share
+                # Music over a look (Peter, 7 Nov 2026) goes all the way.
+                want = lerp(0.45, 1.0, clamp01(f.phrase))
                 self.lm_strength = approach(self.lm_strength, want, dt, 2 * bar)
-                # Where on the scale: how energetic the music is (Auto's reading) times how sure it is music.
-                energy = clamp01((self.auto.position() - 0.3) / 0.5)
-                self.lm_intensity = approach(self.lm_intensity, energy * sure, dt, 2 * bar)
-            elif self.look_music <= 0.0:
-                self.lm_intensity = 0.0
             step = dt / ((LOOK_MUSIC_IN_BARS if self.lm_music else LOOK_MUSIC_OUT_BARS) * bar)
             self.lm_gate = clamp01(self.lm_gate + (step if self.lm_music else -step))
             g = self.lm_gate
             self.look_music = g * g * (3 - 2 * g) * self.lm_strength
         else:
-            self.look_music = self.lm_gate = self.lm_strength = self.lm_intensity = 0.0
+            self.look_music = self.lm_gate = self.lm_strength = 0.0
             self.lm_music = False
 
     def _budget(self, dt: float) -> None:
@@ -1094,7 +1058,7 @@ class Engine:
         for part, (x, attack, release) in targets.items():
             self.parts[part] = approach(self.parts[part], x, dt, rise_time(attack, d) if x > self.parts[part] else release * fade)
         self.parts["drums"] = max(self.parts["kick_bass"], self.parts["snare_hats"])
-        # Living and Theatre: a slow measure of fullness, against its usual level.
+        # Living: a slow measure of fullness, against its usual level.
         heard = 0.0 if f.silent else f.phrase
         if self.mode == "living" or self._over_look():
             heard = lerp(self.mean, heard, self.hearing.score)          # only when music is playing
@@ -1253,7 +1217,7 @@ class Engine:
         self.plan.cue(self.music_now.bar, lean, contrast, bars)
 
     def _in_play(self) -> int:
-        """How many palette colours the vibe puts in the room at once (Music: its colours; Living and Theatre: the colour
+        """How many palette colours the vibe puts in the room at once (Music: its colours; Living: the colour
         dial), before the song shapes it (_shown)."""
         n = len(self.colours)
         if self.mode == "music":
@@ -1339,7 +1303,7 @@ class Engine:
         chord change and turned by a drop. Kept slow enough for bulbs to fade through."""
         if not self.fixture_zones:
             return
-        if self.mode == "music" and not self.whites:      # (Music over a look moves them as a musical scene does)
+        if self.mode == "music" and not self.whites:      # (Music over a look moves them as Living does)
             per_beat = self.director.move.drift             # the director's (moves.drift)
             if f.beat_confidence > 0.3:
                 speed = per_beat / max(0.25, self.song.beat_period())
@@ -1402,7 +1366,7 @@ class Engine:
         return self.roles().of(nxt)
 
     def _drift(self, dt: float, f: Features) -> None:
-        """Living and Theatre: colours drift slowly round the palette, a little quicker with fuller sound,
+        """Living: colours drift slowly round the palette, a little quicker with fuller sound,
         and a chord change leans them on a touch when music is playing."""
         e = max(self.excitement, 0.5 * self.look_music)
         speed = lerp(0.0015, 0.02, e) * (0.6 + 0.8 * self.swell)
@@ -1703,7 +1667,7 @@ class Engine:
         """The hour, and whether this frame's kept values still hold (cleared when the frame, the clock's second
         or a setting changes)."""
         hour = self.hour_fn()
-        key = (self._frame, round(hour * 3600), self.mode, self.scene, self.whites, self.white_look, self.bias)
+        key = (self._frame, round(hour * 3600), self.mode, self.whites, self.white_look)
         if key != self._memo_key:
             self._memo_key, self._base_memo, self._fire_memo, self._room_memo = key, {}, None, None
             self._music_colours = {}
@@ -1718,7 +1682,7 @@ class Engine:
         mounts = dict(self.mounts)
         mounts.setdefault(light_id, "ceiling")
         look = self.white_look if self.whites else None
-        for lid, t in home_targets(self.mode, mounts, hour, self.day, look, self.scene, self.bias, self.levels).items():
+        for lid, t in living_targets(mounts, hour, self.day, look).items():
             level = t.exact if t.exact is not None else float(t.brightness)
             self._base_memo[lid] = ((level if t.on else 0.0), float(t.kelvin))
         return self._base_memo[light_id]
@@ -1853,29 +1817,27 @@ class Engine:
 
     def room_now(self) -> dict:
         """The room's colours as they stand, for the next show to take over (Desk.start_mode, keep_room): how far
-        they have drifted round the palette and how rich they are. Living and Theatre drift, so it's theirs now; colour
+        they have drifted round the palette and how rich they are. Living drifts, so it's Living's now; colour
         Music doesn't drift, so it hands on what it took over."""
         if self._colour_music() and self.left is not None:
             return dict(self.left)
         return {"phase": self.phase, "richness": self.richness(self.swell, self.excitement)}
 
     def keep_room(self, left: dict) -> None:
-        """Take over the room's colours as the last show left them (room_now). Living and Theatre drift on from
-        where they were (not from the palette's start); colour Music anchors its level to the light they give
+        """Take over the room's colours as the last show left them (room_now). Living drifts on from
+        where it was (not from the palette's start); colour Music anchors its level to the light they give
         (_room, _home_rgb) and hands them on unchanged, so Living comes back to the colours it left."""
         self.left = {"phase": float(left["phase"]) % 1.0, "richness": float(left["richness"])}
         self.phase = self.left["phase"]
         self._room_memo = None
 
     def _home_rgb(self, light_id: str) -> tuple:
-        """The colour Living gives this light, before its flicker: the bias light's white, a white look's firelight,
+        """The colour Living gives this light, before its flicker: a white look's white or firelight,
         or the palette where it has drifted to. Shared by _home_output and _room. In colour Music, Living's drift
         doesn't run: it's the colour Living left this light at the switch (keep_room: the drift's place and richness
         then, on the room's palette, self.palette_colours, not the colours Music's flow walks), so Music's level is
         anchored to the room as he left it. Its level and white (home_base) still follow the hour, as Living's would."""
         level, kelvin = self.home_base(light_id)
-        if self.is_bias(light_id):
-            return fire.fire_rgb(kelvin) if self._firelit() else from_kelvin(6500).to_rgb()
         if self.whites:
             return fire.fire_rgb(kelvin)
         if self._colour_music():
@@ -1895,10 +1857,6 @@ class Engine:
             _, lit, burn, _ = fire.look_state(hour, fire_look(self.white_look))
             self._fire_memo = (lit, burn)
         return self._fire_memo
-
-    def _firelit(self) -> bool:
-        f = self._fire()
-        return f is not None and f[0] > 0
 
     def _fire_time(self, burn: float) -> float:
         """The fire's clock: it runs with the frames, slower as the fire burns down (worked out step by step, so a
@@ -1940,12 +1898,11 @@ class Engine:
         mount = self.mounts.get(light_id, "ceiling")
         if f is None or f[0] <= 0 or light_id in self.fine or (light_id in self.echo and mount != "wall"):
             return None
-        theatre = self.mode == "theatre"
         if not slow and light_id in self.fixture_of:
-            return "fixture", fire.flame_amount(f[0], f[1], theatre)
+            return "fixture", fire.flame_amount(f[0], f[1])
         if not slow and mount == "wall":
-            return "torch", fire.flame_amount(f[0], f[1], theatre)
-        return "flicker", fire.flicker_depth(f[0], f[1], mount, theatre)
+            return "torch", fire.flame_amount(f[0], f[1])
+        return "flicker", fire.flicker_depth(f[0], f[1], mount)
 
     def steady(self, light_id: str) -> tuple[tuple, float, int | None, float]:
         """A white look held still, for calibration (Desk._sun_step): this light's (rgb, level, white kelvin or None,
@@ -1955,9 +1912,7 @@ class Engine:
         if level <= 0:
             return _clamp_rgb(from_kelvin(kelvin).to_rgb()), 0.0, self.white(light_id), 0.0
         rgb = fire.fire_rgb(kelvin)
-        if self.is_bias(light_id) and not self._firelit():
-            return _clamp_rgb(from_kelvin(6500).to_rgb()), level, self.white(light_id), 0.0
-        burns = None if light_id in self.slow_lights or self.is_bias(light_id) else self._burns(light_id)
+        burns = None if light_id in self.slow_lights else self._burns(light_id)
         flame = 1.0 if burns is not None and burns[1] > 0 else 0.0
         level = self.followed(light_id, level)
         if light_id not in self.echo and light_id not in self.deep:
@@ -1985,21 +1940,16 @@ class Engine:
     def _over_look(self) -> bool:
         """Music over a white look (Peter, 7 Nov 2026: "act exactly like it was, and then just add the excitement and
         stuff from the music settings"): Living's look as it is (its colours, levels and fire), and the music moves
-        it the way Theatre's music moment does, all the way, by Music's own vibe and excitement. No blackouts, no
+        it with the music, all the way, by Music's own vibe and excitement. No blackouts, no
         palette flow, no colours from elsewhere."""
         return self.mode == "music" and self.whites
-
-    def is_bias(self, light_id: str) -> bool:
-        return self.mode == "theatre" and light_id == self.bias
 
     def warmest(self, light_id: str) -> float:
         """The warmest white this light's white LEDs make (its registry entry's white range)."""
         return self.white_range.get(light_id, WHITE_RANGE)[0]
 
     def white(self, light_id: str) -> int | None:
-        """A kelvin when this light should show true white: the bias light, or the whites palette."""
-        if self.is_bias(light_id) and not self._firelit():
-            return 6500                                       # (firelit, the bias light is the hearth)
+        """A kelvin when this light should show true white: the whites palette."""
         if self.whites:
             kelvin = self.home_base(light_id)[1]
             f = self._fire()
@@ -2015,7 +1965,7 @@ class Engine:
         Nov 2026: "suddenly from daylight-like to quite dim"). How a bulb shows that share is its renderer's
         (translate.BulbTranslator.handover, by the dusk balance DUSK_WARM_WHITE). At lit 0 and 1 the light is all
         white or all fire, as before. Every light hands over: under a sun look each follows the sun's white, 3000 K or
-        more until the fire comes (fire.living, scenes.theatre_targets), and the sun's white goes on cooling under 3000
+        more until the fire comes (fire.living), and the sun's white goes on cooling under 3000
         K while the fire comes in, so no light's own white decides it. Before the fire comes (lit 0) with the sun's
         white under 3000 K, white() leaves the light to the colour LEDs, so it's all white here (share 1), the same
         light as just after: no drop at the moment the fire starts. None at any other time (true white from white(),
@@ -2108,7 +2058,7 @@ class Engine:
         else:
             rgb, level = self._home_output(light_id, now, lead, d)
             lifted = 1.0
-            if (level <= 0 or self.is_bias(light_id)) and light_id not in self.echo:
+            if level <= 0 and light_id not in self.echo:
                 return _clamp_rgb(rgb), level
         if moves is not None:
             if light_id in self.fixture_of:
@@ -2206,7 +2156,7 @@ class Engine:
                 if m.strength > 0.002 and f.beat_anchor is not None and light_id in m.carriers:
                     lift = min(lift, HAT_BEAT_LIFT)        # the beat's light: a tick under the guard's step
                 level = min(self._real_top(light_id), level + lift * hat)
-        # The flame goes on after the slew: the room's level (a music swell, Theatre's music moment) still glides at
+        # The flame goes on after the slew: the room's level (a music swell, Music over a look) still glides at
         # the usual speed, while a torch's flicker keeps its quick licks. The flash guard comes after this (Show).
         flame = self._flame.pop(light_id, None)
         if flame is None:
@@ -2348,18 +2298,14 @@ class Engine:
         level, kelvin = self.home_base(light_id)
         if level <= 0:
             return from_kelvin(kelvin).to_rgb(), 0.0
-        if self.is_bias(light_id):
-            if not self._firelit():
-                return self._home_rgb(light_id), level              # the bias light never moves with the music
-            return fire.fire_rgb(kelvin), level * (1 + self._flicker(light_id, now))   # ... but burns as the hearth
         depth = 0.35 * self.excitement
         lift = clamp01((self.swell - self.mean) * 2 + 0.5) * 2 - 1
         if lift < 0:
             lift *= 1 - self.background
         gentle = 1 + depth * lift
         tm = self.look_music
-        if tm > 0 and self._over_look():
-            # Music over a look: Living's own swell with the music, and on top the same moves as a musical scene (the
+        if tm > 0:
+            # Music over a look: Living's own swell with the music, and on top the same moves as Music's (the
             # beat, the turns between lights), divided by their own average over a few bars, so they rise and fall
             # round that level instead of dimming it.
             moves = self._rhythm(light_id, now, lead, d, top=0.6) * self.turn_level.get(light_id, 1.0)
@@ -2367,8 +2313,6 @@ class Engine:
             avg = approach(avg, moves, max(0.0, min(0.5, now - at)), 16 * self.song.beat_period())
             self._look_avg[light_id] = (avg, now)
             gentle *= lerp(1.0, soft_top(moves / max(0.2, avg), LOOK_KNEE, LOOK_TOP), tm)
-        elif tm > 0:                                         # a musical scene: move with the music, gently
-            gentle = lerp(gentle, self._rhythm(light_id, now, lead, d, top=0.6) * self.turn_level.get(light_id, 1.0) * 1.1, tm)
         level *= gentle
         if self.whites:
             if light_id not in self.slow_lights:         # the lamps flicker in their palette (lamp_fire)
@@ -2536,12 +2480,12 @@ class Engine:
         return [tuple(base_rgb)] + ramp[:max(2, self._in_play()) - 1]
 
     def _home_pixels(self, light_id: str, n: int, now: float, base_rgb) -> tuple[np.ndarray, np.ndarray]:
-        """Living and Theatre: steady for the bias light and whites; otherwise colours of equal lightness
+        """Living: steady for the whites; otherwise colours of equal lightness
         drifting along the bar, a slow shimmer with no flicker."""
         f = self._fire()
         if f is not None and f[0] > 0:
             return self._hearth(light_id, n, now, f)
-        if self.is_bias(light_id) or self.whites:
+        if self.whites:
             return np.tile(np.asarray(base_rgb, dtype=float), (n, 1)), np.ones(n)
         L = self.perception().lightness(base_rgb, HOME_LIGHTNESS_FLOOR)
         speed = lerp(0.04, 0.25, max(self.excitement, self.look_music))
@@ -2552,14 +2496,14 @@ class Engine:
 
     def _hearth(self, light_id: str, n: int, now: float, f: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
         """The bar as a pixel fire uplighting the wall (fire.Hearth): flame tongues, a glowing bed, sparks; embers
-        late. It comes in with the firelight at dusk (from the plain colour) and is gentler in Theatre."""
+        late. It comes in with the firelight at dusk (from the plain colour)."""
         lit_amount, burn = f
         kelvin = self.home_base(light_id)[1]
         t = self._fire_time(burn)
         h = self._hearths.get(light_id)
         if h is None or h.n != n:
             h = self._hearths[light_id] = fire.Hearth(n, zlib.crc32(light_id.encode()) & 0xFFFF)
-        h.step(t, burn, fire.FLICKER_THEATRE if self.mode == "theatre" else 1.0)
+        h.step(t, burn)
         rgb, lit = h.frame(t, kelvin, burn)
         a = lit_amount * lit_amount
         if a < 1:                                            # at dusk: from the plain colour into the fire
@@ -2588,11 +2532,6 @@ class Engine:
     def describe(self) -> str:
         if self.mode == "living":
             return "Living"
-        if self.mode == "theatre":
-            bits = [f"Theatre · {THEATRE_NAMES[self.scene]}"]
-            if self.look_music > 0.15:
-                bits.append("music scene")
-            return " · ".join(bits)
         part = {"silence": "no music", "quiet": "quiet part", "groove": "main part", "build": "building",
                 "peak": "peak", "breakdown": "breakdown", "reset": "after the peak"}.get(self.song.section, "")
         if self.trying is not None:

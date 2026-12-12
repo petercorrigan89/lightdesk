@@ -51,7 +51,7 @@ while using it; closing it stops everything. Options:
   top (the phone app's `vibe_save`, to `LIGHTDESK_PI`, default `desk_cable`:8000 from `house.json`), so nothing he didn't touch is
   pinned. The page says whether it got there; a desk that answers without saving it counts as not saved. Only this
   page can send it (JSON from the room's own address; a form or another site is refused).
-- **Controls.** Mode (Living, Theatre and its scene, Music), the look (every white and palette, Peter's own included),
+- **Controls.** Mode (Living, Music), the look (every white and palette, Peter's own included),
   vibe, freedom, palette flow, excitement, background and brightness. They are the app's own messages to the desk.
   *Time of day* sets the desk's clock (for Follows the sun, Firelight's burn and the late-night colours); *The house
   decides* is off by default so a demo shows only what was chosen.

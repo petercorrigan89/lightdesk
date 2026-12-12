@@ -3,7 +3,7 @@
 Peter, 9 Nov 2026: "Lowest 10% seems to do more than the first 90%. Difference between 100 and 50 doesn't seem like
 much, but from 10 to 2 is huge." The faders used to be light itself, and the eye doesn't see light in straight
 proportion: half the light looks about three quarters as bright. Stage consoles fix this with a dimmer curve between
-the fader and the output (the square law of theatre dimmers, the "incandescent" or square curves of ETC, grandMA and
+the fader and the output (the square law of stage dimmers, the "incandescent" or square curves of ETC, grandMA and
 LED fixtures). This one is CIE L*, the standard measure of how bright a light looks (lightness): a fader at 50 looks
 half as bright as at 100, and every step along it looks about the same size. Between 20 and 100 it sits within a few
 points of the square law; at the bottom the square law sends fader 1 to 0.01% of the light, which no bulb here can
@@ -46,7 +46,7 @@ def shown(level: float) -> int:
 
 
 def share_light(fraction: float) -> float:
-    """A 0-1 setting from the phone's fader (Follows the sun's day, evening and night, Theatre's levels) as light, 0-1."""
+    """A 0-1 setting from the phone's fader (Follows the sun's day, evening and night) as light, 0-1."""
     return light(float(fraction) * 100) / 100
 
 

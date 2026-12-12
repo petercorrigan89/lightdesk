@@ -96,9 +96,9 @@ def old_pixel_shape(self, light_id: str, n: int, now: float, base_rgb) -> list[t
 
 
 def old_home_pixels(self, light_id: str, n: int, now: float, base_rgb) -> list[tuple[tuple, float]]:
-    """Living and Theatre: steady for the bias light and whites; otherwise colours of equal lightness
+    """Living: steady for whites; otherwise colours of equal lightness
     drifting along the bar, a slow shimmer with no flicker."""
-    if self.is_bias(light_id) or self.whites:
+    if self.whites:
         return [(tuple(base_rgb), 1.0)] * n
     L = self.perception().lightness(base_rgb, HOME_LIGHTNESS_FLOOR)
     speed = lerp(0.04, 0.25, max(self.excitement, self.look_music))
@@ -357,13 +357,12 @@ class WholeBar(unittest.TestCase):
                 eng.pix_fade.pop(self.bar.id, None)
         self.compare(len(names) * 20 * 2, pick)
 
-    def test_living_and_theatre(self):
+    def test_living(self):
         palettes = [p["id"] for p in self.desk.palettes.all()][:8]
-        for mode in ("living", "theatre"):
-            self.desk.set_mode(mode)
-            for pid in palettes:
-                self.desk.tune_mode(mode, palette=pid)
-                self.compare(40)
+        self.desk.set_mode("living")
+        for pid in palettes:
+            self.desk.tune_mode("living", palette=pid)
+            self.compare(40)
 
     def test_desk_frame(self):
         """The desk's own frame for the bar: what goes to the driver is n rows of colour, as before."""

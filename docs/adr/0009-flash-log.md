@@ -25,8 +25,8 @@ when nobody is recording.
 - A change is **intended** when the desk asked it (a frame or colour-test step of the desk's, not a hold or a fresh
   stream; not dark when it asked light; not a white/colour swap when it asked the same kind both times) and something
   drives that light in jumps by design (`Desk.flash_driver`, from what the desk already knows: `boss.layer` and
-  `hearing.is_music`, so no second judge of what's intended): the music on the run in a scene (Theatre or Music,
-  never Living's day; a glide or fade into it carries music's own jumps), or the colour test. Intended jumps are
+  `hearing.is_music`, so no second judge of what's intended): the music on the run in Music
+  (never Living's day; a glide or fade into it carries music's own jumps), or the colour test. Intended jumps are
   only counted, one `intended` line a minute, and never use the caps. Every other change is **unexplained** and
   gets its line (with `asked`): Living's day, firelight and a light of his own move smoothly, so a jump in them is a
   finding whoever asked it. During music, a bulb dark under 0.25 s or a swap music didn't ask for still

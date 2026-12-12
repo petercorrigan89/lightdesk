@@ -8,7 +8,7 @@ RED, BLUE, GOLD = (255.0, 0.0, 0.0), (0.0, 0.0, 255.0), (255.0, 200.0, 0.0)
 
 
 def make_engine():
-    e = Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "floor"}, None, lambda: 20.0, 0.0)
+    e = Engine({"a": 0}, {"a": (0.5, 0.5)}, {"a": "floor"}, lambda: 20.0, 0.0)
     e.configure(mode="music", colours=[RED, BLUE])
     return e
 
