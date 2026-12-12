@@ -202,7 +202,9 @@ class HisChoicesOnly(DeskCase):
         self.skip_glide()
         self.assertIn("island", d.run_lights)                # (in the look, dark: switched on, it joins it)
         self.assertFalse(self.out("island", settled=True).on)
-        self.assertIn("sconceL", d.run_lights)               # choosing the mode takes his coloured light back in
+        self.assertNotIn("sconceL", d.run_lights)            # his coloured light stays his (one hand-set rule):
+        d.give_back(["sconceL"])                             # only giving it back takes it into the show
+        self.assertIn("sconceL", d.run_lights)
 
     def test_choosing_a_mode_with_everything_off_lights_nothing(self):
         d = self.desk
@@ -216,7 +218,7 @@ class HisChoicesOnly(DeskCase):
 
     def test_the_house_leaves_his_lights_alone_when_the_situation_changes(self):
         d = self.desk
-        d.set_mode("living", by="house", whole=True)
+        d.give_back(mode="living")                           # (the house's show on every light)
         d.set(["island"], on=False)
         d.set(["sconceL"], hue=200, sat=80)
         d.house.held.clear()                                 # (as when what's on changes)

@@ -46,7 +46,7 @@ class OnePalette(unittest.TestCase):
     def test_the_house_switching_modes_keeps_it_too(self):
         d = self.desk
         d.tune_mode("living", palette="blue-hour")
-        d.set_mode("living", by="house", whole=True)      # (the house runs the show on the lights in it)
+        d.give_back(mode="living")                        # (the house runs the show on every light)
         for sit in ("music", "screen", "quiet"):
             d.house.held.clear()
             d.house.hearing.situation = sit

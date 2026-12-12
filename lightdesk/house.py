@@ -553,7 +553,7 @@ class House:
                 self.glide_bars = bars if bars and desk.mode != mode and "mode" not in self.held else GLIDE_BARS
             self.choices["brightness"] = {"by": "house", "why": why}
         if "mode" not in self.held and take_back and (desk.mode != mode or not desk.mode_whole()):
-            desk.set_mode(mode, by="house", whole=True)
+            desk.give_back(mode=mode)      # the room is the house's again: every light set by hand back in the show
         elif "mode" not in self.held and desk.mode != mode:
             if bars:
                 desk.set_mode(mode, by="house", bars=bars)

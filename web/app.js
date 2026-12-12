@@ -160,6 +160,7 @@ bindSlider($("kelvin"), (v) => { showWhiteReadout(v); sendSet({ kelvin: v }); })
 // decides, waking up to a morning look if it's the first switch-on of the morning). Switching each light on by hand
 // took them out of the show, plain white, and held them there.
 $("allOn").onclick = () => send({ type: "all_on" });
+$("giveBack").onclick = () => send({ type: "give_back" });   // every light set by hand back to the show
 $("allOff").onclick = () => send({ type: "set", ids: state.lights.map((l) => l.id), on: false });
 
 // The quick buttons and the white slider, from the desk's colour contract (built again each time the page connects).
@@ -907,7 +908,7 @@ function renderMode() {
   }
   const held = (m.held || []).map((id) => (state.lights.find((l) => l.id === id) || {}).name).filter(Boolean);
   $("modeHeld").hidden = !held.length;
-  $("modeHeld").textContent = `Set by hand: ${held.join(", ")}. Tap ${MODE_LABEL[name] || "the mode"} again to bring ${held.length === 1 ? "it" : "them"} back.`;
+  $("modeHeldText").textContent = held.length === 1 ? `1 light set by hand: ${held[0]}` : `${held.length} lights set by hand: ${held.join(", ")}`;
   return name;
 }
 

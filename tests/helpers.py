@@ -352,6 +352,9 @@ class FakeDesk:
         self.mode = mode
         self.bars = kw.get("bars")
 
+    def give_back(self, ids=None, mode=None, by="house"):
+        self.set_mode(mode or self.mode, by=by)   # (the real one also gives every light set by hand back to the show)
+
     def tune_mode(self, mode, by="you", **kw):
         self.calls.append(("tune", mode, kw, by))
         for k, v in kw.items():

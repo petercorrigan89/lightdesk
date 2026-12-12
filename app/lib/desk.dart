@@ -336,6 +336,9 @@ class Desk extends ChangeNotifier {
   J settings(String m) => Map<String, dynamic>.from((mode['settings'] ?? const {})[m] ?? const {});
 
   J? light(String id) => lights.where((l) => l['id'] == id).firstOrNull;
+  /// The lights set by hand while a mode runs: his own colour, or his own brightness in the show (the desk's hand_set).
+  List<String> get handSet => List<String>.from(mode['held'] ?? const []);
+
   String lightName(String id) => light(id)?['name'] as String? ?? id;
 
   List<String> get allIds => List<String>.from(groups.firstOrNull?['lights'] ?? lights.map((l) => l['id']));
@@ -512,6 +515,10 @@ class Desk extends ChangeNotifier {
 
   /// Reset all: every light back in step with the look, at its level. The mode, palette and master stay.
   void resetAll() => send({'type': 'reset_all'});
+
+  /// Lights set by hand (mode['held']: his own colour, or his own brightness in the show) back to the show, at its
+  /// own level: these, or every light. Choosing a mode keeps them as they are; this, Reset all and All on are the ways back.
+  void giveBack([List<String>? ids]) => send({'type': 'give_back', 'ids': ?ids});
 
   void setMode(String m) => send({'type': 'mode_set', 'mode': m});
 

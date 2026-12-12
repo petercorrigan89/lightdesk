@@ -1244,21 +1244,20 @@ class Desk:
                 raise ValueError(f"{name} {v!r} isn't a number")
         targets = [self.lights[i] for i in ids if isinstance(i, str) and i in self.lights]
         self.active_look = None
-        if on is not None and brightness is None and hue is None and sat is None and kelvin is None:
-            self._switch(targets, bool(on))
+        if on is False or (on is not None and brightness is None and hue is None and sat is None and kelvin is None):
+            self._switch(targets, bool(on))     # off is off, whatever else came with it (the bar dragged to the bottom)
             return
         if brightness is not None and hue is None and sat is None and kelvin is None and self.run is not None:
             # Peter, 5 Nov: a ceiling dimmed by hand "just stayed white" as the room moved on to fire. A brightness alone
             # keeps a light in the look, at its own share of it. Only a colour or a white of his own takes it out.
             dimmed = [l for l in targets if l.id in self.run_lights]
             if dimmed:
-                self._dim_in_look(dimmed, brightness, on)
+                self._dim_in_look(dimmed, brightness)
                 targets = [l for l in targets if l not in dimmed]
                 if not targets:
                     return
-        self._leave_effect(targets, fade=0.6)   # a light set by hand leaves the show until the mode is chosen again, gliding briefly
+        self._leave_effect(targets, fade=0.6)   # a light set by hand leaves the show until it's given back, gliding briefly
         for l in targets:
-            l.trim = 1.0
             if l.id not in self._just_left:
                 l.fade = None                    # a manual change cancels any look fade
             s = l.state
@@ -1278,8 +1277,6 @@ class Desk:
                 s.mode = "white"
                 s.kelvin = clamp_white(kelvin)
                 s.on = True
-            if on is False:
-                s.on = False                     # (the brightness bar dragged to the bottom: off, not 1%)
         if targets:
             if self.run_lights or any(self.lights[i].state.on for i in self._all_ids()):
                 self.house.switched_on()
@@ -1288,15 +1285,12 @@ class Desk:
                 self.house.switched_off()                   # every light off by hand: off until he turns one on
         self._changed(targets)
 
-    def _dim_in_look(self, lights: list[Light], brightness, on) -> None:
+    def _dim_in_look(self, lights: list[Light], brightness) -> None:
         """Lights in the look, set by hand to a brightness: the level they really show (Peter, 8 Nov 2026: the island
         light up for writing, past its place in the look). One light lands at it; several land there on average,
         keeping their places in the look. They stay in the look (its colour or fire, following its curve and the
         music) at that many times its level (trim, above 1 for brighter), up to 100%. They keep following it, and the
-        house keeps running the room. The bar dragged to the bottom switches them off, in the look, as _switch does."""
-        if on is False:
-            self._switch(lights, False)
-            return
+        house keeps running the room. (The bar dragged to the bottom is off: Desk.set sends that to _switch.)"""
         now = time.monotonic()
         share = self._trim_for(lights, max(dimmer.FLOOR, min(100.0, float(brightness))))
         for l in lights:
@@ -1376,14 +1370,37 @@ class Desk:
 
     def reset_all(self) -> None:
         """Reset all (Peter, 5 Nov: to get the lights back in step he was switching everything off and on): every light
-        back in the look as it is now, at the look's own level, gliding there. Nothing else changes: the mode, the
+        on and given back to the look as it is now (give_back), gliding there. Nothing else changes: the mode, the
         palette, the master, what the house is doing, and it's no choice for the house to learn. With everything off it
         does nothing: All on is the way back."""
         if self.master == 0 or not any(self.lights[i].state.on for i in self._all_ids()):
             return
         for i in self._all_ids():
             self.lights[i].state.on = True
-        self.set_mode(self.mode or "living", by="house", whole=True)
+        self.give_back()
+
+    def hand_set(self) -> list[str]:
+        """The lights on and set by hand while a mode runs: at a colour or white of his own (out of the show), or in
+        the show at a brightness of his own (trim). Choosing a mode keeps them as they are (Phase 3, decision 1);
+        give_back is the way back."""
+        if not self.mode or self.run is None:
+            return []
+        return [i for i in self._all_ids() if self.lights[i].state.on
+                and (i not in self.run_lights or abs(self.lights[i].trim - 1.0) > 1e-6)]
+
+    def give_back(self, ids: list[str] | None = None, mode: str | None = None, by: str | None = "house") -> None:
+        """Lights set by hand back to the show: these (None: every light in All), at the look's own level (trim cleared)
+        and in the show again, each gliding from what it shows (a light that's off joins it dark). The one place a
+        light's hand setting is cleared: the phone's give-back, Reset all, All on, a light switched back on that the
+        show doesn't have (_join_show), and the house taking the room back (House.decide). mode: the show to give them
+        to (None: the one running, or Living). by: as set_mode (the house's, his, or None for a light switched on)."""
+        every = self._all_ids()
+        wanted = set(every if ids is None else (i for i in ids if isinstance(i, str)))
+        targets = [i for i in every if i in wanted]
+        for i in targets:
+            self.lights[i].trim = 1.0
+        keep = self.run_lights if self.run is not None else set()
+        self.set_mode(mode or self.mode or "living", by=by, ids=sorted(keep | set(targets)))
 
     def _switch(self, targets: list[Light], on: bool) -> None:
         """Lights switched on or off by hand, nothing else changed (Peter, 29 Oct: he switched a ceiling light off for a
@@ -1427,9 +1444,7 @@ class Desk:
         """Lights switched on that the look doesn't have: it picks them up, each fading up from dark. With the look
         running it starts again with them, the others gliding on from what they show; with every light off (nothing
         running) it starts on them."""
-        ids = set(self.run_lights) if self.run is not None else set()
-        ids |= {l.id for l in lights}
-        self.set_mode(self.mode, by=None, ids=sorted(ids))
+        self.give_back([l.id for l in lights], by=None)
         dark = Output(False, 1, rgb=(0, 0, 0))
         for l in lights:
             l.state.on = True
@@ -1881,12 +1896,12 @@ class Desk:
             self.run.engine.director.set_trials(self.trials)
 
     def set_mode(self, mode: str, by: str | None = "you", ids: list[str] | None = None,
-                 whole: bool = False, bars: float | None = None) -> None:
+                 bars: float | None = None) -> None:
         """Start Living or Music. Peter, 18 Oct: nothing changes that he didn't change, so a
-        light he switched off stays off (All on is the way back). by "you" (held and learned): on the lights that
-        are on or in the show, bringing back any he set to a colour of his own. by "house": on the lights in the
-        show; whole (All on, letting the house decide again) also takes back the ones he set to his own colour.
-        by None: a restart, on the lights that were in the show (ids). bars: the house changing the mode by itself
+        light he switched off stays off (All on is the way back). On the lights in the show (with no show running,
+        by "you" or a restart: the lights that are on), by "you" (held and learned) or "house" alike: a light he set by hand keeps
+        his colour and his brightness (Phase 3, decision 1); give_back is the one way back. ids: these lights instead
+        (give_back; by None: a restart, on the lights that were in the show). bars: the house changing the mode by itself
         (what's on changed): the room glides from what it shows over this many bars of the music, eased, with the
         show it leaves still playing underneath (otherwise the quick glide in, EFFECT_FADE_IN)."""
         if mode not in MODES:
@@ -1899,10 +1914,10 @@ class Desk:
         if by == "you":
             self.house.chose("mode", mode, self.house.hearing.situation)
         if ids is None:
-            if by == "house" and not whole:
+            if self.run is not None or by == "house":
                 ids = self.run_lights
-            else:
-                ids = [i for i in self._all_ids() if i in self.run_lights or self.lights[i].state.on]
+            else:                                       # nothing running: the show starts on the lights that are on
+                ids = [i for i in self._all_ids() if self.lights[i].state.on]
         ids = [i for i in self._all_ids() if i in ids]
         if not ids:
             if by == "you":
@@ -1913,9 +1928,6 @@ class Desk:
         # (Peter, 29 Oct: "Whenever a light is turned on, it should automatically be set the same as whatever the
         # rest of the lights are doing").
         ids = [i for i in self._all_ids() if i in ids or not self.lights[i].state.on]
-        if by == "you" or whole:                        # the look again, whole: its own level on every light
-            for i in ids:
-                self.lights[i].trim = 1.0
         now = time.monotonic()
         old = self.run if bars else None
         k = 1.0 if old is None else max(0.0, min(1.0, self.run_glide(now)))
@@ -2105,8 +2117,8 @@ class Desk:
     # --- the house -----------------------------------------------------------------------------
 
     def mode_whole(self) -> bool:
-        """Is the mode running on every light that's on (none set to a colour of his own)?"""
-        return self.run is not None and all(i in self.run_lights for i in self._all_ids() if self.lights[i].state.on)
+        """Is the mode running on every light that's on, none set by hand (hand_set)?"""
+        return self.run is not None and not self.hand_set()
 
     def house_name(self, what: str, value) -> str:
         """A choice's name as the phone shows it."""
@@ -2180,9 +2192,9 @@ class Desk:
         if self.house.on:
             self.house.all_on(self)
             if self.run is None or not self.mode_whole():
-                self.set_mode(self.mode or "living", by="house", whole=True)   # (the house hasn't heard what's on yet)
+                self.give_back()                       # (the house hasn't heard what's on yet)
         elif self.mode:
-            self.set_mode(self.mode)
+            self.give_back(by="you")                   # the mode again on every light: his choice, held
         else:
             self.set(self._all_ids(), on=True)
         self._changed(self.lights.values())
@@ -2398,7 +2410,7 @@ class Desk:
                 "peak": round(listener.features.input_peak, 1), "clipping": listener.features.clipping},
             "mode": {"name": self.mode,
                      "living": describe_living(self._hour(), self.day, self.palette if is_white(self.palette) else None),
-                     "held": sorted(set(self._all_ids()) - self.run_lights) if self.mode and self.run else [],
+                     "held": self.hand_set(),
                      "settings": self.mode_settings, "whitesName": WHITES_NAME,
                      "whites": {m: describe_whites(m) for m in MODES},
                      "sun": sun.describe(self._hour()), "firelightBurn": fire.burn_down(),

@@ -120,6 +120,9 @@ button { font: inherit; color: inherit; }
 .look-meta .dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); }
 .look.active .look-meta { color: var(--accent); }
 .hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.handset { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.handset p { margin: 0; font-size: 13px; }
+.handset-icon { font-size: 15px; }
 .eachlight { margin-top: 8px; }
 .eachlight summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 6px 0; }
 .eachlight ul { list-style: none; margin: 4px 0 0; padding: 0; }

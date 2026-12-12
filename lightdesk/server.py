@@ -534,6 +534,9 @@ async def handle(ws: WebSocket, msg: dict) -> None:
         desk.all_on()
     elif kind == "reset_all":
         desk.reset_all()
+    elif kind == "give_back":
+        ids = msg.get("ids")       # (none: every light set by hand)
+        desk.give_back(ids if isinstance(ids, list) else None)
     elif kind == "house_release":
         desk.house_release(msg.get("what"))
     elif kind == "place_set":

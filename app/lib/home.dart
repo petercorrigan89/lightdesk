@@ -85,8 +85,6 @@ class HomePage extends StatelessWidget {
         listenable: desk,
         builder: (context, _) {
           final d = desk;
-          final m = d.modeName;
-          final held = List<String>.from(d.mode['held'] ?? const []);
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -109,23 +107,16 @@ class HomePage extends StatelessWidget {
                   d.houseRelease();
                   toast(context, 'Back to the house', "It's choosing again, using what it's learned from you.");
                 }),
-              ] else if (held.isNotEmpty) ...[
+              ] else if (d.handSet.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                WideButton(
-                  'Bring back ${held.length == 1 ? d.lightName(held.first) : '${held.length} lights'} set by hand',
-                  height: 40,
-                  onTap: () {
-                    d.setMode(m!);
-                    toast(context, 'Back to ${modeNames[m]}', 'Every light follows ${modeNames[m]} again.');
-                  },
-                ),
+                HandSetNote(desk: d),
               ],
               const SizedBox(height: 10),
               Expanded(child: NowPanel(desk: d)),
               if (d.anyLit || d.recordingNow) ...[
                 const SizedBox(height: 10),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (d.anyLit) SmallButton('Reset all', onTap: d.resetAll),
+                  if (d.anyLit) SmallButton('Reset all', onTap: () => confirmResetAll(context, d)),
                   if (d.anyLit && d.recordingNow) const SizedBox(width: 10),
                   // While record tonight is on: note this moment, so the replay can jump straight to it.
                   if (d.recordingNow)
@@ -554,6 +545,52 @@ class PowerButton extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// Reset all asks first (D-13): it clears every hand setting, so a stray tap shouldn't.
+Future<void> confirmResetAll(BuildContext context, Desk d) async {
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: C.sheet,
+      title: Text('Reset all?', style: display(18)),
+      content: Text('Every light goes back to the show and hand settings are cleared.', style: body(14)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('Cancel', style: body(14, color: C.ink))),
+        TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text('Reset all', style: body(14, weight: FontWeight.w700, color: C.accent))),
+      ],
+    ),
+  );
+  if (yes == true) d.resetAll();
+}
+
+/// The lights set by hand while a mode runs (Desk.handSet), and one tap that gives them all back to the show. Shown
+/// only when there are some, in words with a hand sign, never by colour alone.
+class HandSetNote extends StatelessWidget {
+  final Desk desk;
+  const HandSetNote({super.key, required this.desk});
+  @override
+  Widget build(BuildContext context) {
+    final held = desk.handSet;
+    if (held.isEmpty) return const SizedBox.shrink();
+    final n = held.length;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(15), border: Border.all(color: C.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.pan_tool_outlined, size: 18, color: C.ink),
+          const SizedBox(width: 8),
+          Expanded(child: Text(n == 1 ? '1 light set by hand: ${desk.lightName(held.first)}' : '$n lights set by hand', style: body(13))),
+        ]),
+        const SizedBox(height: 8),
+        WideButton('Give back to the show', height: 40, onTap: () {
+          desk.giveBack();
+          toast(context, 'Back to the show', 'Every light follows ${modeNames[desk.modeName] ?? 'the show'} again.');
+        }),
+      ]),
     );
   }
 }

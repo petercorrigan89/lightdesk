@@ -53,6 +53,10 @@ class _ModePageState extends State<ModePage> {
             ScopeBrightness(desk: d),
             const SizedBox(height: 8),
             Why(why[m]!),
+            if (running && m == 'music' && d.handSet.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              HandSetNote(desk: d),
+            ],
             if (!running) ...[
               const SizedBox(height: 10),
               WideButton('Start ${modeNames[m]}', primary: true, onTap: () => d.setMode(m)),

@@ -339,16 +339,15 @@ class _HandPageState extends State<HandPage> {
           final kelvin = (l['kelvin'] as num? ?? cc.whiteDefault).toInt();
           final perStep = math.max(1, cc.whiteMax - cc.whiteMin) / 100;   // the dial runs 0-100 across the desk's range
           final on = ids.any((i) => d.light(i)?['on'] == true);
-          final held = List<String>.from(d.mode['held'] ?? const []);
-          final isHeld = ids.any(held.contains);
+          final isHeld = ids.any(d.handSet.contains);
           final m = d.modeName;
           final inShow = (d.running?['lights'] as List?)?.any(ids.contains) ?? false;
           return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 40), children: [
             PageHead(back: 'The room', title: widget.name, note: inShow ? 'following ${modeNames[m]}' : 'set by hand'),
             const SizedBox(height: 6),
             Why(inShow
-                ? 'Change anything here and ${ids.length > 1 ? 'these bulbs stay' : 'it stays'} as you set ${ids.length > 1 ? 'them' : 'it'} until you choose a mode again.'
-                : 'This light stays as you set it until you choose a mode again.'),
+                ? 'Change anything here and ${ids.length > 1 ? 'these bulbs stay' : 'it stays'} as you set ${ids.length > 1 ? 'them' : 'it'} until you give ${ids.length > 1 ? 'them' : 'it'} back to the show.'
+                : 'This light stays as you set it until you give it back to the show.'),
             for (final i in ids)
               if (d.light(i)?['health'] is Map) ...[
                 const SizedBox(height: 10),
@@ -446,9 +445,9 @@ class _HandPageState extends State<HandPage> {
             ],
             if (m != null && isHeld) ...[
               const SizedBox(height: 12),
-              WideButton('Give the lights set by hand back to ${modeNames[m]}', onTap: () {
-                d.setMode(m);
-                toast(context, 'Back to the show', 'Every light follows ${modeNames[m]} again.');
+              WideButton('Give back to the show', onTap: () {
+                d.giveBack(ids);
+                toast(context, 'Back to the show', '${ids.length > 1 ? 'They follow' : 'It follows'} ${modeNames[m]} again.');
                 Navigator.of(context).maybePop();
               }),
             ],

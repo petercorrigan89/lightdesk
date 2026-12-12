@@ -22,7 +22,7 @@ class DeskHouse(DeskCase):
         json.dumps(self.desk.snapshot())      # everything in it can go to the phone
 
     def test_house_changes_arent_yours(self):
-        self.desk.set_mode("music", by="house", whole=True)
+        self.desk.give_back(mode="music")      # the house's Music on every light
         self.desk.house.hearing.situation = "quiet"
         self.desk.house.decide(self.desk)
         self.assertEqual(self.desk.mode, "living")
