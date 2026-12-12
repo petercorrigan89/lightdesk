@@ -177,8 +177,7 @@ class Boss:
 
     def show_output(self, show: Show, light, now: float) -> Output:
         """What a show gives this light, at the master fader."""
-        gain = self.desk.gain()
-        show.engine.out_scale[light.id] = light.trim * gain   # (its real top, for the beat's headroom)
+        gain = self.desk.gain()   # (every light's real top is on the engine already: Desk.begin_frame)
         rgb, level = show.output(light.id, now, light.profile.latency)
         kelvin = show.engine.white(light.id)
         level *= light.trim                           # set by hand: its share of the look (above 1: brighter)

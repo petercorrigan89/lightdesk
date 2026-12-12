@@ -307,8 +307,12 @@ class MusicKeepsTheLevel(OnAClock):
                 self.doCleanups()                                         # a fresh desk, clock and all
                 self.setUp()
                 self.as_light, self.phase = True, phase
-                if day:
-                    self.hour = 15.0
+                # The hour is the test's own, not the sun's: 21:00 at night, when the evening's look is dim enough
+                # that no palette's peaks reach the light's top. Earlier in the evening (sunset + 3 h on a winter's
+                # day, 19:17) Living is still bright enough that velvet-night's dark colours would need peaks past
+                # full, and the cap stops them there by design. At an hour that moved with the date and the
+                # machine's zone, this test passed or failed with them.
+                self.hour = 15.0 if day else 21.0
                 _, _, _, music_level = self.into_music(palette)
                 room = self.at_switch
                 self.assertLessEqual(music_level, room, (palette, phase, room, music_level))      # never brighter

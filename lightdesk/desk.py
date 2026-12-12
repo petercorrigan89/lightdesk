@@ -461,6 +461,12 @@ class Desk:
             lap(None)
             self.house_frame(now)
             lap("house")
+        # Every light's real top, once for the frame and before any light is drawn: Music's room scale and the beat's
+        # headroom read the whole room, so no light's frame depends on which lights were drawn before it.
+        tops = self.light_tops()
+        for show in (self.run, self.run_prev):
+            if show is not None:
+                show.engine.out_scale = dict(tops)
         if f is not None and f.active:
             lap(None)
             for show in (self.run, self.run_prev):
@@ -1477,6 +1483,12 @@ class Desk:
         colours the bar is the master, and its 100 is the most it shows."""
         return self.master >= 100 and self.lift > 1.0 and self._own_level_look() is not None
 
+    def light_tops(self) -> dict[str, float]:
+        """Each light's real top, as a share of the look's level: its trim x the master's gain (gain). Set on the
+        running shows' engines once a frame (begin_frame) and when a show starts (Engine.out_scale)."""
+        gain = self.gain()
+        return {light.id: light.trim * gain for light in self.lights.values()}
+
     def gain(self) -> float:
         """What the look's levels are multiplied by before each light stops at 100%: the master (0-1), and above the
         look's own level his lift."""
@@ -1959,6 +1971,7 @@ class Desk:
         engine.flow.night_deep = self.mode_settings["music"]["night_deep"]
         engine.director.set_trials(self.trials)
         engine.set_layout(self._layout(ids), path=self.order, centre=self.room.centre())
+        engine.out_scale = self.light_tops()   # every light's top from its first frame, even one drawn before the next
         self.run = Show(engine, now)
         self._plain_glide(now, EFFECT_FADE_IN)
         if old is not None:                             # the house's own change: over bars, the old show playing on

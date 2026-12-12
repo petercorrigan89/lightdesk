@@ -118,7 +118,7 @@ class OnTheDesk(unittest.TestCase):
             e.update(100.0 + i * 0.02, feat())
         light = next(iter(self.desk.lights.values()))
         light.trim = 2.0
-        self.desk.boss.show_output(self.desk.run, light, 106.0)
+        self.desk.begin_frame(106.0, house=False)   # the frame's start gives the engine every light's top
         self.assertAlmostEqual(e.out_scale[light.id], 2.0 * self.desk.gain())   # the desk tells the engine its scale
         e.motion.set_mode("together", "Peak", 0.0)
         e.motion.prev_mode, e.motion.strength = "together", 1.0
@@ -128,6 +128,18 @@ class OnTheDesk(unittest.TestCase):
         loose = max(e._beat(light.id, 106.0 + i * 0.02, 0.0, d, 40.0) for i in range(400))
         self.assertLessEqual(tight, 100.0 / (2.0 * self.desk.gain()) / 40.0 + 1e-6)
         self.assertGreaterEqual(loose, tight)
+
+    def test_a_new_show_knows_every_lights_top_before_any_is_drawn(self):
+        """Music's room scale is capped by the dimmest light's real top: a new show's first frame must know every
+        light's, not just the ones drawn before it (a deploy's first frame in the evening came out a step dim)."""
+        tops = self.desk.light_tops()
+        self.assertEqual(set(tops), set(self.desk.lights))
+        self.assertEqual(self.e.out_scale, tops)          # at the start, before any frame or draw
+        light = next(iter(self.desk.lights.values()))
+        light.trim = 1.5
+        self.desk.begin_frame(106.0, house=False)
+        self.assertEqual(self.e.out_scale, self.desk.light_tops())   # each frame, before any light is drawn
+        self.assertAlmostEqual(self.e.out_scale[light.id], 1.5 * self.desk.gain())
 
 
 if __name__ == "__main__":
