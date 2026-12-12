@@ -56,7 +56,7 @@ jobs:
 
   python-tests-slow:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20     # Claude's pick: about twice the measured job on GitHub, 10 min (see the pull request)
+    timeout-minutes: 50     # Claude's pick: over twice the measured job on GitHub, 22-23 min (runs 49034766307, 49036944780)
     env:
       TZ: America/Los_Angeles
     steps:
