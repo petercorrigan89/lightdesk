@@ -22,36 +22,37 @@ void main() {
   });
 
   test('whites are each named with their kelvin, and offered in Music too', () {
+    // The desk sends its white looks for every mode (Desk state "whites"); "Through the day" is folded into Follows
+    // the sun (Peter, 11 Dec 2026), so Follows the sun is the one white looks are topped up with.
+    final whites = [
+      {'id': 'white-soft', 'name': 'Soft white', 'kelvin': 2500, 'about': 'Soft', 'swatches': ['#ffa257']},
+      {'id': 'white-sun', 'name': 'Follows the sun', 'kelvin': null, 'now': 4800, 'about': 'Sun', 'swatches': ['#fff']},
+    ];
     final d = deskWith({
       'mode': {
-        'whites': {
-          'living': [
-            {'id': 'whites', 'name': 'Through the day', 'kelvin': null, 'about': 'Follows the day', 'swatches': ['#ffb46b']},
-            {'id': 'white-soft', 'name': 'Soft white', 'kelvin': 2500, 'about': 'Soft', 'swatches': ['#ffa257']},
-            {'id': 'white-sun', 'name': 'Follows the sun', 'kelvin': null, 'now': 4800, 'about': 'Sun', 'swatches': ['#fff']},
-          ],
-        },
+        'whites': {'living': whites, 'music': whites},
       },
       'palettes': [
         {'id': 'turrell', 'name': 'Turrell', 'category': 'Light and colour', 'swatches': ['#d72f92']},
+        {'id': 'kusama', 'name': 'Kusama', 'category': 'Light and colour', 'swatches': ['#e03030']},
       ],
     });
     final names = d.paletteOptions('living').map(Desk.paletteLabel).toList();
-    expect(names, ['Through the day', 'Soft white · 2500 K', 'Follows the sun', 'Turrell']);
+    expect(names, ['Soft white · 2500 K', 'Follows the sun', 'Turrell', 'Kusama']);
     expect(d.palette('living', 'white-sun')?['now'], 4800);
     // Most used palettes are topped up with colour palettes, not every white.
-    expect(d.usedPalettes('living').map((p) => p['id']), ['whites', 'turrell']);
+    expect(d.usedPalettes('living').map((p) => p['id']), ['white-sun', 'turrell', 'kusama']);
     // Most used (Peter, 9 Nov 2026): what the desk counted most on the lights, whites too, then topped up. Worked out
     // again when a screen opens (refreshUsedPalettes).
     d.refreshUsedPalettes();
     d.state['paletteUse'] = [
-      {'id': 'white-sun', 'minutes': 300},
+      {'id': 'turrell', 'minutes': 300},
       {'id': 'gone', 'minutes': 200},
-      {'id': 'turrell', 'minutes': 40},
+      {'id': 'white-sun', 'minutes': 40},
     ];
-    expect(d.usedPalettes('living').map((p) => p['id']), ['white-sun', 'turrell', 'whites']);
-    // Every palette in every mode (Peter, 7 Nov 2026); a desk that sends no Music whites still offers its one.
-    expect(d.paletteOptions('music').map((p) => p['id']), ['whites', 'turrell']);
+    expect(d.usedPalettes('living').map((p) => p['id']), ['turrell', 'white-sun', 'kusama']);
+    // Every palette in every mode (Peter, 7 Nov 2026): Music offers the white looks too.
+    expect(d.paletteOptions('music').map((p) => p['id']), ['white-soft', 'white-sun', 'turrell', 'kusama']);
     expect(d.palette('living', 'white-soft')?['category'], 'Whites');
   });
 
@@ -60,7 +61,7 @@ void main() {
       'mode': {
         'whites': {
           'living': [
-            {'id': 'whites', 'name': 'Through the day', 'kelvin': null, 'swatches': ['#ffb46b']},
+            {'id': 'white-soft', 'name': 'Soft white', 'kelvin': 2500, 'swatches': ['#ffa257']},
             {'id': 'white-sun', 'name': 'Follows the sun', 'kelvin': null, 'swatches': ['#fff']},
           ],
         },
@@ -90,14 +91,20 @@ void main() {
     // ... and keeps it after he taps back to one in the list.
     on('p1');
     expect(ids(), ['white-sun', 'p1', 'p2', 'p3', 'p4', 'p9']);
-    // Opening the screen again works the order out afresh.
+    // Opening the screen again works the order out afresh, topped up with colour palettes (Soft white isn't one).
     d.refreshUsedPalettes();
-    expect(ids(), ['p2', 'p6', 'white-sun', 'p1', 'whites', 'p3']);
+    expect(ids(), ['p2', 'p6', 'white-sun', 'p1', 'p3', 'p4']);
   });
 
-  test('an older desk still offers its one white', () {
-    final d = deskWith({'mode': {'whitesName': {'living': 'Daylight'}}, 'palettes': []});
-    expect(d.paletteOptions('living').single['name'], 'Daylight');
+  test('a mode the desk sends no whites for offers just its palettes, with no made-up white', () {
+    // The app's old stand-in white ("whites", named from whitesName) is retired with Through the day (11 Dec 2026).
+    final d = deskWith({
+      'mode': {'whitesName': {'living': 'Daylight'}},
+      'palettes': [
+        {'id': 'turrell', 'name': 'Turrell', 'category': 'Light and colour', 'swatches': ['#d72f92']},
+      ],
+    });
+    expect(d.paletteOptions('living').map((p) => p['id']), ['turrell']);
   });
 
   test('your colours come first, then the library by family', () {
