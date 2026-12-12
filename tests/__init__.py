@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from lightdesk import fire, housefiles, sun
+from lightdesk import clock, fire, housefiles, sun
 from lightdesk.live import local      # this computer: the same answer the desk's own interlock (live.py) uses
 
 os.environ["LIGHTDESK_NO_ALERTS"] = "1"
@@ -30,11 +30,12 @@ os.environ[housefiles.ENV] = str(HOUSE)
 atexit.register(shutil.rmtree, HOUSE, ignore_errors=True)
 
 # Every test runs on one winter's day in the house's own time zone (Pacific time, with its summer time, so a test that
-# asks about a June day gets June's clock), whatever the computer's date and zone, so a test's sunset, and every hour
-# worked out from it ("three hours after sunset"), is the same everywhere. Before this a test's evening moved with the
-# date and the computer's zone (Linux runners keep Pacific, Windows ones fall back to UTC): a test could pass on one
-# and fail on another. The same fakes as tests/helpers.py's pin_time_zone and pin_wall_clock, which a test uses to
-# move either and which build on these.
+# asks about a June day gets June's clock), whatever the computer's date and zone: the desk's clock (lightdesk/clock.py),
+# the sun's local times and its guess at where the house is when no place is set, and the fire's day. So a test's
+# sunset, and every hour worked out from it ("three hours after sunset"), is the same everywhere. Before this a test's
+# evening moved with the date and the computer's zone (Linux runners keep Pacific, Windows ones fall back to UTC): a
+# test could pass on one and fail on another. tests/helpers.py's pin_time_zone and pin_wall_clock, which a test uses to
+# move the zone or the clock, build on these.
 
 
 class _Pacific(datetime.tzinfo):
@@ -49,9 +50,20 @@ class _Pacific(datetime.tzinfo):
     def dst(self, dt):
         if dt is None:
             return datetime.timedelta(0)
-        wall = dt.replace(tzinfo=None)
-        summer = self._sunday(wall.year, 3, 2) <= wall < self._sunday(wall.year, 11, 1)
+        wall, end = dt.replace(tzinfo=None), self._sunday(dt.year, 11, 1)
+        repeated = end - datetime.timedelta(hours=1) <= wall < end      # 1:00-2:00 that night comes twice: the second
+        summer = self._sunday(wall.year, 3, 2) <= wall < end and not (repeated and dt.fold)    # (fold) is standard
         return datetime.timedelta(hours=1 if summer else 0)
+
+    def fromutc(self, dt):
+        """A UTC time (as Python hands it over: in this zone's tzinfo) as the house's clock reads it, decided in UTC so
+        the hour the clocks go back is read right both times round (the default fromutc reads it as summer time twice)."""
+        utc = dt.replace(tzinfo=None)
+        start = self._sunday(utc.year, 3, 2) + datetime.timedelta(hours=8)       # 2:00 standard time, in UTC
+        end = self._sunday(utc.year, 11, 1) + datetime.timedelta(hours=7)        # 2:00 summer time, in UTC
+        summer = start <= utc < end
+        local = dt + datetime.timedelta(hours=-7 if summer else -8)
+        return local.replace(fold=1) if end <= utc < end + datetime.timedelta(hours=1) else local
 
     def utcoffset(self, dt):
         return datetime.timedelta(hours=-8) + self.dst(dt)
@@ -64,11 +76,21 @@ HOUSE_ZONE = _Pacific()
 HOUSE_DAY = datetime.date(2026, 12, 11)
 
 
-class _HouseZone(sun.datetime):
-    def astimezone(self, tz=None):
-        if tz is None and self.tzinfo is None:          # a local clock time (sun.local_moment): the house's
-            return self.replace(tzinfo=HOUSE_ZONE)
-        return super().astimezone(HOUSE_ZONE if tz is None else tz)
+def in_zone(base: type, zone: datetime.tzinfo) -> type:
+    """`base` (a datetime class) with `zone` as the computer's local zone: what it reads as the local time now, and
+    what a local clock time (no zone, as sun.local_moment makes) is in. The one zone fake: the house's below, and
+    tests/helpers.py's pin_time_zone. Built on whatever `base` already fakes (pin_wall_clock's pinned time, say)."""
+
+    class InZone(base):
+        @classmethod
+        def now(cls, tz=None):
+            return super().now(zone).replace(tzinfo=None) if tz is None else super().now(tz)
+
+        def astimezone(self, tz=None):
+            local = self.replace(tzinfo=zone) if self.tzinfo is None else self
+            return local if tz is None and self.tzinfo is None else super(InZone, local).astimezone(zone if tz is None else tz)
+
+    return InZone
 
 
 class _HouseDay(datetime.date):
@@ -77,7 +99,14 @@ class _HouseDay(datetime.date):
         return cls(HOUSE_DAY.year, HOUSE_DAY.month, HOUSE_DAY.day)
 
 
-sun.datetime, sun.date, fire.date = _HouseZone, _HouseDay, _HouseDay
+def _house_place() -> dict:
+    """sun.guess_place as a computer in the house's zone works it out: the middle of the zone's standard time."""
+    hours = HOUSE_ZONE.utcoffset(datetime.datetime(HOUSE_DAY.year, 1, 1)) / datetime.timedelta(hours=1)
+    return {"lat": 40.0, "lon": hours * 15, "name": None}
+
+
+clock.datetime, sun.datetime = in_zone(clock.datetime, HOUSE_ZONE), in_zone(sun.datetime, HOUSE_ZONE)
+sun.date, fire.date, sun.guess_place = _HouseDay, _HouseDay, _house_place
 
 
 class _NoRealLights(socket.socket):

@@ -14,6 +14,7 @@ from unittest import mock
 import numpy as np
 
 from lightdesk import clock, desk as desk_mod, fire, housefiles, sun
+from tests import in_zone
 from lightdesk.files import wait_saved, wait_saved_to_memory
 from lightdesk.audio import Features
 from lightdesk.colour import from_kelvin, rgb_many
@@ -109,17 +110,12 @@ def pin_wall_clock(add_cleanup, hour: float, day: date = date(2026, 11, 8)) -> W
 
 
 def pin_time_zone(add_cleanup, utc_hours: float) -> None:
-    """The sun reads local time as `utc_hours` from UTC (a fixed offset), whatever zone the computer is in, until
-    add_cleanup runs, so the sun checks give the same answer on any computer. It and pin_wall_clock each build on the
+    """The desk's clock and the sun read local time as `utc_hours` from UTC (a fixed offset), whatever zone the computer
+    is in, until add_cleanup runs, so the sun checks give the same answer on any computer. (The sun's guess at where the
+    house is stays the house's own, from tests/__init__.py.) It and pin_wall_clock each build on the
     other's fake, so both can be used, in either order. The sun's and the fire's cached days are
     cleared on the way in and out, so nothing worked out in another zone is kept."""
     zone = timezone(timedelta(hours=utc_hours))
-
-    class InZone(sun.datetime):
-        def astimezone(self, tz=None):
-            if tz is None and self.tzinfo is None:          # a local clock time (sun.local_moment): in the pinned zone
-                return self.replace(tzinfo=zone)
-            return super().astimezone(zone if tz is None else tz)
 
     def clear_caches():
         for module in (sun, fire):
@@ -127,11 +123,12 @@ def pin_time_zone(add_cleanup, utc_hours: float) -> None:
                 if callable(getattr(f, "cache_clear", None)):
                     f.cache_clear()
 
-    p = mock.patch.object(sun, "datetime", InZone)
     clear_caches()
-    p.start()
     add_cleanup(clear_caches)
-    add_cleanup(p.stop)
+    for module in (clock, sun):
+        p = mock.patch.object(module, "datetime", in_zone(module.datetime, zone))
+        p.start()
+        add_cleanup(p.stop)
 
 
 class SteppedClock:

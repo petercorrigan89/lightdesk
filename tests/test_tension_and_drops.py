@@ -141,6 +141,16 @@ class OnTheDesk(unittest.TestCase):
         self.assertEqual(self.e.out_scale, self.desk.light_tops())   # each frame, before any light is drawn
         self.assertAlmostEqual(self.e.out_scale[light.id], 1.5 * self.desk.gain())
 
+    def test_a_new_shows_tops_are_its_own_modes(self):
+        """The master's lift counts in Living (the bar is the room's real level) but not in Music with colours: a
+        new show's first tops are worked out in its own mode, not the one it replaces (a frame lifted 2x otherwise)."""
+        self.desk.set_mode("living")
+        self.desk.set_master(200, by="test")
+        lifted = self.desk.gain()
+        self.desk.set_mode("music")
+        self.assertNotAlmostEqual(self.desk.gain(), lifted)      # (the test means something: the lift has gone)
+        self.assertEqual(self.desk.run.engine.out_scale, self.desk.light_tops())
+
 
 if __name__ == "__main__":
     unittest.main()

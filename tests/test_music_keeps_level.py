@@ -298,27 +298,30 @@ class MusicKeepsTheLevel(OnAClock):
         Living's colours drifted to a quarter of the palette apart from one palette to the next (audit, 5 Dec: Music
         anchored to the palette's start sat 0.75-1.05 of Living by where the drift was), the three the audit measured
         among them, and every fourth by day, where Music's peaks reach full: there the scale stops at the cap
-        (Engine._room, manager's call (a)), and Music sits under the room, by the cap's own margin, not the floor's."""
+        (Engine._room, manager's call (a)), and Music sits under the room, by the cap's own margin, not the floor's. Every
+        evening palette at 19:15 and at 21:00: early on the cap can stop velvet-night's peaks too, and the floor still holds."""
+        # The hours are the test's own, not the sun's (at an hour that moved with the date and the computer's zone,
+        # this test passed or failed with them): by day 15:00; in the evening 19:15, about three hours after a
+        # winter's sunset, still bright enough that velvet-night's dark colours would need peaks past full, so the
+        # cap stops them, by less than the floor; and 21:00 at night, dim enough that no palette's peaks reach the top.
         audited = {"jam-band": 0.25, "velvet-night": 0.5, "stardust": 0.5}
         for n, palette in enumerate(p["id"] for p in PALETTES):
             phase = audited.get(palette, (0.0, 0.25, 0.5, 0.75)[n % 4])
             day = n % 4 == 3 and palette not in audited       # (Claude's pick: 15:00, the afternoon, sun high)
-            with self.subTest(palette=palette, phase=phase, day=day):
-                self.doCleanups()                                         # a fresh desk, clock and all
-                self.setUp()
-                self.as_light, self.phase = True, phase
-                # The hour is the test's own, not the sun's: 21:00 at night, when the evening's look is dim enough
-                # that no palette's peaks reach the light's top. Earlier in the evening (sunset + 3 h on a winter's
-                # day, 19:17) Living is still bright enough that velvet-night's dark colours would need peaks past
-                # full, and the cap stops them there by design. At an hour that moved with the date and the
-                # machine's zone, this test passed or failed with them.
-                self.hour = 15.0 if day else 21.0
-                _, _, _, music_level = self.into_music(palette)
-                room = self.at_switch
-                self.assertLessEqual(music_level, room, (palette, phase, room, music_level))      # never brighter
-                e = self.desk.run.engine
-                cap = min(e._real_top(i) for i in e.positions if i not in e.echo) / e.level
-                if e._room() >= cap - 1e-9:                               # Music's peaks at full: under, by the cap
-                    self.assertTrue(day, (palette, phase, "capped at 20:20"))
-                    continue
-                self.assertGreaterEqual(music_level, ROOM_FLOOR * room, (palette, phase, room, music_level))
+            for hour in (15.0,) if day else (19.25, 21.0):
+                with self.subTest(palette=palette, phase=phase, hour=hour):
+                    self.doCleanups()                                     # a fresh desk, clock and all
+                    self.setUp()
+                    self.as_light, self.phase = True, phase
+                    self.hour = hour
+                    _, _, _, music_level = self.into_music(palette)
+                    room = self.at_switch
+                    self.assertLessEqual(music_level, room, (palette, phase, hour, room, music_level))  # never brighter
+                    e = self.desk.run.engine
+                    cap = min(e._real_top(i) for i in e.positions if i not in e.echo) / e.level
+                    capped = e._room() >= cap - 1e-9                      # Music's peaks at the light's full
+                    self.assertFalse(capped and hour == 21.0, (palette, phase, "capped at 21:00"))
+                    if capped and day:                                    # by day: under, by the cap's margin
+                        continue
+                    # In the evening, capped or not, Music sits at the room's level: its floor holds too.
+                    self.assertGreaterEqual(music_level, ROOM_FLOOR * room, (palette, phase, hour, room, music_level))

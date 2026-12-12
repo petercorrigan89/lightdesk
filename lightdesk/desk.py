@@ -1971,7 +1971,6 @@ class Desk:
         engine.flow.night_deep = self.mode_settings["music"]["night_deep"]
         engine.director.set_trials(self.trials)
         engine.set_layout(self._layout(ids), path=self.order, centre=self.room.centre())
-        engine.out_scale = self.light_tops()   # every light's top from its first frame, even one drawn before the next
         self.run = Show(engine, now)
         self._plain_glide(now, EFFECT_FADE_IN)
         if old is not None:                             # the house's own change: over bars, the old show playing on
@@ -1980,6 +1979,9 @@ class Desk:
         self.run_lights = set(ids)
         self.mode = mode
         self.active_look = None
+        # Every light's top from the new show's first frame, even one drawn before the next (begin_frame): worked out
+        # once it is the running show in its mode, since the master's lift counts only in some modes (gain).
+        engine.out_scale = self.light_tops()
         listener.start()
         self._changed([self.lights[i] for i in ids])
 
