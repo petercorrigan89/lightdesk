@@ -16,7 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).absolute().parent.parent))
 
 from lightdesk import fire, housefiles, sun  # noqa: E402
-from lightdesk.scenes import DAY_DEFAULTS, living_targets  # noqa: E402
+from lightdesk.fire import LEVELS  # noqa: E402
+from lightdesk.scenes import living_targets  # noqa: E402
 
 
 def lights() -> tuple[dict, dict]:
@@ -60,8 +61,8 @@ def main() -> None:
     times = sorted([("03:00 (embers)", 3.0), ("dawn (morning fire)", dawn), ("sunrise", rise), ("noon", 12.0), ("sunset", set_), ("sunset + 30 min", set_ + 0.5), ("sunset + 1 h", set_ + 1),
                     ("21:00", 21.0), ("23:00", 23.0), ("01:00", 25.0)], key=lambda t: t[1])
     print(f"Follows the sun on {day}, at {lat}, {lon}: sunrise {sun.clock(rise)}, sunset {sun.clock(set_)}.")
-    print(f"His levels: day {DAY_DEFAULTS['day']:.0%}, evening {DAY_DEFAULTS['evening']:.0%}, "
-          f"night {DAY_DEFAULTS['night']:.0%} (the defaults; the desk uses his saved ones). Before the master fader.\n")
+    print(f"His levels: day {LEVELS['day']:.0%}, evening {LEVELS['evening']:.0%}, "
+          f"night {LEVELS['night']:.0%} (the defaults; the desk uses his saved ones). Before the master fader.\n")
     for label, hour in times:
         daylight, lit, burn, _ = fire.state(hour, day)
         print(f"== {label} ({sun.clock(hour)}): daylight {daylight:.2f}, firelit {lit:.2f}, burned down {burn:.2f}")

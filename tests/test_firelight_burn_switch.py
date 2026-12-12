@@ -118,7 +118,7 @@ class SaysWhatItDoes(OnAClock):
 
     def test_the_looks_list_says_it_too(self):
         def about():
-            return next(w["about"] for w in describe_whites("living") if w["id"] == "white-fire")
+            return next(w["about"] for w in describe_whites() if w["id"] == "white-fire")
         fire.set_burn_down(False)
         self.assertIn("Steady", about())
         fire.set_burn_down(True)

@@ -16,7 +16,7 @@ from lightdesk import fire, sun
 from lightdesk.colour import rgb_many, xyz_many
 from lightdesk.engine import Engine
 from lightdesk.zones import fixture_zones
-from lightdesk.scenes import DAY_DEFAULTS, describe_living, living_targets
+from lightdesk.scenes import describe_living, living_targets
 from tests.helpers import DeskCase, PLACE
 
 DAY = date(2026, 10, 19)            # the day firelight was asked for: sunset 18:13 at the tests' PLACE
@@ -30,21 +30,21 @@ class AtPlace(unittest.TestCase):
         self.rise, self.set = sun.sun_times(DAY)
 
     def at(self, hour, mount="wall", day=None):
-        return fire.living(hour, mount, day or DAY_DEFAULTS, when=DAY)
+        return fire.living(hour, mount, day or fire.LEVELS, when=DAY)
 
 
 class ByDay(AtPlace):
     def test_brightest_round_midday_at_his_day_level(self):
         noon = max(self.at(h / 4)[0] for h in range(40, 60))
-        self.assertAlmostEqual(noon, 100 * DAY_DEFAULTS["day"] * 0.8, delta=1.0)      # the lamps' day share
-        self.assertAlmostEqual(self.at(13.2, "ceiling")[0], 100 * DAY_DEFAULTS["day"], delta=1.0)
+        self.assertAlmostEqual(noon, 100 * fire.LEVELS["day"] * 0.8, delta=1.0)      # the lamps' day share
+        self.assertAlmostEqual(self.at(13.2, "ceiling")[0], 100 * fire.LEVELS["day"], delta=1.0)
 
     def test_easing_down_through_the_afternoon_with_the_sun(self):
         levels = [self.at(h)[0] for h in (13.5, 14.5, 15.5, 16.5, 17.5)]
         self.assertEqual(levels, sorted(levels, reverse=True))
         self.assertGreater(levels[0] - levels[-1], 10)
         # His day level is the top: half of it gives half the light at midday.
-        half = dict(DAY_DEFAULTS, day=0.45, evening=0.3)
+        half = dict(fire.LEVELS, day=0.45, evening=0.3)
         self.assertAlmostEqual(self.at(13.2, "wall", half)[0], 0.5 * self.at(13.2)[0], delta=0.5)
 
     def test_warmth_as_before_by_day(self):
@@ -53,7 +53,7 @@ class ByDay(AtPlace):
 
     def test_follows_the_sun_not_the_clock(self):
         # At 19:30 in midsummer the sun is still up: daylight white. In October it's firelight by then.
-        june = fire.living(19.5, "wall", DAY_DEFAULTS, when=date(2026, 6, 21))
+        june = fire.living(19.5, "wall", fire.LEVELS, when=date(2026, 6, 21))
         self.assertGreater(june[1], 3000)
         self.assertLess(self.at(19.5)[1], 2000)
 
@@ -71,7 +71,7 @@ class Sunset(AtPlace):
         self.assertTrue(1700 <= k <= 1950, k)                         # firelight, ~1850 K: deep amber-orange
         r, g, b = fire.fire_rgb(k)
         self.assertEqual((r, b), (255, 0))
-        self.assertAlmostEqual(lv, 100 * DAY_DEFAULTS["evening"], delta=2)
+        self.assertAlmostEqual(lv, 100 * fire.LEVELS["evening"], delta=2)
         ceiling = self.at(self.set + 1.0, "ceiling")[0]
         self.assertTrue(0.2 * lv < ceiling < 0.45 * lv, ceiling)      # the ceilings low, about a third, still on
         self.assertGreater(self.at(self.set + 1.0, "floor")[0], 0.8 * lv)
@@ -81,7 +81,7 @@ class Sunset(AtPlace):
             prev = None
             for i in range(24 * 120 + 1):
                 h = i / 120                                            # every 30 s
-                cur = [fire.living(h, m, DAY_DEFAULTS, when=day) for m in MOUNTS.values()]
+                cur = [fire.living(h, m, fire.LEVELS, when=day) for m in MOUNTS.values()]
                 if prev:
                     for (l0, k0), (l1, k1) in zip(prev, cur):
                         self.assertLess(abs(l1 - l0), 1.0, (day, h))
@@ -89,7 +89,7 @@ class Sunset(AtPlace):
                 prev = cur
 
     def test_ceilings_stay_when_he_turned_the_layering_off(self):
-        flat = dict(DAY_DEFAULTS, overhead=False)
+        flat = dict(fire.LEVELS, overhead=False)
         lv = fire.living(self.set + 1.5, "ceiling", flat, overhead=False, when=DAY)[0]
         self.assertGreater(lv, 30)
 
@@ -101,13 +101,13 @@ class Embers(AtPlace):
         kelvins = [self.at(h)[1] for h in hours]
         self.assertEqual(levels, sorted(levels, reverse=True))
         self.assertEqual(kelvins, sorted(kelvins, reverse=True))      # dimmer and redder
-        self.assertAlmostEqual(levels[-1], 100 * DAY_DEFAULTS["night"], delta=0.5)   # his night level
+        self.assertAlmostEqual(levels[-1], 100 * fire.LEVELS["night"], delta=0.5)   # his night level
 
     def test_every_light_is_given_the_same_fire(self):
         """The bar and the bulbs get one fire colour whatever their mount; each light's own profile then makes it
         look that colour (calibration 20261125: at 23:30 the bar was asked for 255,36,0 and the bulbs 255,49,0)."""
         for h in (self.set + 0.5, self.set + 1.0, 21.0, 23.5):
-            kelvins = {m: fire.living(h, m, DAY_DEFAULTS)[1] for m in ("wall", "floor", "ceiling", "table")}
+            kelvins = {m: fire.living(h, m, fire.LEVELS)[1] for m in ("wall", "floor", "ceiling", "table")}
             self.assertEqual(len(set(kelvins.values())), 1, (h, kelvins))
         bar, sconce = (living_targets({"bar": "floor", "sconce": "wall"}, 23.5)[k] for k in ("bar", "sconce"))
         self.assertEqual(bar.kelvin, sconce.kelvin)
@@ -118,7 +118,7 @@ class Embers(AtPlace):
         self.assertLess(g, 55)
         c = living_targets({"c": "ceiling"}, 23.5, look="white-sun")["c"]
         self.assertTrue(c.on)                                            # the ceilings stay on, low, as embers
-        self.assertAlmostEqual(c.exact, 100 * DAY_DEFAULTS["night"] * 0.33, delta=0.5)
+        self.assertAlmostEqual(c.exact, 100 * fire.LEVELS["night"] * 0.33, delta=0.5)
         self.assertLess(c.kelvin, 1000)
 
     def test_a_low_morning_fire_before_sunrise(self):
@@ -168,7 +168,7 @@ class BurnFollowsTheSun(AtPlace):
             if dawn - fire.REKINDLE_HOURS >= fire.EARLIEST_REKINDLE:
                 self.assertAlmostEqual(self.burn(dawn, day), fire.MORNING_BURN, delta=0.02)   # a morning fire by dawn
             self.assertLess(fire.state(rise + 0.75, day)[1], 0.05)       # daylight soon after sunrise
-            levels = [fire.living(h, "wall", DAY_DEFAULTS, when=day)[0] for h in np.arange(3.0, rise + 1.0, 0.25)]
+            levels = [fire.living(h, "wall", fire.LEVELS, when=day)[0] for h in np.arange(3.0, rise + 1.0, 0.25)]
             self.assertEqual(levels, sorted(levels))                    # embers -> morning fire -> daylight
         # Built up by the sun, not the clock: December's later dawn rekindles later than October's.
         self.assertGreater(dawns[date(2026, 12, 21)], dawns[DAY])
@@ -183,10 +183,10 @@ class CeilingsStayOn(AtPlace):
         for day in (DAY, date(2026, 6, 21), date(2026, 12, 21)):
             _, set_ = sun.sun_times(day)
             for h in np.arange(set_, 24 + 4.0, 0.25):
-                lv, k = fire.living(h % 24, "ceiling", DAY_DEFAULTS, when=day)
+                lv, k = fire.living(h % 24, "ceiling", fire.LEVELS, when=day)
                 self.assertGreater(lv, 3.5, (day, h))                  # clearly on, even as embers
-            lit = [fire.living(h, "ceiling", DAY_DEFAULTS, when=day)[0] for h in np.arange(set_ + 1.2, 23.9, 0.25)]
-            self.assertLess(max(lit), 0.45 * fire.living(set_ + 1.2, "wall", DAY_DEFAULTS, when=day)[0])   # lamps lead
+            lit = [fire.living(h, "ceiling", fire.LEVELS, when=day)[0] for h in np.arange(set_ + 1.2, 23.9, 0.25)]
+            self.assertLess(max(lit), 0.45 * fire.living(set_ + 1.2, "wall", fire.LEVELS, when=day)[0])   # lamps lead
 
 
 class Words(AtPlace):
@@ -409,9 +409,9 @@ class Flicker(unittest.TestCase):
         self.assertGreater(ember_lit.max(axis=1).max() - ember_lit.mean(), 0.1)  # the odd flare
 
     def test_other_whites_and_music_untouched(self):
-        self.e.configure(white_look="whites", now=0.0)
-        self.hour = 23.5                                             # Through the day goes to 2000 K late
-        self.assertLess(self.e.white("w1"), 2200)                    # still a white, as before
+        self.e.configure(white_look="white-candle", now=0.0)
+        self.hour = 23.5
+        self.assertEqual(self.e.white("w1"), 2200)                   # still a white, as before
         self.assertIsNone(self.e.lamp_fire("lamps", 0.0))
         self.e.configure(white_look="white-warm", now=0.0)
         self.assertIsNone(self.e.lamp_fire("lamps", 0.0))

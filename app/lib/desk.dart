@@ -400,25 +400,15 @@ class Desk extends ChangeNotifier {
   List<J> paletteOptions(String m) {
     final out = <J>[];
     final whites = (mode['whites'] as Map?)?[m] as List?;
-    if (whites != null) {
-      for (final w in whites.map((e) => Map<String, dynamic>.from(e as Map))) {
-        out.add({
-          'id': w['id'],
-          'name': w['name'],
-          'category': 'Whites',
-          'mood': w['about'],
-          'kelvin': w['kelvin'],
-          'now': w['now'],
-          'swatches': w['swatches'],
-        });
-      }
-    } else {
+    for (final w in (whites ?? const []).map((e) => Map<String, dynamic>.from(e as Map))) {
       out.add({
-        'id': 'whites',
-        'name': (mode['whitesName'] ?? const {})[m] ?? 'Whites',
+        'id': w['id'],
+        'name': w['name'],
         'category': 'Whites',
-        'mood': 'True whites that follow the time of day',
-        'swatches': ['#ffb46b', '#ffd9a8', '#fff1dc', '#ffd9a8'],
+        'mood': w['about'],
+        'kelvin': w['kelvin'],
+        'now': w['now'],
+        'swatches': w['swatches'],
       });
     }
     return out..addAll(palettes);
@@ -476,7 +466,7 @@ class Desk extends ChangeNotifier {
     }
     for (final p in opts) {
       if (ids.length >= usedShown) break;
-      if (p['category'] == 'Whites' && p['id'] != 'whites') continue; // topped up with colour palettes, not every white
+      if (p['category'] == 'Whites' && p['id'] != 'white-sun') continue; // topped up with colour palettes, not every white
       if (!ids.contains(p['id'])) ids.add(p['id'] as String);
     }
     return ids;

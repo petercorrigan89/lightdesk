@@ -51,8 +51,12 @@ def assert_same_colour(tc: unittest.TestCase, a, b, msg=None) -> None:
 
 
 def assert_same_output(tc: unittest.TestCase, a, b, msg=None) -> None:
-    """Two Outputs alike: every field exactly, except the unrounded colour (assert_same_colour)."""
+    """Two Outputs alike: every field exactly, except the unrounded colour (assert_same_colour) and the unrounded
+    level (exact: a path light's drift to its night floor settles by float noise from one frame to the next)."""
     assert_same_colour(tc, a.rgb, b.rgb, msg)
+    if a.exact is not None and b.exact is not None:
+        tc.assertAlmostEqual(a.exact, b.exact, delta=1e-9, msg=msg)
+        a, b = dataclasses.replace(a, exact=None), dataclasses.replace(b, exact=None)
     tc.assertEqual(dataclasses.replace(a, rgb=None), dataclasses.replace(b, rgb=None), msg)
 
 
@@ -337,9 +341,9 @@ class FakeDesk:
 
     def __init__(self):
         self.mode = "living"
-        self.mode_settings = {"living": {"palette": "whites"},
+        self.mode_settings = {"living": {"palette": "white-sun"},
                               "music": {"palette": "velvet-bloom", "vibe": "auto"}}
-        self.palette = "whites"               # (the real desk has one palette for every mode)
+        self.palette = "white-sun"             # (the real desk has one palette for every mode)
         self.master = 80
         self.sun_test = None                   # (no Follows-the-sun test run has the room)
         self.calls = []

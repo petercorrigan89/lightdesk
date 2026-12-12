@@ -431,11 +431,8 @@ function paletteOptions(mode) {
   const m = state.mode || {};
   const out = [];
   const whites = (m.whites || {})[mode];
-  if (whites) {
-    for (const w of whites) out.push({ id: w.id, name: w.kelvin ? `${w.name} · ${w.kelvin} K` : w.name, category: "Whites",
-      mood: w.about, swatches: w.swatches });
-  } else out.push({ id: "whites", name: (m.whitesName || {})[mode] || "Whites", category: "Whites",
-    mood: "True whites that follow the time of day", swatches: ["#ffd9a8", "#fff1dc", "#ffb46b"] });
+  for (const w of whites || []) out.push({ id: w.id, name: w.kelvin ? `${w.name} · ${w.kelvin} K` : w.name,
+    category: "Whites", mood: w.about, swatches: w.swatches });
   return out.concat(state.palettes || []);
 }
 

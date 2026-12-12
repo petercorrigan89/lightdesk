@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import math
 
-from .palettes import late_night
+from . import fire
 from .perception import clamp01, lerp
 
 GROOVE_DEADBAND = 0.35      # the groove's lean moves only when the music has moved this far from where it is
@@ -60,7 +60,7 @@ class ColourPlan:
         bar = mn.bar if mn.bar is not None else 0
         beat = song.beat_period()
         if self.late is None:
-            self.late = late_night(self.hour_fn())            # (read once, as the lights come on)
+            self.late = fire.lateness(self.hour_fn())            # (read once, as the lights come on)
         key = (bar, song.section, song.drops)
         if key != self._at:
             self._at = key

@@ -197,18 +197,57 @@ def fire_kelvin(burn: float) -> float:
     return lerp(FIRE_K, EMBER_K, ease(burn))
 
 
+# Living's levels as Peter sets them (0-1): by day, in the evening (at sunset), late at night (the fire burned down
+# to embers), and whether the ceilings drop back after dark ("overhead"). Saved as the desk's "day" settings.
+LEVELS = {"day": 0.90, "evening": 0.60, "night": 0.12, "overhead": True}
+# How each kind of light sits in the room by day and late at night (share of the room's level): the lamps at eye
+# level carry the room after dark, as lighting designers layer a home at night.
+LAYERS = {"ceiling": (1.0, 0.35), "wall": (0.8, 1.0), "floor": (0.6, 0.8), "table": (0.8, 1.0)}
+
+
+def clean_levels(d: dict | None) -> dict:
+    """His levels from the phone or the saved file, each checked; anything else (the old evening warmth dial) is let go."""
+    out = dict(LEVELS)
+    for k, v in (d or {}).items():
+        if k == "overhead":
+            out[k] = bool(v)
+        elif k in LEVELS and isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[k] = round(clamp01(float(v)), 3)
+    return out
+
+
+def lateness(hour: float, when: date | None = None) -> float:
+    """How late it is (0-1), by the sun where the house is: 0 by day, rising to 0.5 from just before sunset to dusk
+    as the fire comes in, on to 1 as it burns down to embers; in the morning back down through the rekindled fire
+    (0.7) to 0 as the sun comes up. The one measure of "late" (the layering, the path lights, the cool whites, the
+    palettes): it moves with the seasons, as the sun does."""
+    _, fire, burn, _ = state(hour, when)
+    return fire * (1 + burn) / 2
+
+
+def _levels(day: dict, daylight: float, burn: float) -> tuple[float, float]:
+    """The room's level (0-100, before each light's share) by daylight, and by firelight as it burns down."""
+    return 100 * lerp(day["evening"], day["day"], daylight), 100 * lerp(day["evening"], day["night"], ease(burn))
+
+
+def room_level(hour: float, day: dict, when: date | None = None) -> float:
+    """The room's level (0-100, before each light's share) at this hour, for his levels: his daytime level round
+    midday, easing to his evening level at sunset, then down to his late-night level as the fire burns down."""
+    daylight, fire, burn, _ = state(hour, when)
+    lit, firelit = _levels(day, daylight, burn)
+    return lerp(lit, firelit, fire)
+
+
 def living(hour: float, mount: str, day: dict, overhead: bool = True, when: date | None = None,
            look: str = "sun") -> tuple[float, float]:
     """A light's level (0-100) and colour (kelvin; under 2200 a fire colour, fire_rgb) in Living, for his day
     settings (levels 0-1: day, evening, night). look: "sun" or "fire" (look_state)."""
     daylight, fire, burn, k_sun = look_state(hour, look, when)
-    day_share = {"ceiling": 1.0, "wall": 0.8, "floor": 0.6, "table": 0.8}.get(mount, 0.8)
-    lit = 100 * lerp(day["evening"], day["day"], daylight) * day_share
-    b = ease(burn)
+    day_share = LAYERS.get(mount, LAYERS["wall"])[0]
+    lit, firelit = _levels(day, daylight, burn)
     fresh, embers = FIRE_SHARE.get(mount, FIRE_SHARE["wall"])
-    share = lerp(fresh, embers, b) if overhead else day_share
-    firelit = 100 * lerp(day["evening"], day["night"], b) * share
-    return lerp(lit, firelit, fire), lerp(k_sun, fire_kelvin(burn), fire)
+    share = lerp(fresh, embers, ease(burn)) if overhead else day_share
+    return lerp(lit * day_share, firelit * share, fire), lerp(k_sun, fire_kelvin(burn), fire)
 
 
 def fire_rgb(kelvin: float) -> tuple[float, float, float]:

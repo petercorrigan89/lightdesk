@@ -1,7 +1,7 @@
 """Living's levels and whites, which the engine (engine.py) builds Living and Music on.
 
-Living follows the time of day: bright and neutral by day, warmer and lower into the evening, a low warm
-glow late at night (research on light and sleep: warm and dim after dark). Through the evening the
+Living follows the sun where the house is (fire.py): bright by day, lower into the evening, a low glow late at
+night (research on light and sleep: warm and dim after dark), at the hours the sun sets and rises in each season. Through the evening the
 overhead lights drop back first while the lamps at eye level carry the room, as lighting designers layer
 a home at night.
 """
@@ -9,44 +9,26 @@ from dataclasses import dataclass
 
 from . import clock, fire, sun
 
-# Through the day: (hour, how warm 0 neutral .. 1 the warmest, where the level sits). Between points it glides
-# smoothly. A level is ("day", "evening" or "night", share) for that setting, or two of them blended: the
-# curve keeps its shape whatever Peter sets the three levels to.
-DAY = [
-    (0.0, 1.00, ("night",)), (5.0, 1.00, ("night",)), (6.5, 0.72, ("night", "day", 23 / 78)),
-    (8.0, 0.40, ("night", "day", 58 / 78)), (11.0, 0.00, ("day",)), (14.0, 0.00, ("day",)),
-    (17.0, 0.40, ("evening", "day", 0.5)), (19.0, 0.64, ("evening",)), (21.0, 0.80, ("night", "evening", 30 / 48)),
-    (22.5, 0.92, ("night", "evening", 13 / 48)), (24.0, 1.00, ("night",)),
-]
-NEUTRAL = 4500            # the day's white, in kelvin
-# Living through the day, as Peter sets it (0-1). These defaults are the day curve the desk always had.
-DAY_DEFAULTS = {"day": 0.90, "evening": 0.60, "night": 0.12, "warmth": 0.70, "overhead": True}
-# How each kind of light sits in the room by day and by night (share of the room's level).
-LAYERS = {"ceiling": (1.0, 0.35), "wall": (0.8, 1.0), "floor": (0.6, 0.8), "table": (0.8, 1.0)}
-
-# The palettes that are white light (every mode; Music runs the look with the music on top). "whites" is the white that moves:
-# it follows the time of day. The others are one white each, a colour temperature and a feel:
-#   Living: the white stays put while the brightness still follows the day (the evening and late-night levels,
-#           the ceilings dropping back), times the look's level ("level": Candle is a low glow). Bright is the
+# The palettes that are white light (every mode; Music runs the look with the music on top). Follows the sun and
+# Firelight move with the sun and the fire; the others are one white each, a colour temperature and a feel:
+#   Living: the white stays put while the brightness still follows the sun (fire.room_level: the evening and
+#           late-night levels, the ceilings dropping back), times the look's level ("level": Candle is a low glow). Bright is the
 #           exception: every light at the daytime level, any time, ceilings up.
 # The brightness the house sets (the master) goes on top, as always, so the house still runs the room and
 # Peter can always override it. Follows the sun is the exception: it sets the brightness itself, and the house
 # leaves the master at full under it (house.SUN_LEVEL); his own master still goes on top.
 # From the research (docs/research/lighting-knowledge.md sections 5 and 9, light-and-colour-research.html part 4):
 # - Warm when dim (Kruithof; practice at home levels, about 2400-2700 K): Candle and Soft white are the low,
-#   warm ones, so they sit lower than the day curve (level 0.55 and 0.8).
+#   warm ones, so they sit lower than the room's level (0.55 and 0.8).
 # - Bright by day, dim and warm in the evening (Brown et al. 2022, the sleep consensus: from about three hours
 #   before bed, little light at the eye and less blue): the cool whites (Neutral, Cool white, Daylight) ease
-#   towards 3000 K late at night, as the day curve itself warms. Bright doesn't: it's for seeing.
+#   towards 3000 K as it gets late (fire.lateness), as the fire itself warms the room. Bright doesn't: it's for seeing.
 # - "Don't make a room too dim for what you're doing" (the solid part of Kruithof): Bright keeps the daytime
 #   level all evening.
 # - The bulbs (Athom WLED) make these with their real white LEDs (2700 to 6500 K: their colour profile), so they're clean whites;
 #   warmer whites (Candle, down to 2200 K, the range every look stays in) come from their colour LEDs plus the
 #   warm white, and the light bar and lamps can only mix them from RGB, a little tinted.
-WHITES_NAME = {"living": "Through the day", "music": "Through the day"}
 WHITE_LOOKS = {
-    "whites": {"name": None, "kelvin": None, "level": 1.0,
-               "about": "Follows the time of day: bright and neutral by day, warm and low at night"},
     # Follows the real sun where the house is (sun.py, fire.py): brightness and warmth follow the sun's height by
     # day; from sunset the room becomes firelit and burns down to embers through the evening (Peter, 19 Oct 2026).
     "white-sun": {"name": "Follows the sun", "kelvin": None, "level": 1.0, "sun": True,
@@ -85,11 +67,6 @@ NAMED_WHITES = [(look["name"], look["kelvin"]) for look in WHITE_LOOKS.values() 
 EVENING_KELVIN = 3000     # where the cool whites ease to late at night
 
 
-def late_amount(night: float) -> float:
-    """How late it is, 0 until about 20:30 and 1 from 22:30 to 5:00 (from the day curve's night value)."""
-    return clamp01((night - 0.7) / 0.22)
-
-
 def _now_hour() -> float:
     return clock.hour()
 
@@ -124,11 +101,19 @@ def level_look(mode: str | None, pid) -> str | None:
     return fire_look(pid) or "level"
 
 
-def white_name(pid: str, mode: str = "living") -> str:
-    look = WHITE_LOOKS.get(pid)
-    if look is None:
-        return ""
-    return look["name"] or WHITES_NAME.get(mode, "Whites")
+def white_name(pid) -> str:
+    look = WHITE_LOOKS.get(pid or "")
+    return "" if look is None else look["name"]
+
+
+# White looks since folded into another (Peter, 11 Dec 2026: "Through the day" is now Follows the sun). A saved
+# palette or habit that names one loads as the look it became.
+FOLDED_LOOKS = {"whites": "white-sun"}
+
+
+def saved_look(pid):
+    """A palette id from a saved file, with a folded white look as the look it became."""
+    return FOLDED_LOOKS.get(pid, pid) if isinstance(pid, str) else pid
 
 
 # Firelight's "about" with its burn-down switch on (fire.set_burn_down), in place of "steady".
@@ -137,8 +122,8 @@ FIRE_BURNS_ABOUT = ("The room firelit at any hour, burning down with the evening
                     "like torches and the light bar a fire on the wall")
 
 
-def describe_whites(mode: str) -> list[dict]:
-    """The white looks for the phone, in order: id, name, kelvin (None for the one that moves), about, swatches."""
+def describe_whites() -> list[dict]:
+    """The white looks for the phone, in order: id, name, kelvin (None for the sun's looks), about, swatches."""
     from .colour import from_kelvin
     out = []
     for pid, w in WHITE_LOOKS.items():
@@ -149,16 +134,12 @@ def describe_whites(mode: str) -> list[dict]:
                 about = FIRE_BURNS_ABOUT
             kelvins = ([sun.SUN_WHITES[-1][1], 3400, fire.FIRE_K, 1300, fire.EMBER_K] if kind == "sun"   # day .. embers
                        else [fire.fire_kelvin(fire.firelight_burn())])
-            now = round(fire.living(_now_hour(), "wall", DAY_DEFAULTS, look=kind)[1])
+            now = round(fire.living(_now_hour(), "wall", fire.LEVELS, look=kind)[1])
             out.append({"id": pid, "name": w["name"], "kelvin": None, "now": now, "about": about,
                         "swatches": ["#%02x%02x%02x" % tuple(round(c) for c in fire.fire_rgb(k)) for k in kelvins]})
             continue
-        if w["kelvin"] is None:
-            kelvins = [2200, 3200, 4500, 3200]
-        else:
-            kelvins = [w["kelvin"]]
-        out.append({"id": pid, "name": white_name(pid, mode), "kelvin": w["kelvin"], "about": about,
-                    "swatches": ["#%02x%02x%02x" % from_kelvin(k).to_rgb(rounded=True) for k in kelvins]})
+        out.append({"id": pid, "name": w["name"], "kelvin": w["kelvin"], "about": about,
+                    "swatches": ["#%02x%02x%02x" % from_kelvin(w["kelvin"]).to_rgb(rounded=True)]})
     return out
 
 
@@ -170,76 +151,32 @@ class Target:
     exact: float | None = None   # the unrounded level, where it glides finer than whole percent (the fire)
 
 
-def clean_day(d: dict | None) -> dict:
-    """Living's day settings from the phone or the saved file, each checked."""
-    out = dict(DAY_DEFAULTS)
-    for k, v in (d or {}).items():
-        if k == "overhead":
-            out[k] = bool(v)
-        elif k in DAY_DEFAULTS and isinstance(v, (int, float)) and not isinstance(v, bool):
-            out[k] = round(clamp01(float(v)), 3)
-    return out
-
-
-def _warmth_span(warmth: float) -> float:
-    """How far below the day's neutral white the warmest point goes: 500 K at Neutral, 2500 K (2000 K, candle-warm)
-    at the usual 70%, 2700 K (1800 K) at the most."""
-    w = clamp01(warmth)
-    return lerp(500, 2500, w / 0.7) if w <= 0.7 else lerp(2500, 2700, (w - 0.7) / 0.3)
-
-
-def day_curve(hour: float, day: dict | None = None) -> tuple[float, float, float]:
-    """The room's white (kelvin), level (0-100) and how far into the night it is (0 day .. 1 late night), at
-    this hour, for Peter's day settings. Glides between the points of the day."""
-    day = clean_day(day) if day is not None else DAY_DEFAULTS
-    hour %= 24
-
-    def level(spec):
-        if len(spec) == 1:
-            return 100 * day[spec[0]]
-        lo, hi, t = spec
-        return 100 * lerp(day[lo], day[hi], t)
-
-    for (h1, w1, s1), (h2, w2, s2) in zip(DAY, DAY[1:]):
-        if h1 <= hour <= h2:
-            t = (hour - h1) / (h2 - h1) if h2 > h1 else 0
-            t = t * t * (3 - 2 * t)                   # ease in and out, no corners
-            warm = lerp(w1, w2, t)
-            return NEUTRAL - warm * _warmth_span(day["warmth"]), lerp(level(s1), level(s2), t), warm
-    return NEUTRAL - _warmth_span(day["warmth"]), level(DAY[0][2]), 1.0
-
-
-def day_point(hour: float, day: dict | None = None) -> tuple[float, float]:
-    """The room's white (kelvin) and level at this hour."""
-    kelvin, lv, _ = day_curve(hour, day)
-    return kelvin, lv
-
-
 def living_white(hour: float, day: dict | None = None, look: str | None = None) -> tuple[float, float, float]:
-    """Living's white (kelvin), level (0-100) and how far into the night the lights are layered (0-1), for a white
-    look (None or "whites": the day curve as it is)."""
-    kelvin, level, night = day_curve(hour, day)
-    w = WHITE_LOOKS.get(look or "whites", WHITE_LOOKS["whites"])
-    if w.get("bright"):
-        day = clean_day(day) if day is not None else DAY_DEFAULTS
+    """Living's white (kelvin), level (0-100, before each light's share) and how late it is (0-1: how far the lights
+    are layered into the night), for a white look; None: no white look (Living's colours), at the sun's white."""
+    day = fire.clean_levels(day)
+    w = WHITE_LOOKS.get(look or "")
+    if w is not None and w.get("bright"):
         return float(w["kelvin"]), 100 * day["day"], 0.0     # the daytime level all day, every light up
-    if w.get("sun"):
+    if w is not None and w.get("sun"):
         kind = fire_look(look)
         lv, kelvin = fire.living(hour, "wall", day, look=kind)  # the lamps at eye level, which carry the room
         return kelvin, lv, fire.look_state(hour, kind)[1]
-    if w["kelvin"] is not None:
-        kelvin = float(w["kelvin"])
-        if w.get("cool"):
-            kelvin = lerp(kelvin, EVENING_KELVIN, late_amount(night))   # less blue before bed (Brown et al. 2022)
-    return kelvin, level * w["level"], night
+    late, level = fire.lateness(hour), fire.room_level(hour, day)
+    if w is None:
+        return fire.state(hour)[3], level, late
+    kelvin = float(w["kelvin"])
+    if w.get("cool"):
+        kelvin = lerp(kelvin, EVENING_KELVIN, late)          # less blue before bed (Brown et al. 2022)
+    return kelvin, level * w["level"], late
 
 
 def living_targets(lights: dict[str, str], hour: float, day: dict | None = None,
                    look: str | None = None) -> dict[str, Target]:
     """lights: id -> how it's mounted (ceiling, wall, floor, table). Returns each light's white and level. With
-    "overhead" on, the ceilings drop back through the evening and the lamps at eye level carry the room. look:
-    a white look (WHITE_LOOKS) when one is chosen."""
-    day = clean_day(day) if day is not None else DAY_DEFAULTS
+    "overhead" on, the ceilings drop back as it gets late and the lamps at eye level carry the room. look: a white
+    look (WHITE_LOOKS) when one is chosen."""
+    day = fire.clean_levels(day)
     kind = fire_look(look)
     if kind is not None:
         by_mount = {}                                        # the fire's look is per mount: once for each
@@ -247,32 +184,29 @@ def living_targets(lights: dict[str, str], hour: float, day: dict | None = None,
             lv, k = fire.living(hour, mount, day, day["overhead"], look=kind)
             by_mount[mount] = Target(lv > 0, max(1, round(lv)), round(k), lv)
         return {lid: by_mount[mount] for lid, mount in lights.items()}
-    kelvin, level, night = living_white(hour, day, look)
+    kelvin, level, late = living_white(hour, day, look)
     if not day["overhead"]:
-        night = 0.0                                          # every light keeps its daytime share
+        late = 0.0                                           # every light keeps its daytime share
     out = {}
     for lid, mount in lights.items():
-        day_share, night_share = LAYERS.get(mount, (0.8, 1.0))
-        lv = level * (day_share + (night_share - day_share) * night)
+        day_share, night_share = fire.LAYERS.get(mount, fire.LAYERS["wall"])
+        lv = level * (day_share + (night_share - day_share) * late)
         out[lid] = Target(lv >= 4, max(1, round(lv)), round(kelvin))
     return out
 
 
 def describe_living(hour: float, day: dict | None = None, look: str | None = None) -> str:
     w = WHITE_LOOKS.get(look or "")
-    if w is not None and w.get("sun"):
+    if w is None:
+        return "Your colours, the brightness following the sun."
+    if w.get("sun"):
         return fire.describe(hour, look=fire_look(look))
-    if w is not None and w["kelvin"] is not None:
-        if w.get("bright"):
-            return f"{w['name']} at {w['kelvin']} K: every light up, whatever the time."
-        kelvin = round(living_white(hour, day, look)[0])
-        if kelvin != w["kelvin"]:
-            return f"{w['name']}, eased to {kelvin} K for late at night: brightness follows the day."
-        return f"{w['name']} at {w['kelvin']} K: brightness follows the day."
-    kelvin, level = day_point(hour, day)
-    feel = ("candle-warm and low" if kelvin < 2300 else "warm and soft" if kelvin < 2800
-            else "warm" if kelvin < 3300 else "bright and neutral" if kelvin > 4000 else "bright")
-    return f"Following the time of day: {feel} now."
+    if w.get("bright"):
+        return f"{w['name']} at {w['kelvin']} K: every light up, whatever the time."
+    kelvin = round(living_white(hour, day, look)[0])
+    if kelvin != w["kelvin"]:
+        return f"{w['name']}, eased to {kelvin} K as it gets late: brightness follows the sun."
+    return f"{w['name']} at {w['kelvin']} K: brightness follows the sun."
 
 
 def clamp01(x: float) -> float:

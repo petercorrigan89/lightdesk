@@ -199,16 +199,15 @@ class _ModePageState extends State<ModePage> {
       final day = d.mode['day'] as Map?;
       double v(String k, double old) => day == null ? old : ((day[k] as num?) ?? 0) * 100.0;
       final now = day?['now'] as Map?;
-      out.add(Group(title: 'Through the day', note: 'the one thing on a clock, like daylight', children: [
+      out.add(Group(title: 'With the sun', note: 'bright by day, dimmer as it gets late, from the sun where you live', children: [
         Why(d.mode['living'] as String? ?? '', size: 13),
         if (day == null)
-          const NotYet('The day curve is built into this desk. Once the desk takes these settings, they work here.'),
+          const NotYet('The sun levels are built into this desk. Once the desk takes these settings, they work here.'),
         if (now != null) Why('Right now: ${now['level']}% and ${now['kelvin']} K.', size: 12),
         for (final (k, label, old, lo, hi) in const [
           ('day', 'Daytime brightness', 90.0, 'Dim', 'Bright'),
           ('evening', 'Evening brightness', 60.0, 'Dim', 'Bright'),
           ('night', 'Late night', 12.0, 'Barely there', 'Still lit'),
-          ('warmth', 'Evening warmth', 70.0, 'Neutral', 'Candle-warm'),
         ])
           Dial(
             label: label,

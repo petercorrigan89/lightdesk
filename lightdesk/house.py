@@ -53,7 +53,7 @@ from pathlib import Path
 from . import dimmer
 from .beats import DEFAULT_BEAT
 from .files import load_json, save_json
-from .scenes import level_look, sets_brightness
+from .scenes import level_look, saved_look, sets_brightness
 
 log = logging.getLogger("lightdesk")
 
@@ -102,10 +102,10 @@ WAKE_FROM, WAKE_UNTIL = 5, 15
 WAKE_MIN_OFF = 3600       # seconds off, at least
 # Research (docs/research/lighting-knowledge.md section 5, light-and-colour-research.html part 4): warm when dim (Kruithof),
 # bright and daylight-white by day (Brown et al. 2022). Follows the sun gives both: warm before sunrise, easing
-# to daylight as the sun comes up, and the brightness follows Living's day curve (low early, fuller by 8 or 9).
+# to daylight as the sun comes up, and the brightness follows the sun (low early, fuller as it climbs).
 WAKE_PALETTE = HOME_PALETTE
-WAKE_LEVEL = 80           # the master it rises to for a look that doesn't set its own brightness (the day curve
-                          # keeps the room gentle early on)
+WAKE_LEVEL = 80           # the master it rises to for a look that doesn't set its own brightness (the room's
+                          # level, fire.room_level, keeps it gentle early on)
 SUN_LEVEL = 100           # Follows the sun: the master the house leaves on, so the sun's curve is the brightness (dim
                           # at dawn with the morning fire, brighter with the sun); waking rises to it
 KEPT_LEVEL = "The level you had, kept when what's on changed"   # a house switch kept the brightness
@@ -305,6 +305,9 @@ class Habits:
                             and (r["what"] != "brightness" or (isinstance(r["value"], (int, float))
                                                                and math.isfinite(r["value"])))
                             and _known(r)]
+        for r in self.records:
+            if r["what"] == "palette":
+                r["value"] = saved_look(r["value"])     # a folded white look as the look it became
 
     def note(self, what: str, ctx: str, band: str, value, when: float | None = None) -> None:
         when = time.time() if when is None else when

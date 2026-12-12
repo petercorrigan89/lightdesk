@@ -44,8 +44,8 @@ from .looks import EFFECT_FADE_OUT, Fade, Look, LookStore
 from .colournames import NIGHT_SAFE
 from .palettes import PaletteStore
 from .pixels import DESCRIPTIONS as BAR_ABOUT
-from .scenes import (DAY_DEFAULTS, WHITES_NAME, clean_day, day_curve, describe_living, describe_whites, fire_look,
-                     is_white, level_look, living_targets, living_white, white_name as look_name)
+from .scenes import (describe_living, describe_whites, fire_look, is_white, level_look, living_targets, living_white,
+                     saved_look, white_name as look_name)
 from .zones import fixture_zones
 from .vibes import BAR_PATTERNS, BUILT_IN as BUILT_IN_VIBES, ROOM_PATTERNS, VibeBook, clean as clean_vibe
 
@@ -89,7 +89,7 @@ def live_shown_path(state_path: Path) -> Path:
 
 # Where each mode starts (all changeable on the phone).
 MODE_DEFAULTS = {
-    "living": {"palette": "whites", "excitement": 0.15, "background": 0.7},
+    "living": {"palette": "white-sun", "excitement": 0.15, "background": 0.7},
     "music": {"palette": "velvet-bloom", "excitement": 0.5, "background": 0.0,
               "vibe": "auto", "lean": "groove", "freedom": 0.25, "flow": False, "night_deep": True},
 }
@@ -346,7 +346,7 @@ class Desk:
         self.vibe_trying: dict | None = None
         self.trying_by = None                  # the page shaping it: when it closes, the room goes back
         # Living through the day, as Peter sets it (scenes.py).
-        self.day = clean_day(None)
+        self.day = fire.clean_levels(None)
         # The house: chooses the mode, palette, vibe and brightness itself, from what it hears, the time
         # of day and Peter's habits (house.py). Anything he changes by hand is his until the situation changes.
         self.house = House(config_path.parent / "habits.json", clock.real_hour)   # (the real clock: clock.py)
@@ -977,7 +977,7 @@ class Desk:
                 self.role_settings["pins"] = {i: v for i, v in o["pins"].items() if isinstance(v, str)}
             self.role_settings["fluidity"] = _finite(o.get("fluidity"), 0, 1)
         self.vibes.load(s.get("vibes"))
-        self.day = clean_day(s.get("day") if isinstance(s.get("day"), dict) else None)
+        self.day = fire.clean_levels(s.get("day") if isinstance(s.get("day"), dict) else None)   # (an old evening warmth dial let go)
         sun.set_place(s.get("place"))
         fire.set_burn_down(s.get("firelight_burn") is True)
         saved_modes = s.get("mode_settings") if isinstance(s.get("mode_settings"), dict) else {}
@@ -993,7 +993,7 @@ class Desk:
                         if x is not None:
                             self.mode_settings[m][k] = x
                     elif v[k] is None or isinstance(v[k], str):
-                        self.mode_settings[m][k] = v[k]
+                        self.mode_settings[m][k] = saved_look(v[k]) if k == "palette" else v[k]
         music = self.mode_settings["music"]
         if not self.palettes.get(music["palette"]):
             music["palette"] = MODE_DEFAULTS["music"]["palette"]
@@ -1553,7 +1553,7 @@ class Desk:
         else:                                  # what an engine for this mode would be given
             every = self._mounts()
             rs = self._room_settings(lit)
-            night = day_curve(hour, self.day)[2] if mode == "living" else None
+            night = fire.lateness(hour) if mode == "living" else None
             t = living_targets({i: every[i] for i in lit}, hour, self.day, look)
 
             def level(i):                      # (the one hall rule, with this mode's rooms)
@@ -1818,7 +1818,7 @@ class Desk:
         whites = is_white(s["palette"])
         cfg = {"mode": mode, "whites": whites, "white_look": s["palette"] if whites else None,
                "colours": self.palettes.rgbs(s["palette"]) or list(NIGHT_SAFE),
-               "palette_name": pal["name"] if pal else look_name(s["palette"], mode) or WHITES_NAME.get(mode, ""),
+               "palette_name": pal["name"] if pal else look_name(s["palette"]),
                "excitement": s["excitement"], "background": s["background"],
                "day": self.day}
         if mode == "music":
@@ -2029,7 +2029,7 @@ class Desk:
         self.house.chose("mode", None, None)
         self._changed([])
 
-    # --- shaping vibes and the day curve -------------------------------------
+    # --- shaping vibes and the sun levels -------------------------------------
 
     def _retune(self, mode: str | None = None) -> None:
         """A running show picks up changed settings at once (its mode's, or whichever is running)."""
@@ -2087,9 +2087,9 @@ class Desk:
         self._changed([])
 
     def set_day(self, **values) -> None:
-        """Living through the day: day, evening, night (levels 0-1), warmth (0 neutral .. 1 candle-warm) and
-        overhead (the ceilings drop back at night). Applies at once."""
-        self.day = clean_day({**self.day, **{k: v for k, v in values.items() if v is not None}})
+        """Living through the day: day, evening, night (levels 0-1) and overhead (the ceilings drop back at night).
+        Applies at once."""
+        self.day = fire.clean_levels({**self.day, **{k: v for k, v in values.items() if v is not None}})
         self._retune("living")
         self._changed([])
 
@@ -2112,7 +2112,7 @@ class Desk:
         kelvin, level, night = living_white(self._hour(), self.day, self.palette if is_white(self.palette) else None)
         return {**self.day, **_faders(self.day, DAY_LEVELS),
                 "now": {"kelvin": round(kelvin), "level": dimmer.shown(level), "night": round(night, 2)},
-                "defaults": {**DAY_DEFAULTS, **_faders(DAY_DEFAULTS, DAY_LEVELS)}}
+                "defaults": {**fire.LEVELS, **_faders(fire.LEVELS, DAY_LEVELS)}}
 
     # --- the house -----------------------------------------------------------------------------
 
@@ -2126,7 +2126,7 @@ class Desk:
             return MODE_NAMES.get(value, str(value))
         if what == "palette":
             if is_white(value):
-                return look_name(value, self.mode or "living")
+                return look_name(value)
             pal = self.palettes.get(value) if value else None
             return pal["name"] if pal else str(value)
         if what == "vibe":
@@ -2296,7 +2296,7 @@ class Desk:
             mode = s.get("mode") if s.get("mode") in MODES else "music"
             pid = saved[mode].get("palette") if isinstance(saved.get(mode), dict) else None
             colour = saved["music"].get("palette") if isinstance(saved.get("music"), dict) else None
-        pid, colour = (v if isinstance(v, str) else None for v in (pid, colour))
+        pid, colour = (saved_look(v) if isinstance(v, str) else None for v in (pid, colour))
         default = MODE_DEFAULTS["music"]["palette"]
         self.colour_palette = colour if colour and not is_white(colour) and self.palettes.get(colour) else default
         self.palette = pid if is_white(pid) or (pid and self.palettes.get(pid)) else self.colour_palette
@@ -2411,8 +2411,8 @@ class Desk:
             "mode": {"name": self.mode,
                      "living": describe_living(self._hour(), self.day, self.palette if is_white(self.palette) else None),
                      "held": self.hand_set(),
-                     "settings": self.mode_settings, "whitesName": WHITES_NAME,
-                     "whites": {m: describe_whites(m) for m in MODES},
+                     "settings": self.mode_settings,
+                     "whites": dict.fromkeys(MODES, describe_whites()),
                      "sun": sun.describe(self._hour()), "firelightBurn": fire.burn_down(),
                      "vibes": {"auto": VIBE_NAMES["auto"], **self.vibes.names()},
                      "vibeHints": {**VIBE_HINTS, **{v: f"Yours, shaped from {self.vibes.name(m['from'])}."

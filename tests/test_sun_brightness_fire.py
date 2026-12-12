@@ -18,7 +18,7 @@ from lightdesk import fire, sun
 from lightdesk.files import wait_saved
 from lightdesk.audio import Features
 from lightdesk.house import GLIDE_BARS, SUN_LEVEL, WAKE_LEVEL, House
-from lightdesk.scenes import DAY_DEFAULTS, describe_living, living_targets, sets_brightness
+from lightdesk.scenes import describe_living, living_targets, sets_brightness
 from tests.helpers import DeskCase, FakeDesk, MUSIC, PLACE, QUIET
 
 DAY = date(2026, 10, 24)
@@ -112,7 +112,7 @@ class HouseBrightness(unittest.TestCase):
         self.assertEqual(self.desk.master, 80)
 
     def test_his_brightness_holds_is_learned_and_never_edits_the_curve(self):
-        day_before = dict(DAY_DEFAULTS)
+        day_before = dict(fire.LEVELS)
         for _ in range(3):
             self.now += 3600
             self.desk.set_master(55)
@@ -125,7 +125,7 @@ class HouseBrightness(unittest.TestCase):
         self.settle()
         self.assertEqual(self.desk.master, 55)             # the habit (the fake desk: the level he saw is the master;
                                                            # the real desk turns it into one, test_room_level.Habits)
-        self.assertEqual(DAY_DEFAULTS, day_before)
+        self.assertEqual(fire.LEVELS, day_before)
 
     def test_a_test_tool_is_neither_held_nor_learned(self):
         from lightdesk import desk as desk_mod

@@ -76,7 +76,7 @@ class ChaseOnTheBeat(DeskCase):
 class WhitesHoldThroughTheSong(DeskCase):
     def test_a_beatless_breakdown_keeps_the_music_on_the_look(self):
         d = self.desk
-        d.tune_mode("music", palette="whites", vibe="hype", by="test")
+        d.tune_mode("music", palette="white-warm", vibe="hype", by="test")
         d.set_mode("music")
         eng = d.run.engine
         self.assertTrue(eng._over_look())
@@ -101,7 +101,7 @@ class WhitesHoldThroughTheSong(DeskCase):
     def test_talk_after_the_song_lets_the_look_back(self):
         """Talk or a TV after the song is never silent, so the hold is counted in bars: the look comes back."""
         d = self.desk
-        d.tune_mode("music", palette="whites", vibe="hype", by="test")
+        d.tune_mode("music", palette="white-warm", vibe="hype", by="test")
         d.set_mode("music")
         eng = d.run.engine
         t = 0.0

@@ -7,18 +7,17 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from lightdesk import desk as desk_mod
+from lightdesk import desk as desk_mod, fire
 from lightdesk.files import wait_saved
 from lightdesk.colour import to_oklab
 from lightdesk.gels import MORE_COLOURS
 from lightdesk.colournames import COLOURS
 from lightdesk.palettes import COLOUR_GROUPS, PALETTES, PaletteStore, colour_group, library, short_name
-from lightdesk.scenes import WHITE_LOOKS, day_curve, living_targets
+from lightdesk.scenes import FOLDED_LOOKS, WHITE_LOOKS, living_targets, saved_look
 from tests.helpers import close_sockets, desk_files, pin_time_zone
 
 ROOT = Path(__file__).resolve().parent.parent
 MOUNTS = {"c": "ceiling", "w": "wall", "f": "floor"}
-DAY_DEFAULTS_NIGHT = 0.12
 
 
 class Library(unittest.TestCase):
@@ -170,15 +169,17 @@ class WhiteLooks(unittest.TestCase):
         self.assertEqual(night["c"].brightness, noon["c"].brightness)   # the ceilings stay up
         self.assertEqual(night["w"].kelvin, 4500)
 
-    def test_through_the_day_is_as_before(self):
-        for hour in (2, 9, 18, 21):
-            self.assertEqual(living_targets(MOUNTS, hour, look="whites"), living_targets(MOUNTS, hour))
-            self.assertEqual(living_targets(MOUNTS, hour, look=None)["w"].kelvin, round(day_curve(hour)[0]))
+    def test_through_the_day_is_folded_into_follows_the_sun(self):
+        """Peter, 11 Dec 2026: one white that moves with the day, Follows the sun; an old pick of Through the day is it."""
+        self.assertNotIn("whites", WHITE_LOOKS)
+        self.assertEqual(FOLDED_LOOKS, {"whites": "white-sun"})
+        self.assertEqual(saved_look("whites"), "white-sun")
+        self.assertEqual(saved_look("white-candle"), "white-candle")
 
     def test_every_look_has_a_name_kelvin_and_feel(self):
         for pid, w in WHITE_LOOKS.items():
             self.assertTrue(w["about"], pid)
-            if pid not in ("whites", "white-sun", "white-fire"):
+            if pid not in ("white-sun", "white-fire"):
                 self.assertTrue(w["name"] and 2200 <= w["kelvin"] <= 6500, pid)
 
 
@@ -240,7 +241,7 @@ class OnTheDesk(unittest.TestCase):
         self.assertIn("Soft white at 2500 K", snap["mode"]["living"])
         self.assertEqual(d.house_name("palette", "white-soft"), "Soft white")
         names = [w["name"] for w in snap["mode"]["whites"]["living"]]
-        self.assertEqual(names[:3], ["Through the day", "Follows the sun", "Firelight"])
+        self.assertEqual(names[:2], ["Follows the sun", "Firelight"])
 
     def test_music_keeps_the_white_then_living_too(self):
         """Every palette in every mode (Peter, 7 Nov 2026): Music runs the white he chose, the music on top."""
@@ -315,7 +316,7 @@ class FollowsTheSun(unittest.TestCase):
         # (Since 19 Oct 2026 the evening is firelight, burning down to embers: tests/test_firelight.py.)
         night = living_targets(MOUNTS, 0.5, look="white-sun")
         self.assertLess(night["w"].kelvin, 1000)                  # embers: deep red-orange
-        self.assertAlmostEqual(night["w"].exact, 100 * DAY_DEFAULTS_NIGHT, delta=0.5)
+        self.assertAlmostEqual(night["w"].exact, 100 * fire.LEVELS["night"], delta=0.5)
         self.assertTrue(night["c"].on)                            # the ceilings stay on, low (Peter, 19 Oct)
         self.assertGreater(living_targets(MOUNTS, 13, look="white-sun")["w"].kelvin, 4000)
 

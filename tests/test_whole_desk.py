@@ -60,13 +60,13 @@ class OldSave(WholeDesk):
 
 class Living(WholeDesk):
     def test_daylight_uses_true_whites(self):
-        self.desk.tune_mode("living", palette="whites")
+        self.desk.tune_mode("living", palette="white-warm")
         self.desk.set_mode("living")
         outs = self.past_fade()
         self.assertTrue(all(o.kelvin for o in outs.values() if o.on), outs["sconceL"])
 
     def in_a_palette(self):
-        self.desk.tune_mode("living", palette="whites")
+        self.desk.tune_mode("living", palette="white-warm")
         self.desk.set_mode("living")
         self.past_fade()
         self.desk.tune_mode("living", palette="monets-water")
@@ -99,18 +99,17 @@ class DayCurve(WholeDesk):
         self.eng.hour_fn = lambda: 13.0
         self.assertEqual(self.eng.home_base("sconceL")[0], round(50 * 0.8))
 
-    def test_late_night_and_evening_warmth(self):
+    def test_late_night_level(self):
         self.eng.hour_fn = lambda: 23.0
         was = self.eng.home_base("sconceL")
-        self.desk.set_day(warmth=1.0, night=0.3)
+        self.desk.set_day(night=0.3)
         now = self.eng.home_base("sconceL")
         self.assertGreater(now[0], was[0])
-        self.assertLess(now[1], was[1])
 
     def test_ceilings_can_stay_up_at_night(self):
         d = self.desk
         self.eng.hour_fn = lambda: 23.0
-        d.set_day(warmth=1.0, night=0.3)
+        d.set_day(night=0.3)
         ceilings = [i for i, m in d._mounts().items() if m == "ceiling" and i in d.run_lights]
         self.assertTrue(ceilings)      # (the script skipped this check if there were none)
         dropped = self.eng.home_base(ceilings[0])[0]
@@ -319,9 +318,9 @@ class AllInOrder(WholeDesk):
         d._load_state()
         d.master = 100
         for step in (
-            lambda: (d.tune_mode("living", palette="whites"), d.set_mode("living")),
+            lambda: (d.tune_mode("living", palette="white-warm"), d.set_mode("living")),
             lambda: d.tune_mode("living", palette="monets-water"),
-            lambda: (d.tune_mode("music", palette="whites"), d.set_mode("music")),
+            lambda: (d.tune_mode("music", palette="white-warm"), d.set_mode("music")),
             lambda: d.set_mode("living"),
             lambda: (d.set_mode("music"), d.tune_mode("music", vibe="hype", excitement=0.8)),
             lambda: d.tune_mode("music", vibe="auto", lean="chill", freedom=0.4, flow=False),

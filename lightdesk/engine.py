@@ -17,8 +17,8 @@ It thinks at every time scale, the way a lighting designer paces a show:
 And it follows the light and colour research (docs/research/light-and-colour-research.html): colour moves before
 brightness, equal-lightness colour for shimmer without flicker, walls and ceilings in different colours
 (coloured shadows), every blend in Oklab, a little extra red in dim light (Purkinje), contrast after the
-eye has adapted, and every change cued by the music, never a clock (Living's day curve is the one clock,
-because daylight is one).
+eye has adapted, and every change cued by the music, never a clock (Living follows the sun, fire.py, the
+one clock, because daylight is one).
 
 Living: light for the day (bright by day, lower into the evening, a low glow late at night, overhead
 lights dropping back first). It reacts only when music is playing, never to talking or typing.
@@ -50,7 +50,7 @@ from .pixels import ISOLUMINANT, NAMES as PIXEL_NAMES, Kit, PixelPatterns
 from .output_stage import Hall
 from .perception import EVEN_GAIN, HOME_LIGHTNESS_FLOOR, Perception
 from .safety import FlashLimit
-from .scenes import WHITE_LOOKS, clean_day, day_curve, fire_look, living_targets
+from .scenes import WHITE_LOOKS, fire_look, living_targets
 from .vibes import BUILT_IN as BUILT_IN_VIBES, DIALS, MAX_COLOURS, NAMES as VIBE_LABELS, ROOM_PATTERNS, VibeBook
 from .sensing import NOTE_NAMES
 from .song import SongReader
@@ -467,11 +467,11 @@ class Engine:
         self.auto = AutoVibe(self.book)
         self.trying: dict | None = None  # a vibe being shaped on the phone, shown before it's saved
         self._dials_memo = None
-        self.day = clean_day(None)       # Living through the day (Peter's settings)
+        self.day = fire.clean_levels(None)   # Living through the day (Peter's levels)
         self.excitement = 0.5
         self.background = 0.0
         self.whites = False
-        self.white_look = "whites"     # which white, while the whites are on (scenes.WHITE_LOOKS)
+        self.white_look = "white-sun"  # which white, while the whites are on (scenes.WHITE_LOOKS)
         self.level = 100.0
         self.colours: list[tuple] = [(255, 160, 60)]
         self.palette_colours: list[tuple] = list(self.colours)   # the room's palette, as set (Music's flow walks colours)
@@ -640,7 +640,7 @@ class Engine:
         if trying != "":
             self.trying = trying
         if day is not None:
-            self.day = clean_day(day)
+            self.day = fire.clean_levels(day)
         if freedom is not None:
             self.auto.freedom = clamp01(float(freedom))
         leaving_white = whites is not None and self.whites and not whites
@@ -1934,8 +1934,8 @@ class Engine:
         return Hall.follow(light_id, level, self.echo, self.night_path, self._path_night())
 
     def _path_night(self) -> float | None:
-        """The day curve's night value while a path light is lit (Living, or Music over Living's look), else None."""
-        return day_curve(self.hour_fn(), self.day)[2] if self.mode == "living" or self._over_look() else None
+        """How late it is (fire.lateness) while a path light is lit (Living, or Music over Living's look), else None."""
+        return fire.lateness(self.hour_fn()) if self.mode == "living" or self._over_look() else None
 
     def _over_look(self) -> bool:
         """Music over a white look (Peter, 7 Nov 2026: "act exactly like it was, and then just add the excitement and

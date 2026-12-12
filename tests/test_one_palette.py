@@ -62,8 +62,8 @@ class OnePalette(unittest.TestCase):
     def test_whites(self):
         d = self.desk
         d.tune_mode("music", palette="turrell")
-        d.tune_mode("living", palette="whites")
-        self.assertEqual(self.shown(), {m: "whites" for m in desk_mod.MODES})   # every palette in every mode
+        d.tune_mode("living", palette="white-sun")
+        self.assertEqual(self.shown(), {m: "white-sun" for m in desk_mod.MODES})   # every palette in every mode
         d.set_mode("music")                               # Music runs the whites, the music on top
         self.assertTrue(d.run.engine.whites)
         d.set_mode("living")                              # and in Living
@@ -96,7 +96,7 @@ class OnePalette(unittest.TestCase):
         (self.path / "state.json").write_text(json.dumps(old), encoding="utf-8")
         d = self.fresh()
         d._load_state()
-        self.assertEqual(self.shown(d), {m: "whites" for m in desk_mod.MODES})
+        self.assertEqual(self.shown(d), {m: "white-sun" for m in desk_mod.MODES})   # Through the day is Follows the sun now
         self.assertEqual(d.colour_palette, "turrell")     # kept as the fallback colour palette
 
     def test_flow_is_off_by_default(self):

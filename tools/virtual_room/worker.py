@@ -573,7 +573,7 @@ class Worker:
         elif kind == "hall_dimmer":
             d.set_hall_dimmer(on=m.get("on"), full=m.get("full"), low=m.get("low"))
         elif kind == "day_set":
-            d.set_day(**{k: m.get(k) for k in ("day", "evening", "night", "warmth", "overhead")})
+            d.set_day(**{k: m.get(k) for k in ("day", "evening", "night", "overhead")})
         elif kind == "vibe_try":           # the vibe being shaped, as the phone app does it (desk.py)
             d.try_vibe(m.get("vibe"), m.get("settings"), m.get("from"))
         elif kind == "vibe_save":          # kept on this room's desk only (its copy of the settings)

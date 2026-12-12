@@ -557,7 +557,7 @@ async def handle(ws: WebSocket, msg: dict) -> None:
     elif kind == "vibe_delete":
         desk.delete_vibe(msg.get("vibe", ""))
     elif kind == "day_set":
-        desk.set_day(**from_faders({k: msg.get(k) for k in ("day", "evening", "night", "warmth", "overhead")}, DAY_LEVELS))
+        desk.set_day(**from_faders({k: msg.get(k) for k in ("day", "evening", "night", "overhead")}, DAY_LEVELS))
     elif kind == "debug":
         await ws.send_text(json.dumps({"type": "debug", **desk.debug()}))
 

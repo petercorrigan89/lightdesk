@@ -108,12 +108,10 @@ class ThePhone(DeskCase):
     def test_follows_the_sun_settings(self):
         d = self.desk
         halfway = (lightness(1) + 100) / 2                    # fader 50.5: halfway in lightness from the bottom step to full
-        self.send(type="day_set", evening=0.505, warmth=0.3)
+        self.send(type="day_set", evening=0.505)
         self.assertAlmostEqual(lightness(d.day["evening"] * 100), halfway, delta=0.1)   # kept as light
-        self.assertEqual(d.day["warmth"], 0.3)                                           # (not a level)
         day = d.snapshot()["mode"]["day"]
         self.assertAlmostEqual(day["evening"], 0.505, delta=0.005)
-        self.assertEqual(day["warmth"], 0.3)
 
     def test_junk_still_changes_nothing(self):
         d = self.desk

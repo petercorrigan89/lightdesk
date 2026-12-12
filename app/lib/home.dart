@@ -386,7 +386,7 @@ class _NowPanelState extends State<NowPanel> {
           Pill(e.value as String, on: s['vibe'] == e.key, height: 38, onTap: () => d.tune(m, {'vibe': e.key})),
       ]));
     } else {
-      row('Through the day', Text(d.mode['living'] as String? ?? '', style: body(14, color: C.softer)));
+      row('With the sun', Text(d.mode['living'] as String? ?? '', style: body(14, color: C.softer)));
     }
     row('Palette · most used', StripGrid(children: [
       for (final p in d.usedPalettes(m))

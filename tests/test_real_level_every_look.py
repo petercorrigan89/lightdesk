@@ -85,7 +85,7 @@ class NoJumpAfterTheDeploy(Case):
     """State saved by the desk before this change (no lift, trims as shares) loads with the room as it was."""
 
     def test_the_room_looks_the_same(self):
-        for mode, look in (("living", "white-candle"), ("living", "turrell"), ("music", "whites"),
+        for mode, look in (("living", "white-candle"), ("living", "turrell"), ("music", "white-warm"),
                            ("music", "turrell"), ("living", "white-fire"), ("living", "white-sun")):
             with self.subTest(mode=mode, look=look):
                 d = self.desk

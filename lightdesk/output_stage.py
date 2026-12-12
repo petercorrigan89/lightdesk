@@ -38,20 +38,20 @@ class Hall:
 
     @staticmethod
     def path_dim(night: float) -> float:
-        """Late at night in Living, a following room's path light dims to a glow (night: the day curve's night value,
-        0.52 at 3200 K and 0.92 at 2200 K)."""
+        """Late at night in Living, a following room's path light dims to a glow (night: how late it is,
+        fire.lateness: from just after dusk, 0.52, to the fire nearly down to embers, 0.92)."""
         return 1.0 + (0.3 - 1.0) * max(0.0, min(1.0, (night - 0.52) / 0.4))
 
     @classmethod
     def settle(cls, level: float, night: float | None = None) -> float:
-        """A following light's level, its share already taken (and drifted): a path light's glow (night: the day
-        curve's night value; None: not a path light now), never below the floor."""
+        """A following light's level, its share already taken (and drifted): a path light's glow (night: how late
+        it is, fire.lateness; None: not a path light now), never below the floor."""
         return max(level * (1.0 if night is None else cls.path_dim(night)), cls.FLOOR)
 
     @classmethod
     def follow(cls, light_id: str, level: float, echo: dict, night_path, night: float | None) -> float:
         """Where a light settles for a level of the room's, before the master: one in a following room (echo: light
-        -> share) at its share, a path light (in night_path) at night (night: the day curve's night value, None when
+        -> share) at its share, a path light (in night_path) at night (night: how late it is, fire.lateness; None when
         no path light is lit now), never below the floor; any other light, the level as it is."""
         if light_id not in echo:
             return level

@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import clock
+from . import clock, fire
 from .colour import contract, from_oklab, from_kelvin, lightness, mix, paler, to_oklab, with_lightness
 from .colournames import COLOURS, NIGHT_SAFE, UnknownColour, known, resolve
 from .files import load_json, save_json
@@ -551,13 +551,6 @@ def palette_traits(rgbs) -> dict:
             "depth": depth(rgbs), "hsv": hsv}
 
 
-def late_night(hour: float) -> float:
-    """How late at night it is for palette flow (0 until about 20:30, 1 from 22:30 to 5:00), from Living's day
-    curve, so "late" means the same as it does for the room's whites."""
-    from .scenes import day_curve, late_amount
-    return late_amount(day_curve(hour)[2])
-
-
 def night_fit(rgbs) -> float:
     """How well a palette suits late at night, -1 to 1. Peter, 18 Oct: "Blues and greens are too bright for late
     night ... I like the deep colours a lot." So deep palettes and reds, wines, purples and magentas score up; blues
@@ -617,7 +610,7 @@ class PaletteFlow:
         """seed: the same part of the same song gets the same pick (17 Nov); None: a fresh coin each time."""
         if not self.pool:
             return None
-        late = late_night(self.hour_fn()) if self.night_deep else 0.0
+        late = fire.lateness(self.hour_fn()) if self.night_deep else 0.0
         traits = palette_traits(current)
         cur, cur_warmth = traits["hsv"], traits["warmth"]
         contrast = min(1.0, settled / 120.0)

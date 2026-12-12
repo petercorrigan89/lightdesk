@@ -138,7 +138,7 @@ class RoomLevel(OnAClock):
         """Not only the fire looks (manager's A, 8 Nov 2026): Living with any palette and Music over any
         white show the lights' real level; Music with colours keeps the master's bar (the music sets its levels)."""
         for mode in MODES:
-            for pid in ("turrell", "white-candle", "whites"):
+            for pid in ("turrell", "white-candle", "white-warm"):
                 with self.subTest(mode=mode, palette=pid):
                     self.start(mode, pid, master=55)
                     if mode == "music" and pid == "turrell":
