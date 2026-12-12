@@ -103,7 +103,7 @@ class HomeStaysCalm(unittest.TestCase):
             book.save(vid, {"dials": {"attack": 0.0, "fade": 0.0}})
         e = make_engine(book)
         e.mode = "theatre"
-        e.theatre_music = 1.0
+        e.look_music = 1.0
         d = e.dials()
         self.assertGreaterEqual(d["attack"], 0.5)
         self.assertGreaterEqual(d["fade"], 0.5)

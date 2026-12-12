@@ -169,7 +169,7 @@ VIBE_HINTS = {
     "hype": "The punchy set, with dark quiet parts so the drop lands.",
 }
 AUTO_LOG_MARGIN = 0.03   # the Auto vibe's log line: how far past the boundary between two vibes before it's logged
-TM_HOLD_BARS = 16        # Music over a look: the most bars it holds while the music is hard to hear (then the look)
+LOOK_HOLD_BARS = 16        # Music over a look: the most bars it holds while the music is hard to hear (then the look)
 AUTO_ANCHORS = [(0.05, "ambient"), (0.25, "chill"), (0.48, "groove"), (0.68, "party"), (0.88, "hype")]
 # Living and Theatre: the most each dial may reach. Theatre's music moments lift towards the second set.
 HOME_CAPS = {"contrast": 0.12, "pulse": 0.0, "motion": 0.08, "colour": 0.35, "darkness": 0.0}
@@ -177,8 +177,8 @@ THEATRE_MUSIC_CAPS = {"contrast": 0.45, "pulse": 0.35, "motion": 0.35, "colour":
 # ... and for intense music (an action scene's score) they rise towards these, close to what Music would pick. A
 # sliding scale from Theatre's calm to Music, never a jump; darkness stays 0 (no blackouts inside a film).
 THEATRE_MUSIC_TOP_CAPS = {"contrast": 0.85, "pulse": 0.8, "motion": 0.8, "colour": 0.9, "darkness": 0.0}
-THEATRE_MUSIC_IN_BARS = 2    # the music moment eases in over about two bars ...
-THEATRE_MUSIC_OUT_BARS = 0.75  # ... and back out quickly (a moment or two, never a snap) when the music stops
+LOOK_MUSIC_IN_BARS = 2    # Music over a look: the music moment eases in over about two bars ...
+LOOK_MUSIC_OUT_BARS = 0.75  # ... and back out quickly (a moment or two, never a snap) when the music stops
 # ...and the least attack and fade may be there: never quicker or snappier than the vibes have always been.
 HOME_FLOORS = {"attack": 0.5, "fade": 0.5}
 MIN_RISE = 0.03          # seconds: the quickest any swell may rise, however far attack is turned down
@@ -511,18 +511,18 @@ class Engine:
         self.loud = 0.0
         self.parts = {k: 0.0 for k in PARTS}
         self.soft = 0.0
-        self.theatre_music = 0.0         # Theatre: how far a musical scene has taken the room towards Music
+        self.look_music = 0.0         # Music over a look: how far the music has taken the look (its music moment)
         self._look_avg: dict[str, tuple[float, float]] = {}   # Music over a look: each light's moves on average
         self._moves: dict[str, float] = {}                     # Music: this frame's moves per light (output swings them)
         self._moves_avg: dict[str, tuple[float, float]] = {}   # Music: each light's moves on average (swing)
         self._rest_seen: dict[str, tuple[float, float]] = {}   # Music: each light's real resting light (_rest)
         self._swing_at = (None, SWING_LEVEL)          # this frame's level for the moves' average (_swing)
-        self.tm_music = False            # ... music heard (with a margin, so it doesn't flicker on and off)
-        self.tm_low_bars = 0.0           # ... Music over a look: bars in a row the music has been hard to hear
-        self.tm_gate = 0.0               # ... 0-1, eased in over THEATRE_MUSIC_IN_BARS, out over THEATRE_MUSIC_OUT_BARS
-        self.tm_intensity = 0.0          # ... 0-1: energy x confidence of the music, how far up the Theatre-Music scale
-        self.tm_strength = 0.0           # ... how far the music, as heard, takes it
-        self.tm_beat = DEFAULT_BEAT      # ... counted in the last steady beat heard (the music may have stopped)
+        self.lm_music = False            # ... music heard (with a margin, so it doesn't flicker on and off)
+        self.lm_low_bars = 0.0           # ... Music over a look: bars in a row the music has been hard to hear
+        self.lm_gate = 0.0               # ... 0-1, eased in over LOOK_MUSIC_IN_BARS, out over LOOK_MUSIC_OUT_BARS
+        self.lm_intensity = 0.0          # ... 0-1: energy x confidence of the music, how far up the Theatre-Music scale
+        self.lm_strength = 0.0           # ... how far the music, as heard, takes it
+        self.lm_beat = DEFAULT_BEAT      # ... counted in the last steady beat heard (the music may have stopped)
         self.swell, self.mean = 0.3, 0.3 # Living/Theatre: the sound's fullness, and its usual level
         self.phase = 0.0                 # Living/Theatre: how far the colours have drifted round the palette
         self.drift_push = 0.0            # ... and a chord change's lean on it still to come
@@ -812,7 +812,7 @@ class Engine:
         """The seven dials right now. Asked for many times a frame by every light, so the last answer is kept
         until anything it is worked out from changes (the music's Auto score, a setting, a saved vibe)."""
         a = self.auto
-        key = (self.mode, self.whites, self.vibe, self.excitement, self.fatigue, self.background, self.theatre_music, self.tm_intensity,
+        key = (self.mode, self.whites, self.vibe, self.excitement, self.fatigue, self.background, self.look_music, self.lm_intensity,
                a.score, a.lean, a.base, a.freedom, self.book.revision)
         memo = self._dials_memo
         if memo is not None and memo[0] == key and memo[1] is self.trying and memo[2] is self.book:
@@ -830,12 +830,12 @@ class Engine:
             return d
         home = self._scaled(VIBES["chill"], self.excitement)
         home = {k: max(home[k], HOME_FLOORS[k]) if k in HOME_FLOORS else min(home[k], HOME_CAPS[k]) for k in DIALS}
-        if self.mode == "theatre" and self.theatre_music > 0:
+        if self.mode == "theatre" and self.look_music > 0:
             # A musical scene takes its character from the music (as Auto would), within Theatre's ceiling.
             scene = self._scaled(self.auto.dials(), 0.5)
-            scene = {k: max(scene[k], HOME_FLOORS[k]) if k in HOME_FLOORS else min(scene[k], lerp(THEATRE_MUSIC_CAPS[k], THEATRE_MUSIC_TOP_CAPS[k], self.tm_intensity))
+            scene = {k: max(scene[k], HOME_FLOORS[k]) if k in HOME_FLOORS else min(scene[k], lerp(THEATRE_MUSIC_CAPS[k], THEATRE_MUSIC_TOP_CAPS[k], self.lm_intensity))
                      for k in DIALS}
-            return {k: lerp(home[k], scene[k], self.theatre_music) for k in DIALS}
+            return {k: lerp(home[k], scene[k], self.look_music) for k in DIALS}
         return home
 
     def patch_of(self, light_id: str) -> tuple[str, str]:
@@ -1024,7 +1024,7 @@ class Engine:
                                  top / level if level > 0 else 99.0)
 
     def _presence(self, dt: float, f: Features, mn: MusicNow) -> None:
-        """Theatre's music moments, from the one Hearing (the same "is it music" the house and Living read), as
+        """Music over a look's music moment (and Theatre's, until it goes), from the one Hearing (the same "is it music" the house and Living read), as
         MusicNow carries it (is_music): no second "is it music" here, only the hold over a hard-to-hear part."""
         hearing = self.hearing
         if self.mode == "theatre" or self._over_look():
@@ -1032,39 +1032,39 @@ class Engine:
             # in over two phrases (smoothstep, counted in bars of the music) and eases out the same way when the
             # music stops, holding how far it had gone while it fades.
             if f.beat_confidence >= 0.3 and f.beat_period > 0:
-                self.tm_beat = max(0.25, min(1.5, f.beat_period))
-            bar = 4 * self.tm_beat
+                self.lm_beat = max(0.25, min(1.5, f.beat_period))
+            bar = 4 * self.lm_beat
             over = self._over_look()
-            if over and self.tm_music:
+            if over and self.lm_music:
                 # Music over a look holds through a part where the music is hard to hear, for up to
-                # TM_HOLD_BARS bars, or until the music stops (the listener's silence): a beatless breakdown or a
+                # LOOK_HOLD_BARS bars, or until the music stops (the listener's silence): a beatless breakdown or a
                 # DJ's blend let it go, and the white look came on across the room mid-song for the length of the
                 # breakdown, then the show snapped back (Peter, a night in Nov 2026: "took me out of the
                 # experience"; traced 16 Nov on a real song, whose breakdown read as no music for 11 s). Counted in
                 # bars, so talk or a TV after the song (never silent) lets go too, not only silence.
-                self.tm_low_bars = self.tm_low_bars + dt / bar if not mn.is_music else 0.0
-                self.tm_music = not f.silent and self.tm_low_bars < TM_HOLD_BARS
+                self.lm_low_bars = self.lm_low_bars + dt / bar if not mn.is_music else 0.0
+                self.lm_music = not f.silent and self.lm_low_bars < LOOK_HOLD_BARS
             else:
-                self.tm_music = mn.is_music
-                self.tm_low_bars = 0.0
-            if self.tm_music:
+                self.lm_music = mn.is_music
+                self.lm_low_bars = 0.0
+            if self.lm_music:
                 # Music over a look (Peter, 7 Nov 2026) goes all the way; Theatre to its music level.
                 share = 1.0 if over else self.levels["music"]
                 sure = 1.0 if over else clamp01((hearing.score - 0.4) / 0.4)
                 want = sure * lerp(0.45, 1.0, clamp01(f.phrase)) * share
-                self.tm_strength = approach(self.tm_strength, want, dt, 2 * bar)
+                self.lm_strength = approach(self.lm_strength, want, dt, 2 * bar)
                 # Where on the scale: how energetic the music is (Auto's reading) times how sure it is music.
                 energy = clamp01((self.auto.position() - 0.3) / 0.5)
-                self.tm_intensity = approach(self.tm_intensity, energy * sure, dt, 2 * bar)
-            elif self.theatre_music <= 0.0:
-                self.tm_intensity = 0.0
-            step = dt / ((THEATRE_MUSIC_IN_BARS if self.tm_music else THEATRE_MUSIC_OUT_BARS) * bar)
-            self.tm_gate = clamp01(self.tm_gate + (step if self.tm_music else -step))
-            g = self.tm_gate
-            self.theatre_music = g * g * (3 - 2 * g) * self.tm_strength
+                self.lm_intensity = approach(self.lm_intensity, energy * sure, dt, 2 * bar)
+            elif self.look_music <= 0.0:
+                self.lm_intensity = 0.0
+            step = dt / ((LOOK_MUSIC_IN_BARS if self.lm_music else LOOK_MUSIC_OUT_BARS) * bar)
+            self.lm_gate = clamp01(self.lm_gate + (step if self.lm_music else -step))
+            g = self.lm_gate
+            self.look_music = g * g * (3 - 2 * g) * self.lm_strength
         else:
-            self.theatre_music = self.tm_gate = self.tm_strength = self.tm_intensity = 0.0
-            self.tm_music = False
+            self.look_music = self.lm_gate = self.lm_strength = self.lm_intensity = 0.0
+            self.lm_music = False
 
     def _budget(self, dt: float) -> None:
         """The evening's energy budget: about ten minutes of how intense the room has been. After a long run
@@ -1348,7 +1348,7 @@ class Engine:
             if f.change > 0.6:
                 self.fix_push = max(self.fix_push, 0.05 + 0.1 * d["motion"])
         else:
-            e = max(self.excitement, 0.5 * self.theatre_music)
+            e = max(self.excitement, 0.5 * self.look_music)
             speed = lerp(0.002, 0.03, e) * (0.6 + 0.8 * self.swell)
         self.fix_push = approach(self.fix_push, 0.0, dt, self.song.beat_period())
         self.fix_phase = (self.fix_phase + dt * min(FIXTURE_MAX_SPEED, speed + self.fix_push)) % 1.0
@@ -1375,7 +1375,7 @@ class Engine:
             elif section in ("quiet", "silence"):
                 depth, accent = depth * 0.5, accent * 0.5
         else:
-            depth = 0.15 * max(self.excitement, self.theatre_music) * self.hearing.score   # only moves when music is playing
+            depth = 0.15 * max(self.excitement, self.look_music) * self.hearing.score   # only moves when music is playing
             spread = 0.0 if self.whites else lerp(6.0, 14.0, d["colour"])
             accent = 0.0
         level *= 1 - depth * (1 - near)
@@ -1404,7 +1404,7 @@ class Engine:
     def _drift(self, dt: float, f: Features) -> None:
         """Living and Theatre: colours drift slowly round the palette, a little quicker with fuller sound,
         and a chord change leans them on a touch when music is playing."""
-        e = max(self.excitement, 0.5 * self.theatre_music)
+        e = max(self.excitement, 0.5 * self.look_music)
         speed = lerp(0.0015, 0.02, e) * (0.6 + 0.8 * self.swell)
         if f.change > 0.6 and self.hearing.score > 0.5:
             self.drift_push += 0.02 * e
@@ -2357,7 +2357,7 @@ class Engine:
         if lift < 0:
             lift *= 1 - self.background
         gentle = 1 + depth * lift
-        tm = self.theatre_music
+        tm = self.look_music
         if tm > 0 and self._over_look():
             # Music over a look: Living's own swell with the music, and on top the same moves as a musical scene (the
             # beat, the turns between lights), divided by their own average over a few bars, so they rise and fall
@@ -2544,7 +2544,7 @@ class Engine:
         if self.is_bias(light_id) or self.whites:
             return np.tile(np.asarray(base_rgb, dtype=float), (n, 1)), np.ones(n)
         L = self.perception().lightness(base_rgb, HOME_LIGHTNESS_FLOOR)
-        speed = lerp(0.04, 0.25, max(self.excitement, self.theatre_music))
+        speed = lerp(0.04, 0.25, max(self.excitement, self.look_music))
         u = np.arange(n) / max(1, n - 1)
         wave = 0.05 * np.sin(2 * math.pi * (u * 1.3 - now * speed * 0.2))
         x = self.phase + self._home_place(light_id) + (-0.15 + 0.35 * u + wave) * self._stretch()
@@ -2590,7 +2590,7 @@ class Engine:
             return "Living"
         if self.mode == "theatre":
             bits = [f"Theatre · {THEATRE_NAMES[self.scene]}"]
-            if self.theatre_music > 0.15:
+            if self.look_music > 0.15:
                 bits.append("music scene")
             return " · ".join(bits)
         part = {"silence": "no music", "quiet": "quiet part", "groove": "main part", "build": "building",
@@ -2633,7 +2633,7 @@ class Engine:
     def debug(self) -> dict:
         return {"mode": self.mode, "describe": self.describe(), "section": self.song.section,
                 "dials": {k: round(v, 2) for k, v in self.dials().items()}, "auto": round(self.auto.position(), 2),
-                "music": round(self.hearing.score, 2), "theatre_music": round(self.theatre_music, 2),
+                "music": round(self.hearing.score, 2), "look_music": round(self.look_music, 2),
                 "fatigue": round(self.fatigue, 2), "black": round(self.director.cues.black, 2), "breakdown": self.director.cues.breakdown,
                 "keeper": self.director.cues.keeper, "accent": self.director.cues.accent_kind,
                 "spread": round(self.spread, 3), "build_lift": round(self.director.cues.build_now, 2), "build_end": self.director.cues.build_end, "palette": self.palette_name,

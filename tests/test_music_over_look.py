@@ -15,7 +15,7 @@ from lightdesk.audio import Features
 from lightdesk.engine import Engine
 from lightdesk.zones import fixture_zones
 from tests.helpers import DeskCase, PLACE
-from tests.test_theatre_music import music
+from tests.helpers import music
 
 IDS = ["w1", "w2", "c", "f", "bar", "lamps", "r1", "r2", "r3", "k1", "k2"]
 MOUNTS = {"w1": "wall", "w2": "wall", "c": "ceiling", "f": "floor", "bar": "floor", "lamps": "wall",
@@ -76,7 +76,7 @@ class OverTheLook(unittest.TestCase):
     def test_music_moves_it_in_its_own_colours_and_no_brighter(self):
         out = self.play(60, music)
         e = self.e["music"]
-        self.assertGreater(e.theatre_music, 0.6)                    # the music has taken hold
+        self.assertGreater(e.look_music, 0.6)                    # the music has taken hold
         for i in ("w1", "w2", "c", "f", "bar", "lamps", "r1", "k1"):
             base = e.home_base(i)[0]
             lv = np.array([x[1] for x in out["music"][i][-300:]])

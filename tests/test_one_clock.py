@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from lightdesk.audio import Features
-from lightdesk.engine import TM_HOLD_BARS
+from lightdesk.engine import LOOK_HOLD_BARS
 from tests.helpers import FRAME, MUSIC, QUIET, TALK, real_desk
 
 DESK = Path(__file__).resolve().parent.parent / "lightdesk"
@@ -64,7 +64,7 @@ class LivingAndTheatreAgree(unittest.TestCase):
             self.t += FRAME
             self.hearing.update(self.t, f)
             self.engine.update(self.t, f)
-            out.append((self.hearing.is_music, self.engine.tm_music))
+            out.append((self.hearing.is_music, self.engine.lm_music))
         return out
 
     def test_one_hearing(self):
@@ -80,14 +80,14 @@ class LivingAndTheatreAgree(unittest.TestCase):
 
 
 class MusicOverALookHolds(LivingAndTheatreAgree):
-    """Over a look, Theatre's music holds through a hard-to-hear part (TM_HOLD_BARS) while Living lets go: the one
+    """Over a look, Theatre's music holds through a hard-to-hear part (LOOK_HOLD_BARS) while Living lets go: the one
     place they may differ, and only for that hold. It still ends once Living has heard talk for the hold."""
 
     def test_hold_then_agree(self):
         self.engine._over_look = lambda: True
         self.play(MUSIC, 12.0)
-        self.assertTrue(self.engine.tm_music)
-        frames = self.play(TALK, 4 * 0.5 * TM_HOLD_BARS + 10.0)
+        self.assertTrue(self.engine.lm_music)
+        frames = self.play(TALK, 4 * 0.5 * LOOK_HOLD_BARS + 10.0)
         self.assertEqual(frames[-1], (False, False))
 
 

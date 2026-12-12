@@ -427,3 +427,18 @@ class FixedLimit(FlashLimit):
         g = self.state[light_id]
         g["ok"] = np.ones(len(level), bool) if isinstance(level, np.ndarray) else True   # (the rule decides)
         return self.rule(light_id, now, colour, level)
+
+
+# A steady song, and talk over it, as the listener hears them (Music's moment over a look, the music gate).
+def music(t, period=0.5):
+    beat = (t % period) < 0.05
+    return Features(active=True, t=t, source="line in", silent=False, bass=0.3 + 0.6 * beat, mids=0.4, highs=0.3,
+                    energy=0.7, phrase=0.7, section=0.7, perc=0.5, harm=0.6, perc_share=0.4, lead=0.2,
+                    bpm=60 / period, beat_confidence=0.8, key="A minor", key_confidence=0.7, beat_anchor=0.0,
+                    beat_period=period, kick_t=t - t % period, kick=0.9)   # (the listener's kick on each beat)
+
+
+def talk(t):
+    f = music(t)
+    f.beat_confidence, f.key_confidence, f.harm = 0.05, 0.15, 0.3
+    return f

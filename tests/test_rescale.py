@@ -14,8 +14,8 @@ import math
 
 from lightdesk.engine import MIN_TURN_GAP
 from tests.helpers import DeskCase, hear
-from lightdesk.engine import TM_HOLD_BARS
-from tests.test_theatre_music import music, talk
+from lightdesk.engine import LOOK_HOLD_BARS
+from tests.helpers import music, talk
 
 STEP = 0.02
 BEAT = 0.5
@@ -84,18 +84,18 @@ class WhitesHoldThroughTheSong(DeskCase):
         while t < 30:
             hear(eng, t, music(t, BEAT))
             t += STEP
-        before = eng.theatre_music
+        before = eng.look_music
         self.assertGreater(before, 0.5)
         low = before
         while t < 45:                                   # 15 s of breakdown: hard to hear as music, not silence
             hear(eng, t, beatless(t))
-            low = min(low, eng.theatre_music)
+            low = min(low, eng.look_music)
             t += STEP
         self.assertGreater(low, 0.5 * before)           # it eases with the quieter part, never drops to the look
         while t < 55:                                   # the music stops: back to the look
             hear(eng, t, silence(t))
             t += STEP
-        self.assertLess(eng.theatre_music, 0.05)
+        self.assertLess(eng.look_music, 0.05)
         self.assertTrue(math.isfinite(low))
 
     def test_talk_after_the_song_lets_the_look_back(self):
@@ -108,13 +108,13 @@ class WhitesHoldThroughTheSong(DeskCase):
         while t < 30:
             hear(eng, t, music(t, BEAT))
             t += STEP
-        self.assertGreater(eng.theatre_music, 0.5)
-        while t < 30 + 4 * BEAT * TM_HOLD_BARS:        # still held within the hold (it eases a little, never lets go)
+        self.assertGreater(eng.look_music, 0.5)
+        while t < 30 + 4 * BEAT * LOOK_HOLD_BARS:        # still held within the hold (it eases a little, never lets go)
             hear(eng, t, talk(t))
             t += STEP
-        self.assertTrue(eng.tm_music)
-        while t < 30 + 4 * BEAT * TM_HOLD_BARS + 40:   # then back to the look
+        self.assertTrue(eng.lm_music)
+        while t < 30 + 4 * BEAT * LOOK_HOLD_BARS + 40:   # then back to the look
             hear(eng, t, talk(t))
             t += STEP
-        self.assertFalse(eng.tm_music)
-        self.assertLess(eng.theatre_music, 0.05)
+        self.assertFalse(eng.lm_music)
+        self.assertLess(eng.look_music, 0.05)

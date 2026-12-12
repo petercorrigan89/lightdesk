@@ -52,7 +52,7 @@ class DialsMemo(unittest.TestCase):
             if what == 7:
                 eng.auto.score, eng.fatigue = rng.random(), rng.random()
             elif what == 8:
-                eng.background, eng.theatre_music, eng.auto.lean = rng.random(), rng.random(), -0.1 * rng.random()
+                eng.background, eng.look_music, eng.auto.lean = rng.random(), rng.random(), -0.1 * rng.random()
             self.assertEqual(eng.dials(), eng._dials(), f"step {step}")
             eng.dials()["pulse"] = 99                               # a caller changing its copy changes nothing
             self.assertEqual(eng.dials(), eng._dials())

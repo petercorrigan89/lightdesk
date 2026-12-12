@@ -32,7 +32,7 @@ from lightdesk.engine import Engine
 from lightdesk.house import KEPT_LEVEL, SUN_LEVEL
 from lightdesk.palettes import PALETTES
 from tests.helpers import FRAME, OnAClock, begin_frame
-from tests.test_theatre_music import music, talk
+from tests.helpers import music, talk
 
 ROOM_FLOOR = 0.75    # Music's light at least this share of Living's, never more than all of it (main's rule, kept)
 

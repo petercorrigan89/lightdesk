@@ -2455,7 +2455,7 @@ class Desk:
                                                     for v, m in self.vibes.mine.items()}},
                      "day": self._describe_day(), "theatreLevels": self._describe_theatre(),
                      "vibeNow": eng.vibe_now() if eng and eng.mode == "music" else None,
-                     "musicScene": round(eng.theatre_music, 2) if eng else 0},
+                     "musicScene": round(eng.look_music, 2) if eng else 0},
             "running": None if eng is None else {
                 "lights": sorted(self.run_lights), "show": eng.describe(), "patterns": eng.now_playing(),
                 "palette": eng.palette_name, "arrangement": eng.arrangement()},

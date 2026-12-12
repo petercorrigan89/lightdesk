@@ -101,7 +101,7 @@ def old_home_pixels(self, light_id: str, n: int, now: float, base_rgb) -> list[t
     if self.is_bias(light_id) or self.whites:
         return [(tuple(base_rgb), 1.0)] * n
     L = self.perception().lightness(base_rgb, HOME_LIGHTNESS_FLOOR)
-    speed = lerp(0.04, 0.25, max(self.excitement, self.theatre_music))
+    speed = lerp(0.04, 0.25, max(self.excitement, self.look_music))
     out = []
     for i in range(n):
         u = i / max(1, n - 1)

@@ -4,24 +4,9 @@ stops, counted in bars of the music. The real desk in a temporary folder, no lig
 
 Run: .venv/Scripts/python.exe -m unittest discover -s tests -t .
 """
-from lightdesk.audio import Features
-from tests.helpers import DeskCase, hear
+from tests.helpers import DeskCase, hear, music, talk
 
 STEP = 0.02
-
-
-def music(t, period=0.5):
-    beat = (t % period) < 0.05
-    return Features(active=True, t=t, source="line in", silent=False, bass=0.3 + 0.6 * beat, mids=0.4, highs=0.3,
-                    energy=0.7, phrase=0.7, section=0.7, perc=0.5, harm=0.6, perc_share=0.4, lead=0.2,
-                    bpm=60 / period, beat_confidence=0.8, key="A minor", key_confidence=0.7, beat_anchor=0.0,
-                    beat_period=period, kick_t=t - t % period, kick=0.9)   # (the listener's kick on each beat)
-
-
-def talk(t):
-    f = music(t)
-    f.beat_confidence, f.key_confidence, f.harm = 0.05, 0.15, 0.3
-    return f
 
 
 class TheatreMusic(DeskCase):
@@ -35,12 +20,12 @@ class TheatreMusic(DeskCase):
         self.t = 0.0
 
     def run_for(self, seconds, fn, **kw):
-        """The engine hearing this for so long: theatre_music at each step."""
+        """The engine hearing this for so long: look_music at each step."""
         out = []
         end = self.t + seconds
         while self.t < end:
             hear(self.eng, self.t, fn(self.t, **kw))
-            out.append(self.eng.theatre_music)
+            out.append(self.eng.look_music)
             self.t += STEP
         return out
 
@@ -73,14 +58,14 @@ class TheatreMusic(DeskCase):
         self.run_for(20, talk)
         peak = self.run_for(40, music)[-1]
         self.run_for(1, talk)
-        self.assertGreater(self.eng.theatre_music, 0.9 * peak)
+        self.assertGreater(self.eng.look_music, 0.9 * peak)
 
     def test_stays_in_its_own_look(self):
         d = self.desk
         before = list(self.eng.colours)
         self.run_for(20, talk)
         self.run_for(40, music)
-        self.assertGreater(self.eng.theatre_music, 0.5)
+        self.assertGreater(self.eng.look_music, 0.5)
         self.assertEqual(d.mode, "theatre")
         self.assertEqual(list(self.eng.colours), before)          # the palette doesn't change
         outs = {i: d.boss.output(d.lights[i]) for i in d.run_lights}
@@ -104,7 +89,7 @@ class TheatreMusic(DeskCase):
             self.setUp()
             self.run_for(20, talk)
             self.run_for(120, scene, hard=hard)
-            results.append((self.eng.tm_intensity, self.eng.dials()))
+            results.append((self.eng.lm_intensity, self.eng.dials()))
         (low_i, low), (high_i, high) = results
         self.assertGreater(high_i, low_i + 0.3)
         for k in ("contrast", "pulse", "motion"):

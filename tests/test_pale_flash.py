@@ -12,7 +12,7 @@ from lightdesk.colour import paler, to_oklab, xyz_many
 from lightdesk.engine import PALE_FLASH, Show
 from lightdesk.safety import FlashLimit
 from tests.helpers import DeskCase
-from tests.test_theatre_music import music
+from tests.helpers import music
 
 MAGENTA = tuple(xyz_many((255, 0, 255))[0])      # (desk colour, XYZ: what the flash limit is handed)
 COLOURS = [(230, 20, 60), (40, 90, 255), (255, 140, 0), (120, 0, 200), (0, 200, 120)]

@@ -182,7 +182,7 @@ class AFilm(unittest.TestCase):
                 if beat_conf < 0.2:
                     f.key_confidence, f.harm = 0.15, 0.3
                 hear(eng, t, f)
-                cls.film[phase].append((eng.theatre_music, eng.output("sconceL", t, 0.1)[1],
+                cls.film[phase].append((eng.look_music, eng.output("sconceL", t, 0.1)[1],
                                         eng.output("bar", t, 0.1)[1]))
                 t += 0.02
 
