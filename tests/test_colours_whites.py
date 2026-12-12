@@ -425,3 +425,80 @@ class ResearchAndPeter(unittest.TestCase):
     def test_library_gives_lightness_for_shimmer_pairs(self):
         lib = library()["colours"]
         self.assertTrue(all(0 <= c["light"] <= 100 for c in lib))
+
+
+class OneWhiteEntryPoint(unittest.TestCase):
+    """Every white the desk makes goes through engine.white_output (phase 3, step 5): the looks' whites, a white
+    set by hand, a fade between whites and a test white. Pinned values: the white looks give what they gave before
+    the one entry point came in (Through the day folded into Follows the sun in step 4)."""
+
+    # Where an Output gets a kelvin of its own making (not carried over from another output's .kelvin): only the
+    # one entry point, and a bulb's calibration levels read back as the white they show (drivers: not a white the
+    # desk makes, and calibration is not in this phase).
+    ALLOWED = {("engine.py", "white_output"), ("drivers.py", "as_desk")}
+
+    def test_every_white_goes_through_the_one_entry_point(self):
+        import ast
+        found = set()
+        for path in sorted(Path(desk_mod.__file__).parent.glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for fn in ast.walk(tree):
+                if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                for call in ast.walk(fn):
+                    if not isinstance(call, ast.Call):
+                        continue
+                    name = getattr(call.func, "id", None) or getattr(call.func, "attr", None)
+                    if name not in ("Output", "replace"):
+                        continue
+                    for kw in call.keywords:
+                        v = kw.value
+                        made = not (isinstance(v, ast.Constant) and v.value is None) and not (
+                            isinstance(v, ast.Attribute) and v.attr == "kelvin")
+                        if kw.arg == "kelvin" and made:
+                            found.add((path.name, fn.name))
+        self.assertEqual(found, self.ALLOWED)
+
+    def test_the_white_looks_give_what_they_gave(self):
+        from datetime import date
+        from lightdesk import sun
+        from tests.helpers import PLACE, pin_wall_clock
+        sun.set_place(PLACE)
+        self.addCleanup(sun.set_place, None)
+        pin_time_zone(self.addCleanup, -8)
+        wall = pin_wall_clock(self.addCleanup, 12.0, date(2026, 12, 11))
+        with tempfile.TemporaryDirectory() as tmp:
+            desk_files(Path(tmp))
+            with mock.patch.object(desk_mod.listener, "start"), mock.patch.object(desk_mod.listener, "stop"):
+                d = desk_mod.Desk(Path(tmp) / "lights.json")
+                try:
+                    d.set_mode("living")
+                    # (look, hour): the kelvin ceiling1 is sent, None where it shows firelight (colour LEDs)
+                    pins = {("white-bright", 19.0): 4500, ("white-candle", 23.0): 2200, ("white-cool", 10.0): 5000,
+                            ("white-cool", 16.5): 4449, ("white-cool", 19.0): 3584, ("white-cool", 23.0): 3000,
+                            ("white-daylight", 16.5): 5536, ("white-daylight", 19.0): 4022,
+                            ("white-neutral", 19.0): 3292, ("white-soft", 10.0): 2500, ("white-sun", 10.0): 4658,
+                            ("white-sun", 16.5): None, ("white-sun", 23.0): None, ("white-warm", 19.0): 2700,
+                            ("white-fire", 10.0): None}
+                    for (look, hour), kelvin in pins.items():
+                        d.tune_mode("living", palette=look)
+                        wall.hour = hour
+                        eng = d.run.engine
+                        k = eng.white("ceiling1")
+                        out = d.boss.look_output((10.0, 20.0, 30.0), k, eng.flame("ceiling1"), 55.5,
+                                                 eng.white_under("ceiling1"))
+                        self.assertEqual((k, out.kelvin), (kelvin, kelvin), (look, hour))
+                        if kelvin is not None:
+                            self.assertEqual((out.on, out.brightness, out.exact), (True, 56, 55.5), (look, hour))
+                    wall.hour = 16.5
+                    d.tune_mode("living", palette="white-sun")    # handing over to firelight at dusk
+                    k, share = d.run.engine.white_under("ceiling1")
+                    self.assertEqual(k, 2422.0)
+                    self.assertAlmostEqual(share, 0.090453, places=5)
+                    for asked, sent in ((2000, 2200), (2700, 2700), (6500, 6500)):   # a white set by hand
+                        d.set(["ceiling1"], on=True, brightness=60, kelvin=asked)
+                        o = d.boss.target(d.lights["ceiling1"])
+                        self.assertEqual((o.on, o.brightness, o.kelvin, o.rgb), (True, 60, sent, None))
+                finally:
+                    close_sockets(d)
+                    wait_saved(10.0)

@@ -9,6 +9,7 @@ import numpy as np
 
 from .colour import DeskColour
 from .drivers import Output
+from .engine import white_output
 from .files import load_json, save_json
 from .translate import desk_colour
 
@@ -99,7 +100,7 @@ def blend(a: Output, b: Output, t: float) -> Output:
     if a.rgb is None and b.rgb is None:
         if a.kelvin is None or b.kelvin is None:
             return Output(on, level, exact=exact)            # (neither end has anything to show)
-        return Output(on, level, kelvin=round(a.kelvin + (b.kelvin - a.kelvin) * ease), exact=exact)
+        return white_output(on, level, a.kelvin + (b.kelvin - a.kelvin) * ease, exact)
     # A colour and a white (or two colours) mix as desk colour, by their light (XYZ).
     xa, xb = (np.asarray(desk_colour(o.rgb, o.kelvin).xyz) for o in (a, b))
     rgb = DeskColour(xa + (xb - xa) * ease).to_rgb()   # unrounded: the driver rounds once, at its wire

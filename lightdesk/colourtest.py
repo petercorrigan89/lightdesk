@@ -30,6 +30,7 @@ from dataclasses import replace
 
 from . import clock
 from .drivers import Output
+from .engine import white_output
 from .looks import EFFECT_FADE_OUT
 from .translate import dark_behind_art, desk_rows, wire_rows
 
@@ -100,7 +101,7 @@ def _output(lid: str, ask, sun, profiles: dict) -> Output:
         return Output(True, b, rgb=tuple(rgb))
     if isinstance(kelvin, bool) or not isinstance(kelvin, int) or not 1000 <= kelvin <= 6500:
         raise ValueError(f"{lid}: kelvin must be a whole number 1000-6500")
-    return Output(True, b, kelvin=kelvin)
+    return white_output(True, b, kelvin)
 
 
 def _sun_step(lid: str, when, sun, full=False, brightness=None) -> Output:

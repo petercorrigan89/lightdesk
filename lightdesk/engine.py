@@ -44,6 +44,7 @@ from .safety import MIN_GAP as MIN_TURN_GAP   # patterns step at most 3 times a 
 from .musicnow import MusicNow
 from .colourplan import ColourPlan
 from .colourprofile import WHITE_RANGE
+from .drivers import Output
 from .palettes import ROLE_NAMES, PaletteFlow, roles
 from .pixels import BY_SECTION as PIXEL_BY_SECTION, BY_VIBE as PIXEL_BY_VIBE, DESCRIPTIONS as PIXEL_DESCRIPTIONS
 from .pixels import ISOLUMINANT, NAMES as PIXEL_NAMES, Kit, PixelPatterns
@@ -61,6 +62,15 @@ log = logging.getLogger("lightdesk")
 
 def clamp01(x: float) -> float:
     return max(0.0, min(1.0, x))
+
+
+def white_output(on: bool, brightness: int, kelvin: float, exact: float | None = None) -> Output:
+    """The one way the desk makes a white (phase 3): a look's white (Engine.white: the fixed white looks and the
+    sun's), a white set by hand ("white at K", Boss.target), a fade between two whites (looks.blend) and a test
+    white (colourtest). It goes out as true white at a kelvin (Output.kelvin), which each light's renderer shows
+    through translate.desk_colour. Nothing else builds an Output with a kelvin (tests/test_colours_whites.py
+    checks); a light's reading of what it already shows (drivers.py) is not a white the desk makes."""
+    return Output(on, brightness, kelvin=round(kelvin), exact=exact)
 
 
 def light_seed(light_id: str) -> int:

@@ -31,7 +31,7 @@ import numpy as np
 from . import fire
 from .colour import hs_to_rgb, from_kelvin, rgb_many, xyz_many
 from .drivers import Output
-from .engine import Show
+from .engine import Show, white_output
 from .looks import blend
 from .translate import dark_behind_art, desk_colour, desk_rows
 from .output_stage import FlashGuard, Hall
@@ -194,7 +194,7 @@ class Boss:
         only, the white LEDs at 0), with under the white LEDs' share while it hands over to firelight
         (Engine.white_under). For the live show (Boss.show_output) and a held step of it (Desk._sun_step)."""
         if kelvin is not None:
-            return Output(True, max(1, round(exact)), kelvin=kelvin, exact=exact)
+            return white_output(True, max(1, round(exact)), kelvin, exact)
         return Output(True, max(1, round(exact)), rgb=rgb, exact=exact, flame=flame, under=under)
 
     def effect_output(self, light, now: float | None = None) -> Output:
@@ -304,7 +304,7 @@ class Boss:
         on = s.on and level > 0
         if s.mode == "colour":
             return Output(on, max(1, level), rgb=hs_to_rgb(s.hue, s.sat))
-        return Output(on, max(1, level), kelvin=s.kelvin)
+        return white_output(on, max(1, level), s.kelvin)
 
     def faded_frame(self, light) -> np.ndarray | None:
         """Outside a show, while a fade that began from a pattern runs: the pattern crossfading to the light's own
